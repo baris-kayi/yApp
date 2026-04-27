@@ -14,32 +14,21 @@ namespace yApp.Forms
 {
     public partial class AddTaskForm : Form
     {
-        public AddTaskForm(bool darkMode)
+        public AddTaskForm()
         {
             InitializeComponent();
 
-            isDarkMode = darkMode;
             BuildUI();
             ApplyTheme();
         }
 
+        private Color clrBackground = Color.White;
+        private Color clrAccent = Color.FromArgb(99, 102, 241);
+        private Color clrText = Color.FromArgb(20, 20, 30);
+        private Color clrInput = Color.FromArgb(245, 245, 250);
+        private Color clrBorder = Color.FromArgb(220, 220, 235);
 
-        // Dışarıdan tema rengini alacağız
-        private bool isDarkMode;
 
-        private Color darkBackground = Color.FromArgb(28, 28, 36);
-        private Color darkCard = Color.FromArgb(38, 38, 48);
-        private Color darkAccent = Color.FromArgb(99, 102, 241);
-        private Color darkText = Color.FromArgb(240, 240, 250);
-        private Color darkSubText = Color.FromArgb(140, 140, 160);
-        private Color darkInput = Color.FromArgb(48, 48, 62);
-
-        private Color lightBackground = Color.FromArgb(245, 245, 250);
-        private Color lightCard = Color.FromArgb(255, 255, 255);
-        private Color lightAccent = Color.FromArgb(99, 102, 241);
-        private Color lightText = Color.FromArgb(20, 20, 30);
-        private Color lightSubText = Color.FromArgb(100, 100, 120);
-        private Color lightInput = Color.FromArgb(240, 240, 248);
 
         // Kontroller
         private TextBox txtTitle;
@@ -180,7 +169,7 @@ namespace yApp.Forms
             btnSave.Location = new Point(200, 420);
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.FlatAppearance.BorderSize = 0;
-            btnSave.BackColor = darkAccent;
+            btnSave.BackColor = clrAccent;
             btnSave.ForeColor = Color.White;
             btnSave.Cursor = Cursors.Hand;
             btnSave.Click += BtnSave_Click;
@@ -199,37 +188,32 @@ namespace yApp.Forms
             this.ResumeLayout();
         }
 
+        
+
         private void ApplyTheme()
         {
-            Color bg = isDarkMode ? darkBackground : lightBackground;
-            Color text = isDarkMode ? darkText : lightText;
-            Color input = isDarkMode ? darkInput : lightInput;
-            Color subText = isDarkMode ? darkSubText : lightSubText;
-
-            this.BackColor = bg;
+            this.BackColor = clrBackground;
 
             foreach (Control ctrl in this.Controls)
             {
-                ctrl.ForeColor = text;
-                ctrl.BackColor = bg;
+                ctrl.ForeColor = clrText;
+                ctrl.BackColor = clrBackground;
 
                 if (ctrl is TextBox || ctrl is ComboBox || ctrl is DateTimePicker)
                 {
-                    ctrl.BackColor = input;
-                    ctrl.ForeColor = text;
+                    ctrl.BackColor = clrInput;
+                    ctrl.ForeColor = clrText;
                 }
 
                 if (ctrl is Button btn && btn.Name != "btnSave")
                 {
-                    btn.BackColor = isDarkMode
-                        ? Color.FromArgb(55, 55, 70)
-                        : Color.FromArgb(220, 220, 235);
-                    btn.FlatAppearance.BorderColor = isDarkMode
-                        ? Color.FromArgb(70, 70, 90)
-                        : Color.FromArgb(200, 200, 220);
+                    btn.BackColor = Color.FromArgb(220, 220, 235);
+                    btn.FlatAppearance.BorderColor = clrBorder;
                 }
             }
         }
+
+
 
         // ── EVENT HANDLER'LAR ─────────────────────────────────────
 

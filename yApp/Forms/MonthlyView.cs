@@ -14,30 +14,19 @@ namespace yApp.Forms
 {
     public partial class MonthlyView : Form
     {
-
-        private bool isDarkMode;
-
-        private Color darkBackground = Color.FromArgb(18, 18, 24);
-        private Color darkCard = Color.FromArgb(38, 38, 48);
-        private Color darkAccent = Color.FromArgb(99, 102, 241);
-        private Color darkText = Color.FromArgb(240, 240, 250);
-        private Color darkSubText = Color.FromArgb(140, 140, 160);
-        private Color darkHeader = Color.FromArgb(28, 28, 36);
-
-        private Color lightBackground = Color.FromArgb(245, 245, 250);
-        private Color lightCard = Color.FromArgb(255, 255, 255);
-        private Color lightAccent = Color.FromArgb(99, 102, 241);
-        private Color lightText = Color.FromArgb(20, 20, 30);
-        private Color lightSubText = Color.FromArgb(100, 100, 120);
-        private Color lightHeader = Color.FromArgb(255, 255, 255);
+        private Color clrBackground = Color.White;
+        private Color clrAccent = Color.FromArgb(99, 102, 241);
+        private Color clrText = Color.FromArgb(20, 20, 30);
+        private Color clrSubText = Color.FromArgb(100, 100, 120);
+        private Color clrCard = Color.FromArgb(245, 245, 250);
+        private Color clrBorder = Color.FromArgb(220, 220, 235);
 
         private Panel leftPanel;
         private Panel rightPanel;
 
-        public MonthlyView(bool darkMode)
+        public MonthlyView()
         {
             InitializeComponent();
-            isDarkMode = darkMode;
             BuildUI();
             ApplyTheme();
         }
@@ -72,9 +61,7 @@ namespace yApp.Forms
             Panel ayirici = new Panel();
             ayirici.Location = new Point(519, 0);
             ayirici.Size = new Size(1, this.ClientSize.Height);
-            ayirici.BackColor = isDarkMode
-                ? Color.FromArgb(50, 50, 65)
-                : Color.FromArgb(210, 210, 230);
+            ayirici.BackColor = clrBorder;
             this.Controls.Add(ayirici);
 
             this.ResumeLayout();
@@ -92,7 +79,7 @@ namespace yApp.Forms
             Label lblAy = new Label();
             lblAy.Text = bugun.ToString("MMMM yyyy", trCulture).ToUpper();
             lblAy.Font = new Font("Segoe UI", 14, FontStyle.Bold);
-            lblAy.ForeColor = darkAccent;
+            lblAy.ForeColor = clrAccent;
             lblAy.Location = new Point(20, 20);
             lblAy.AutoSize = true;
             leftPanel.Controls.Add(lblAy);
@@ -108,9 +95,7 @@ namespace yApp.Forms
                 Label lblGun = new Label();
                 lblGun.Text = gunBasliklari[i];
                 lblGun.Font = new Font("Segoe UI", 8, FontStyle.Bold);
-                lblGun.ForeColor = isDarkMode
-                    ? Color.FromArgb(140, 140, 160)
-                    : Color.FromArgb(100, 100, 120);
+                lblGun.ForeColor = clrSubText;
                 lblGun.Size = new Size(kareBoyutu, 20);
                 lblGun.Location = new Point(baslangicX + i * kareBoyutu, baslangicY);
                 lblGun.TextAlign = ContentAlignment.MiddleCenter;
@@ -142,9 +127,7 @@ namespace yApp.Forms
                 gunKare.Location = new Point(
                     baslangicX + sutun * kareBoyutu + 2,
                     gunY + satir * kareBoyutu + 2);
-                gunKare.BackColor = bugunMu
-                    ? darkAccent
-                    : (isDarkMode ? Color.FromArgb(38, 38, 48) : Color.FromArgb(255, 255, 255));
+                gunKare.BackColor = bugunMu ? clrAccent : Color.White;
                 gunKare.Cursor = Cursors.Hand;
 
                 // Gün numarası
@@ -152,8 +135,7 @@ namespace yApp.Forms
                 lblGunNo.Text = gun.ToString();
                 lblGunNo.Font = new Font("Segoe UI", 10,
                     bugunMu ? FontStyle.Bold : FontStyle.Regular);
-                lblGunNo.ForeColor = bugunMu ? Color.White
-                    : (isDarkMode ? Color.FromArgb(220, 220, 240) : Color.FromArgb(40, 40, 60));
+                lblGunNo.ForeColor = bugunMu ? Color.White : clrText;
                 lblGunNo.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
                 lblGunNo.TextAlign = ContentAlignment.MiddleCenter;
                 gunKare.Controls.Add(lblGunNo);
@@ -168,9 +150,7 @@ namespace yApp.Forms
             Label lblYakinda = new Label();
             lblYakinda.Text = "Burası yakında dolacak...";
             lblYakinda.Font = new Font("Segoe UI", 11);
-            lblYakinda.ForeColor = isDarkMode
-                ? Color.FromArgb(140, 140, 160)
-                : Color.FromArgb(100, 100, 120);
+            lblYakinda.ForeColor = clrSubText;
             lblYakinda.Location = new Point(20, 20);
             lblYakinda.AutoSize = true;
             rightPanel.Controls.Add(lblYakinda);
@@ -178,13 +158,9 @@ namespace yApp.Forms
 
         private void ApplyTheme()
         {
-            Color bg = isDarkMode ? darkBackground : lightBackground;
-
-            this.BackColor = bg;
-            leftPanel.BackColor = bg;
-            rightPanel.BackColor = isDarkMode
-                ? Color.FromArgb(22, 22, 30)
-                : Color.FromArgb(250, 250, 255);
+            this.BackColor = clrBackground;
+            leftPanel.BackColor = clrBackground;
+            rightPanel.BackColor = Color.FromArgb(250, 250, 255);
         }
     }
 

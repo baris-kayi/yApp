@@ -28,27 +28,18 @@ namespace yApp.Forms
 
         }
 
-        
+
 
 
         // Tema renkleri
-        private bool isDarkMode = true;
-
-        // Dark tema renkleri
-        private Color darkBackground = Color.FromArgb(18, 18, 24);
-       
-        private Color darkCard = Color.FromArgb(38, 38, 48);
-        private Color darkAccent = Color.FromArgb(99, 102, 241);
-        private Color darkText = Color.FromArgb(240, 240, 250);
-        private Color darkSubText = Color.FromArgb(140, 140, 160);
-
-        // Light tema renkleri
-        private Color lightBackground = Color.FromArgb(245, 245, 250);
-        
-        private Color lightCard = Color.FromArgb(255, 255, 255);
-        private Color lightAccent = Color.FromArgb(99, 102, 241);
-        private Color lightText = Color.FromArgb(20, 20, 30);
-        private Color lightSubText = Color.FromArgb(100, 100, 120);
+        // Ana renkler — istediğin rengi buradan değiştir
+        private Color clrBackground = Color.White;
+        private Color clrHeader = Color.White;
+        private Color clrAccent = Color.FromArgb(99, 102, 241);
+        private Color clrText = Color.FromArgb(20, 20, 30);
+        private Color clrSubText = Color.FromArgb(100, 100, 120);
+        private Color clrCard = Color.FromArgb(245, 245, 250);
+        private Color clrBorder = Color.FromArgb(220, 220, 235);
 
         private Panel contentPanel;
         private Panel headerPanel;
@@ -107,19 +98,6 @@ namespace yApp.Forms
             btnMonth.Click += BtnMonth_Click;
             headerPanel.Controls.Add(btnMonth);
 
-            // Tema toggle butonu
-            Button btnTheme = new Button();
-            btnTheme.Name = "btnTheme";
-            btnTheme.Text = "Açık Tema";
-            btnTheme.Font = new Font("Segoe UI", 9);
-            btnTheme.Size = new Size(100, 32);
-            btnTheme.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnTheme.FlatStyle = FlatStyle.Flat;
-            btnTheme.FlatAppearance.BorderSize = 1;
-            btnTheme.Cursor = Cursors.Hand;
-            btnTheme.Click += BtnTheme_Click;
-            headerPanel.Controls.Add(btnTheme);
-
             // Yeni görev ekle butonu
             Button btnAdd = new Button();
             btnAdd.Name = "btnAdd";
@@ -130,7 +108,7 @@ namespace yApp.Forms
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.FlatAppearance.BorderSize = 0;
             btnAdd.Cursor = Cursors.Hand;
-            btnAdd.BackColor = darkAccent;
+            btnAdd.BackColor = clrAccent;
             btnAdd.ForeColor = Color.White;
             btnAdd.Click += BtnAdd_Click;
             headerPanel.Controls.Add(btnAdd);
@@ -138,7 +116,6 @@ namespace yApp.Forms
             this.Shown += (s, e) =>
             {
                 btnAdd.Location = new Point(headerPanel.Width - 140, 14);
-                btnTheme.Location = new Point(headerPanel.Width - 250, 14);
                 btnMonth.Location = new Point(headerPanel.Width - 395, 14); 
             };
         }
@@ -167,8 +144,8 @@ namespace yApp.Forms
                 gunPanel.Location = new Point(i * kolonGenisligi + 10, 10);
                 gunPanel.Size = new Size(kolonGenisligi - 5, contentPanel.Height - 20);
                 gunPanel.BackColor = bugunMu
-                    ? (isDarkMode ? Color.FromArgb(45, 45, 65) : Color.FromArgb(235, 235, 255))
-                    : (isDarkMode ? Color.FromArgb(28, 28, 36) : Color.FromArgb(245, 245, 250));
+                    ? Color.FromArgb(235, 235, 255)
+                    : Color.FromArgb(245, 245, 250);
                 gunPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
                 contentPanel.Controls.Add(gunPanel);
 
@@ -177,16 +154,15 @@ namespace yApp.Forms
                 baslikPanel.Dock = DockStyle.Top;
                 baslikPanel.Height = 55;
                 baslikPanel.BackColor = bugunMu
-                    ? darkAccent
-                    : (isDarkMode ? Color.FromArgb(38, 38, 52) : Color.FromArgb(225, 225, 240));
+                     ? clrAccent
+                     : Color.FromArgb(225, 225, 240);
                 gunPanel.Controls.Add(baslikPanel);
 
                 // Gün adı
                 Label lblGunAdi = new Label();
                 lblGunAdi.Text = gunIsimleri[i];
                 lblGunAdi.Font = new Font("Segoe UI", 9, FontStyle.Bold);
-                lblGunAdi.ForeColor = bugunMu ? Color.White
-                    : (isDarkMode ? Color.FromArgb(180, 180, 200) : Color.FromArgb(80, 80, 100));
+                lblGunAdi.ForeColor = bugunMu ? Color.White : Color.FromArgb(80, 80, 100);
                 lblGunAdi.Location = new Point(8, 8);
                 lblGunAdi.AutoSize = true;
                 baslikPanel.Controls.Add(lblGunAdi);
@@ -196,8 +172,7 @@ namespace yApp.Forms
                 lblTarih.Text = gun.ToString("dd MMM",
                     new System.Globalization.CultureInfo("tr-TR"));
                 lblTarih.Font = new Font("Segoe UI", 10, FontStyle.Bold);
-                lblTarih.ForeColor = bugunMu ? Color.White
-                    : (isDarkMode ? Color.FromArgb(220, 220, 240) : Color.FromArgb(40, 40, 60));
+                lblTarih.ForeColor = bugunMu ? Color.White : Color.FromArgb(80, 80, 100);
                 lblTarih.Location = new Point(8, 28);
                 lblTarih.AutoSize = true;
                 baslikPanel.Controls.Add(lblTarih);
@@ -225,13 +200,14 @@ namespace yApp.Forms
 
         private Panel CreateDayTaskCard(yappItem gorev, int genislik)
         {
+            // YENİ
             Color cardBg = gorev.IsCompleted
-                ? (isDarkMode ? Color.FromArgb(30, 30, 40) : Color.FromArgb(240, 240, 245))
-                : (isDarkMode ? Color.FromArgb(48, 48, 62) : Color.FromArgb(255, 255, 255));
+                ? Color.FromArgb(240, 240, 245)
+                : Color.White;
 
             Color textColor = gorev.IsCompleted
-                ? (isDarkMode ? Color.FromArgb(100, 100, 120) : Color.FromArgb(160, 160, 180))
-                : (isDarkMode ? Color.FromArgb(220, 220, 240) : Color.FromArgb(30, 30, 50));
+                ? clrSubText
+                : clrText;
 
             Panel kart = new Panel();
             kart.Size = new Size(genislik, 60);
@@ -243,7 +219,7 @@ namespace yApp.Forms
             solCizgi.Location = new Point(0, 0);
             solCizgi.BackColor = gorev.IsCompleted
                 ? Color.FromArgb(100, 100, 120)
-                : darkAccent;
+                : clrAccent;
             kart.Controls.Add(solCizgi);
 
             // Görev başlığı
@@ -266,7 +242,7 @@ namespace yApp.Forms
             btnToggle.FlatAppearance.BorderSize = 0;
             btnToggle.BackColor = gorev.IsCompleted
                 ? Color.FromArgb(239, 68, 68)
-                : darkAccent;
+                : clrAccent;
             btnToggle.ForeColor = Color.White;
             btnToggle.Cursor = Cursors.Hand;
             btnToggle.Tag = gorev.Id;
@@ -312,48 +288,26 @@ namespace yApp.Forms
 
         private void ApplyTheme()
         {
-            Color bg = isDarkMode ? darkBackground : lightBackground;
-            
-            Color text = isDarkMode ? darkText : lightText;
-            Color subText = isDarkMode ? darkSubText : lightSubText;
+            this.BackColor = clrBackground;
+            headerPanel.BackColor = clrHeader;
+            contentPanel.BackColor = clrBackground;
 
-            this.BackColor = bg;
-            //sidebarPanel.BackColor = sidebar;
-           
-            contentPanel.BackColor = bg;
-
-            
-
-            // Header kontrolleri
             foreach (Control ctrl in headerPanel.Controls)
             {
-                ctrl.ForeColor = text;
-                if (ctrl is Button btn && btn.Name != "btnAdd")
+                ctrl.ForeColor = clrText;
+                if (ctrl is Button btn && btn.Name != "btnAdd" && btn.Name != "btnMonth")
                 {
-                    
-                    btn.FlatAppearance.BorderColor = isDarkMode
-                        ? Color.FromArgb(70, 70, 90)
-                        : Color.FromArgb(200, 200, 220);
+                    btn.BackColor = clrHeader;
+                    btn.FlatAppearance.BorderColor = clrBorder;
                 }
             }
-
-            // Tema butonunu güncelle
-            Button themeBtn = (Button)headerPanel.Controls["btnTheme"];
-            if (themeBtn != null)
-                themeBtn.Text = isDarkMode ? "☀ Açık Tema" : "🌙 Koyu Tema";
         }
 
         // ── EVENT HANDLER'LAR ─────────────────────────────────────
 
-        private void BtnTheme_Click(object sender, EventArgs e)
-        {
-            isDarkMode = !isDarkMode;
-            ApplyTheme();
-        }
-
         private void BtnMonth_Click(object sender, EventArgs e)
         {
-            using (MonthlyView form = new MonthlyView(isDarkMode))
+            using (MonthlyView form = new MonthlyView())
             {
                 form.ShowDialog();
             }
@@ -362,7 +316,7 @@ namespace yApp.Forms
 
         private void BtnAdd_Click(object sender, EventArgs e)
         {
-            using (AddTaskForm form = new AddTaskForm(isDarkMode))
+            using (AddTaskForm form = new AddTaskForm())
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {
