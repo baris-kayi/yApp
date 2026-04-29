@@ -53,8 +53,7 @@ namespace yApp.Forms
             rightPanel = new Panel();
             rightPanel.Location = new Point(520, 0);
             rightPanel.Size = new Size(this.ClientSize.Width - 520, this.ClientSize.Height);
-            rightPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left |
-                                AnchorStyles.Bottom | AnchorStyles.Right;
+            rightPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Bottom | AnchorStyles.Right;
             this.Controls.Add(rightPanel);
 
             // Ayırıcı çizgi
@@ -144,14 +143,22 @@ namespace yApp.Forms
             }
         }
 
+
+
+
+
+
+
         private void BuildRightPanel()
         {
             // Başlık
             Label lblBaslik = new Label();
-            lblBaslik.Text = "Aylık Hedefler & Planlar";
-            lblBaslik.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            lblBaslik.Text = "Aylık Hedefler / Planlar";
+            //lblBaslik.Font = new Font("Papyrus", 14, FontStyle.Bold);
+            //lblBaslik.Font = new Font("Ink Free", 18, FontStyle.Bold);
+            lblBaslik.Font = new Font("Segoe Script", 16, FontStyle.Bold);
             lblBaslik.ForeColor = clrAccent;
-            lblBaslik.Location = new Point(20, 20);
+            lblBaslik.Location = new Point(150, 15);
             lblBaslik.AutoSize = true;
             rightPanel.Controls.Add(lblBaslik);
 
@@ -159,9 +166,9 @@ namespace yApp.Forms
             Label lblAltBaslik = new Label();
             lblAltBaslik.Text = DateTime.Now.ToString("MMMM yyyy",
                 new System.Globalization.CultureInfo("tr-TR")).ToUpper();
-            lblAltBaslik.Font = new Font("Segoe UI", 9);
-            lblAltBaslik.ForeColor = clrSubText;
-            lblAltBaslik.Location = new Point(20, 48);
+            lblAltBaslik.Font = new Font("Palatino Linotype", 10, FontStyle.Bold | FontStyle.Italic);
+            lblAltBaslik.ForeColor = Color.FromArgb(45, 52, 54); // Mürekkep rengi tonu
+            lblAltBaslik.Location = new Point(260, 48);
             lblAltBaslik.AutoSize = true;
             rightPanel.Controls.Add(lblAltBaslik);
 
