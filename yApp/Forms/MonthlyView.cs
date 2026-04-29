@@ -146,21 +146,216 @@ namespace yApp.Forms
 
         private void BuildRightPanel()
         {
-            // Sağ panel içeriği sonra eklenecek
-            Label lblYakinda = new Label();
-            lblYakinda.Text = "Burası yakında dolacak...";
-            lblYakinda.Font = new Font("Segoe UI", 11);
-            lblYakinda.ForeColor = clrSubText;
-            lblYakinda.Location = new Point(20, 20);
-            lblYakinda.AutoSize = true;
-            rightPanel.Controls.Add(lblYakinda);
+            // Başlık
+            Label lblBaslik = new Label();
+            lblBaslik.Text = "Aylık Hedefler & Planlar";
+            lblBaslik.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            lblBaslik.ForeColor = clrAccent;
+            lblBaslik.Location = new Point(20, 20);
+            lblBaslik.AutoSize = true;
+            rightPanel.Controls.Add(lblBaslik);
+
+            // Alt başlık
+            Label lblAltBaslik = new Label();
+            lblAltBaslik.Text = DateTime.Now.ToString("MMMM yyyy",
+                new System.Globalization.CultureInfo("tr-TR")).ToUpper();
+            lblAltBaslik.Font = new Font("Segoe UI", 9);
+            lblAltBaslik.ForeColor = clrSubText;
+            lblAltBaslik.Location = new Point(20, 48);
+            lblAltBaslik.AutoSize = true;
+            rightPanel.Controls.Add(lblAltBaslik);
+
+            // Üst ayırıcı çizgi
+            Panel ustCizgi = new Panel();
+            ustCizgi.Location = new Point(15, 72);
+            ustCizgi.Size = new Size(rightPanel.Width - 30, 1);
+            ustCizgi.BackColor = clrBorder;
+            rightPanel.Controls.Add(ustCizgi);
+
+            // ── KAYDIRILAN ALAN ──────────────────────
+            Panel scrollPanel = new Panel();
+            scrollPanel.Location = new Point(10, 82);
+            scrollPanel.Size = new Size(rightPanel.Width - 20, rightPanel.Height - 92);
+            scrollPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
+                                 AnchorStyles.Left | AnchorStyles.Right;
+            scrollPanel.BackColor = Color.FromArgb(255, 252, 240);
+            scrollPanel.AutoScroll = true;
+            rightPanel.Controls.Add(scrollPanel);
+
+            // ── İÇ PANEL (satırlar buraya eklenecek) ──
+            Panel icPanel = new Panel();
+            icPanel.Location = new Point(0, 0);
+            icPanel.Width = scrollPanel.Width - 20;
+            icPanel.BackColor = Color.FromArgb(255, 252, 240);
+            icPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            scrollPanel.Controls.Add(icPanel);
+
+            // Kaydedilmiş hedefleri yükle
+            string kayitDosyasi = System.IO.Path.Combine(
+                Application.StartupPath,
+                "hedefler_" + DateTime.Now.ToString("yyyy_MM") + ".json");
+
+            List<string[]> kayitliHedefler = new List<string[]>();
+            if (System.IO.File.Exists(kayitDosyasi))
+            {
+                string[] satirlar = System.IO.File.ReadAllLines(kayitDosyasi);
+                foreach (string satir in satirlar)
+                {
+                    string[] parca = satir.Split('|');
+                    if (parca.Length == 2)
+                        kayitliHedefler.Add(parca);
+                }
+            }
+
+            // 15 satır başlangıç
+            int satirSayisi = Math.Max(15, kayitliHedefler.Count + 1);
+            int satirYuksekligi = 38;
+
+            for (int i = 0; i < satirSayisi; i++)
+            {
+                string metin = i < kayitliHedefler.Count ? kayitliHedefler[i][0] : "";
+                bool tamamlandi = i < kayitliHedefler.Count && kayitliHedefler[i][1] == "1";
+                SatirEkle(icPanel, i, metin, tamamlandi, satirYuksekligi, kayitDosyasi);
+            }
+
+            // İç panel yüksekliğini ayarla
+            icPanel.Height = satirSayisi * satirYuksekligi + 10;
         }
+
+        private void SatirEkle(Panel icPanel, int index, string metin,
+            bool tamamlandi, int satirYuksekligi, string kayitDosyasi)
+        {
+            int satirY = index * satirYuksekligi;
+
+            // Alt çizgi
+            Panel altCizgi = new Panel();
+            altCizgi.Location = new Point(0, satirY + satirYuksekligi - 1);
+            altCizgi.Size = new Size(icPanel.Width, 1);
+            altCizgi.BackColor = Color.FromArgb(180, 170, 140);
+            altCizgi.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            icPanel.Controls.Add(altCizgi);
+
+            // Satır numarası
+            Label lblNo = new Label();
+            lblNo.Text = (index + 1).ToString();
+            lblNo.Font = new Font("Segoe UI", 8);
+            lblNo.ForeColor = Color.FromArgb(180, 170, 140);
+            lblNo.Size = new Size(25, satirYuksekligi - 2);
+            lblNo.Location = new Point(5, satirY + 2);
+            lblNo.TextAlign = ContentAlignment.MiddleCenter;
+            icPanel.Controls.Add(lblNo);
+
+            // Hedef yazı kutusu
+            TextBox txtHedef = new TextBox();
+            txtHedef.Font = new Font("Segoe UI", 10);
+            txtHedef.Location = new Point(35, satirY + 6);
+            txtHedef.Size = new Size(icPanel.Width - 75, 24);
+            txtHedef.BorderStyle = BorderStyle.None;
+            txtHedef.BackColor = Color.FromArgb(255, 252, 240);
+            txtHedef.ForeColor = tamamlandi
+                ? Color.FromArgb(150, 150, 150)
+                : Color.FromArgb(20, 20, 30);
+            txtHedef.Text = metin;
+            txtHedef.ReadOnly = tamamlandi;
+            txtHedef.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            icPanel.Controls.Add(txtHedef);
+
+            // Tik kutucuğu
+            CheckBox chkTamamla = new CheckBox();
+            chkTamamla.Size = new Size(20, 20);
+            chkTamamla.Location = new Point(icPanel.Width - 30, satirY + 9);
+            chkTamamla.Checked = tamamlandi;
+            chkTamamla.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            icPanel.Controls.Add(chkTamamla);
+
+            // Tik işaretlenince
+            chkTamamla.CheckedChanged += (s, e) =>
+            {
+                bool isChecked = chkTamamla.Checked;
+                txtHedef.ForeColor = isChecked
+                    ? Color.FromArgb(150, 150, 150)
+                    : Color.FromArgb(20, 20, 30);
+                txtHedef.ReadOnly = isChecked;
+
+                if (isChecked)
+                {
+                    // Üstü çizili efekt için font güncelle
+                    txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Strikeout);
+                }
+                else
+                {
+                    txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Regular);
+                }
+
+                KaydetHedefler(icPanel, kayitDosyasi, satirYuksekligi);
+            };
+
+            // Son satıra yazılınca yeni satır ekle
+            txtHedef.TextChanged += (s, e) =>
+            {
+                // Bu son satır mı?
+                int mevcutSatir = icPanel.Height / satirYuksekligi;
+                if (index == mevcutSatir - 1 && !string.IsNullOrEmpty(txtHedef.Text))
+                {
+                    // Yeni satır ekle
+                    int yeniIndex = mevcutSatir;
+                    SatirEkle(icPanel, yeniIndex, "", false, satirYuksekligi, kayitDosyasi);
+                    icPanel.Height += satirYuksekligi;
+                }
+
+                KaydetHedefler(icPanel, kayitDosyasi, satirYuksekligi);
+            };
+        }
+
+        private void KaydetHedefler(Panel icPanel, string kayitDosyasi, int satirYuksekligi)
+        {
+            List<string> satirlar = new List<string>();
+
+            int satirSayisi = icPanel.Height / satirYuksekligi;
+            for (int i = 0; i < satirSayisi; i++)
+            {
+                TextBox txt = null;
+                CheckBox chk = null;
+
+                foreach (Control ctrl in icPanel.Controls)
+                {
+                    if (ctrl is TextBox t && ctrl.Location.Y >= i * satirYuksekligi
+                        && ctrl.Location.Y < (i + 1) * satirYuksekligi)
+                        txt = t;
+
+                    if (ctrl is CheckBox c && ctrl.Location.Y >= i * satirYuksekligi
+                        && ctrl.Location.Y < (i + 1) * satirYuksekligi)
+                        chk = c;
+                }
+
+                if (txt != null && chk != null)
+                    satirlar.Add(txt.Text + "|" + (chk.Checked ? "1" : "0"));
+            }
+
+            // Sadece 15'in üzerindeki BOŞ satırları kayıt listesinden çıkar
+            while (satirlar.Count > 15)
+            {
+                string sonSatir = satirlar[satirlar.Count - 1];
+                string sonMetin = sonSatir.Split('|')[0];
+
+                if (string.IsNullOrWhiteSpace(sonMetin))
+                    satirlar.RemoveAt(satirlar.Count - 1);
+                else
+                    break;
+            }
+
+            System.IO.File.WriteAllLines(kayitDosyasi, satirlar);
+        }
+
+
+
+
 
         private void ApplyTheme()
         {
             this.BackColor = clrBackground;
             leftPanel.BackColor = clrBackground;
-            rightPanel.BackColor = Color.FromArgb(250, 250, 255);
+            rightPanel.BackColor = Color.FromArgb(255, 252, 240);
         }
     }
 
