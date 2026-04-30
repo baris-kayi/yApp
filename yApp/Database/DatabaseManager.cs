@@ -37,6 +37,22 @@ namespace yApp.Database
 
                 using (SQLiteCommand cmd = new SQLiteCommand(createTable, conn))
                 {
+                    string createMonthlyTasks = @"
+                        CREATE TABLE IF NOT EXISTS MonthlyTasks (
+                        Id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                        Title       TEXT NOT NULL,
+                        Color       TEXT NOT NULL,
+                        Days        TEXT NOT NULL,
+                        YearMonth   TEXT NOT NULL
+                    );";
+
+                    using (SQLiteCommand cmd2 = new SQLiteCommand(createMonthlyTasks, conn))
+                    {
+                        cmd2.ExecuteNonQuery();
+                    }
+
+
+
                     cmd.ExecuteNonQuery();
                 }
             }

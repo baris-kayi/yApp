@@ -9,6 +9,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using yApp.Services;
+using static yApp.Services.MonthlyTaskService;
 
 namespace yApp.Forms
 {
@@ -69,10 +71,90 @@ namespace yApp.Forms
             BuildRightPanel();
         }
 
+        //private void BuildLeftPanel()
+        //{
+        //    DateTime bugun = DateTime.Today;
+        //    CultureInfo trCulture = new CultureInfo("tr-TR");
+        //    string yearMonth = bugun.ToString("yyyy-MM");
+
+        //    // Ay başlığı
+        //    Label lblAy = new Label();
+        //    lblAy.Text = bugun.ToString("MMMM yyyy", trCulture).ToUpper();
+        //    lblAy.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+        //    lblAy.ForeColor = clrAccent;
+        //    lblAy.Location = new Point(20, 20);
+        //    lblAy.AutoSize = true;
+        //    leftPanel.Controls.Add(lblAy);
+
+        //    // Haftanın günleri başlıkları
+        //    string[] gunBasliklari = { "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz" };
+        //    int kareBoyutu = 62;
+        //    int baslangicX = 15;
+        //    int baslangicY = 60;
+
+        //    for (int i = 0; i < 7; i++)
+        //    {
+        //        Label lblGun = new Label();
+        //        lblGun.Text = gunBasliklari[i];
+        //        lblGun.Font = new Font("Segoe UI", 8, FontStyle.Bold);
+        //        lblGun.ForeColor = clrSubText;
+        //        lblGun.Size = new Size(kareBoyutu, 20);
+        //        lblGun.Location = new Point(baslangicX + i * kareBoyutu, baslangicY);
+        //        lblGun.TextAlign = ContentAlignment.MiddleCenter;
+        //        leftPanel.Controls.Add(lblGun);
+        //    }
+
+        //    // Ayın ilk günü hangi gün?
+        //    DateTime ayinIlkGunu = new DateTime(bugun.Year, bugun.Month, 1);
+        //    int ilkGunIndex = (int)ayinIlkGunu.DayOfWeek;
+        //    // Pazartesi = 0 olacak şekilde düzelt
+        //    ilkGunIndex = ilkGunIndex == 0 ? 6 : ilkGunIndex - 1;
+
+        //    // Ayın kaç günü var?
+        //    int ayinGunSayisi = DateTime.DaysInMonth(bugun.Year, bugun.Month);
+        //    int gunY = baslangicY + 28;
+
+        //    var gorevler = MonthlyTaskService.GetMonthlyTasks(yearMonth);
+
+        //    for (int gun = 1; gun <= ayinGunSayisi; gun++)
+        //    {
+        //        int toplamIndex = ilkGunIndex + gun - 1;
+        //        int satir = toplamIndex / 7;
+        //        int sutun = toplamIndex % 7;
+        //        bool bugunMu = gun == bugun.Day;
+
+        //        // Gün karesi
+        //        Panel gunKare = new Panel();
+        //        gunKare.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
+        //        gunKare.Location = new Point(
+        //            baslangicX + sutun * kareBoyutu + 2,
+        //            gunY + satir * kareBoyutu + 2);
+        //        gunKare.BackColor = bugunMu ? clrAccent : Color.White;
+        //        gunKare.Cursor = Cursors.Hand;
+
+        //        // Gün numarası
+        //        Label lblGunNo = new Label();
+        //        lblGunNo.Text = gun.ToString();
+        //        lblGunNo.Font = new Font("Segoe UI", 10,
+        //            bugunMu ? FontStyle.Bold : FontStyle.Regular);
+        //        lblGunNo.ForeColor = bugunMu ? Color.White : clrText;
+        //        lblGunNo.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
+        //        lblGunNo.TextAlign = ContentAlignment.MiddleCenter;
+        //        gunKare.Controls.Add(lblGunNo);
+
+
+
+
+        //        leftPanel.Controls.Add(gunKare);
+        //    }
+        //}
+
+
         private void BuildLeftPanel()
         {
             DateTime bugun = DateTime.Today;
             CultureInfo trCulture = new CultureInfo("tr-TR");
+            string yearMonth = bugun.ToString("yyyy-MM");
 
             // Ay başlığı
             Label lblAy = new Label();
@@ -104,23 +186,22 @@ namespace yApp.Forms
             // Ayın ilk günü hangi gün?
             DateTime ayinIlkGunu = new DateTime(bugun.Year, bugun.Month, 1);
             int ilkGunIndex = (int)ayinIlkGunu.DayOfWeek;
-            // Pazartesi = 0 olacak şekilde düzelt
             ilkGunIndex = ilkGunIndex == 0 ? 6 : ilkGunIndex - 1;
 
             // Ayın kaç günü var?
             int ayinGunSayisi = DateTime.DaysInMonth(bugun.Year, bugun.Month);
-
             int gunY = baslangicY + 28;
+
+            // Kayıtlı görevleri getir
+            var gorevler = MonthlyTaskService.GetMonthlyTasks(yearMonth);
 
             for (int gun = 1; gun <= ayinGunSayisi; gun++)
             {
                 int toplamIndex = ilkGunIndex + gun - 1;
                 int satir = toplamIndex / 7;
                 int sutun = toplamIndex % 7;
-
                 bool bugunMu = gun == bugun.Day;
 
-                // Gün karesi
                 Panel gunKare = new Panel();
                 gunKare.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
                 gunKare.Location = new Point(
@@ -135,12 +216,154 @@ namespace yApp.Forms
                 lblGunNo.Font = new Font("Segoe UI", 10,
                     bugunMu ? FontStyle.Bold : FontStyle.Regular);
                 lblGunNo.ForeColor = bugunMu ? Color.White : clrText;
-                lblGunNo.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
+                lblGunNo.Size = new Size(kareBoyutu - 4, 24);
+                lblGunNo.Location = new Point(0, 2);
                 lblGunNo.TextAlign = ContentAlignment.MiddleCenter;
                 gunKare.Controls.Add(lblGunNo);
 
+                // O güne ait renkli noktalar
+                int noktaX = 4;
+                int noktaY = gunKare.Height - 12;
+                foreach (var gorev in gorevler)
+                {
+                    if (gorev.Days.Contains(gun))
+                    {
+                        Panel nokta = new Panel();
+                        nokta.Size = new Size(8, 8);
+                        nokta.Location = new Point(noktaX, noktaY);
+                        nokta.BackColor = ColorTranslator.FromHtml(gorev.Color);
+                        // Yuvarlak nokta için
+                        nokta.Region = new Region(new System.Drawing.Drawing2D.GraphicsPath());
+                        System.Drawing.Drawing2D.GraphicsPath path =
+                            new System.Drawing.Drawing2D.GraphicsPath();
+                        path.AddEllipse(0, 0, 8, 8);
+                        nokta.Region = new Region(path);
+                        gunKare.Controls.Add(nokta);
+                        noktaX += 11;
+                    }
+                }
+
                 leftPanel.Controls.Add(gunKare);
             }
+
+            // Takvimin altı — kaç satır var hesapla
+            int toplamSatir = ((ilkGunIndex + ayinGunSayisi - 1) / 7) + 1;
+            int takvimAlti = gunY + toplamSatir * kareBoyutu + 15;
+
+            // Ayırıcı çizgi
+            Panel cizgi = new Panel();
+            cizgi.Location = new Point(15, takvimAlti);
+            cizgi.Size = new Size(leftPanel.Width - 30, 1);
+            cizgi.BackColor = clrBorder;
+            leftPanel.Controls.Add(cizgi);
+
+            // Görev Ekle butonu
+            Button btnGorevEkle = new Button();
+            btnGorevEkle.Text = "+ Görev Ekle";
+            btnGorevEkle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnGorevEkle.Size = new Size(130, 34);
+            btnGorevEkle.Location = new Point(15, takvimAlti + 10);
+            btnGorevEkle.FlatStyle = FlatStyle.Flat;
+            btnGorevEkle.FlatAppearance.BorderSize = 0;
+            btnGorevEkle.BackColor = clrAccent;
+            btnGorevEkle.ForeColor = Color.White;
+            btnGorevEkle.Cursor = Cursors.Hand;
+            btnGorevEkle.Click += (s, e) =>
+            {
+                using (MonthlyTaskForm form = new MonthlyTaskForm(yearMonth))
+                {
+                    if (form.ShowDialog() == DialogResult.OK)
+                    {
+                        // Takvimi yenile
+                        leftPanel.Controls.Clear();
+                        BuildLeftPanel();
+                    }
+                }
+            };
+            leftPanel.Controls.Add(btnGorevEkle);
+
+            // Görev açıklamaları
+            int aciklamaY = takvimAlti + 55;
+
+
+            
+
+            foreach (var gorev in gorevler)
+            {
+                var gorevKopyasi = gorev;
+
+                // Renkli nokta
+                Panel noktaAciklama = new Panel();
+                noktaAciklama.Size = new Size(12, 12);
+                noktaAciklama.Location = new Point(15, aciklamaY + 4);
+                noktaAciklama.BackColor = ColorTranslator.FromHtml(gorev.Color);
+                System.Drawing.Drawing2D.GraphicsPath path2 =
+                    new System.Drawing.Drawing2D.GraphicsPath();
+                path2.AddEllipse(0, 0, 12, 12);
+                noktaAciklama.Region = new Region(path2);
+                leftPanel.Controls.Add(noktaAciklama);
+
+                // Görev tanımı — tıklanabilir
+                Label lblGorevAdi = new Label();
+                lblGorevAdi.Text = gorev.Title;
+                lblGorevAdi.Font = new Font("Segoe UI", 9);
+                lblGorevAdi.ForeColor = clrText;
+                lblGorevAdi.Location = new Point(33, aciklamaY);
+                lblGorevAdi.AutoSize = true;
+                lblGorevAdi.Cursor = Cursors.Hand;
+
+                // Context menu oluştur
+                ContextMenuStrip menu = new ContextMenuStrip();
+
+                ToolStripMenuItem btnSil = new ToolStripMenuItem();
+                btnSil.Text = "🗑 Sil";
+                btnSil.ForeColor = Color.FromArgb(239, 68, 68);
+                btnSil.Click += (s, e) =>
+                {
+                    DialogResult sonuc = MessageBox.Show(
+                        "\"" + gorevKopyasi.Title + "\" görevini silmek istiyor musun?",
+                        "Görevi Sil",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                    if (sonuc == DialogResult.Yes)
+                    {
+                        MonthlyTaskService.DeleteMonthlyTask(gorevKopyasi.Id);
+                        leftPanel.Controls.Clear();
+                        BuildLeftPanel();
+                    }
+                };
+
+                ToolStripMenuItem btnDuzenle = new ToolStripMenuItem();
+                btnDuzenle.Text = "✏ Düzenle";
+                btnDuzenle.ForeColor = clrText;
+                btnDuzenle.Click += (s, e) =>
+                {
+                    using (MonthlyTaskForm form = new MonthlyTaskForm(
+                        yearMonth, gorevKopyasi))
+                    {
+                        if (form.ShowDialog() == DialogResult.OK)
+                        {
+                            leftPanel.Controls.Clear();
+                            BuildLeftPanel();
+                        }
+                    }
+                };
+
+                menu.Items.Add(btnDuzenle);
+                menu.Items.Add(new ToolStripSeparator());
+                menu.Items.Add(btnSil);
+
+                lblGorevAdi.Click += (s, e) =>
+                {
+                    menu.Show(lblGorevAdi, new Point(0, lblGorevAdi.Height));
+                };
+
+                leftPanel.Controls.Add(lblGorevAdi);
+                aciklamaY += 25;
+            }
+
+
         }
 
 
@@ -181,10 +404,10 @@ namespace yApp.Forms
 
             // ── KAYDIRILAN ALAN ──────────────────────
             Panel scrollPanel = new Panel();
+            //this.ActiveControl = null;
             scrollPanel.Location = new Point(10, 82);
             scrollPanel.Size = new Size(rightPanel.Width - 20, rightPanel.Height - 92);
-            scrollPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
-                                 AnchorStyles.Left | AnchorStyles.Right;
+            scrollPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             scrollPanel.BackColor = Color.FromArgb(255, 252, 240);
             scrollPanel.AutoScroll = true;
             rightPanel.Controls.Add(scrollPanel);
@@ -229,8 +452,7 @@ namespace yApp.Forms
             icPanel.Height = satirSayisi * satirYuksekligi + 10;
         }
 
-        private void SatirEkle(Panel icPanel, int index, string metin,
-            bool tamamlandi, int satirYuksekligi, string kayitDosyasi)
+        private void SatirEkle(Panel icPanel, int index, string metin, bool tamamlandi, int satirYuksekligi, string kayitDosyasi)
         {
             int satirY = index * satirYuksekligi;
 
@@ -266,6 +488,18 @@ namespace yApp.Forms
             txtHedef.ReadOnly = tamamlandi;
             txtHedef.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             icPanel.Controls.Add(txtHedef);
+
+            // Uygulama açılışında üstü çizili efekti uygula
+            if (tamamlandi)
+            {
+                txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Strikeout);
+                txtHedef.ForeColor = Color.FromArgb(150, 150, 150);
+            }
+            else
+            {
+                txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Regular);
+                txtHedef.ForeColor = Color.FromArgb(20, 20, 30);
+            }
 
             // Tik kutucuğu
             CheckBox chkTamamla = new CheckBox();
@@ -308,6 +542,16 @@ namespace yApp.Forms
                     int yeniIndex = mevcutSatir;
                     SatirEkle(icPanel, yeniIndex, "", false, satirYuksekligi, kayitDosyasi);
                     icPanel.Height += satirYuksekligi;
+
+                    // ScrollPanel'i yeni yüksekliği tanıması için yenile
+                    Panel scrollPanel = icPanel.Parent as Panel;
+                    if (scrollPanel != null)
+                    {
+                        scrollPanel.AutoScrollMinSize = new Size(0, icPanel.Height);
+                        scrollPanel.Invalidate();
+                    }
+
+                    
                 }
 
                 KaydetHedefler(icPanel, kayitDosyasi, satirYuksekligi);
