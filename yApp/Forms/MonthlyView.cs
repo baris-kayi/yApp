@@ -16,12 +16,20 @@ namespace yApp.Forms
 {
     public partial class MonthlyView : Form
     {
-        private Color clrBackground = Color.White;
-        private Color clrAccent = Color.FromArgb(99, 102, 241);
-        private Color clrText = Color.FromArgb(20, 20, 30);
-        private Color clrSubText = Color.FromArgb(100, 100, 120);
-        private Color clrCard = Color.FromArgb(245, 245, 250);
-        private Color clrBorder = Color.FromArgb(220, 220, 235);
+        private Color clrBackground = Color.FromArgb(235, 240, 233);
+        private Color clrAccent = Color.FromArgb(72, 83, 68);
+        private Color clrText = Color.FromArgb(72, 83, 68);
+        private Color clrSubText = Color.FromArgb(120, 133, 116);
+        private Color clrCard = Color.FromArgb(220, 230, 218);
+        private Color clrBorder = Color.FromArgb(200, 212, 197);
+
+
+        //private Color clrBackground = Color.White;
+        //private Color clrAccent = Color.FromArgb(99, 102, 241);
+        //private Color clrText = Color.FromArgb(20, 20, 30);
+        //private Color clrSubText = Color.FromArgb(100, 100, 120);
+        //private Color clrCard = Color.FromArgb(245, 245, 250);
+        //private Color clrBorder = Color.FromArgb(220, 220, 235);
 
         private Panel leftPanel;
         private Panel rightPanel;
@@ -58,7 +66,7 @@ namespace yApp.Forms
             rightPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Bottom | AnchorStyles.Right;
             this.Controls.Add(rightPanel);
 
-            // Ayırıcı çizgi
+            // Ayırıcı çizgi ======= bu kısım silinebilir daha sonra kontrol et çünkü gölge efekti ekledik sağ panelin soluna
             Panel ayirici = new Panel();
             ayirici.Location = new Point(519, 0);
             ayirici.Size = new Size(1, this.ClientSize.Height);
@@ -70,84 +78,6 @@ namespace yApp.Forms
             BuildLeftPanel();
             BuildRightPanel();
         }
-
-        //private void BuildLeftPanel()
-        //{
-        //    DateTime bugun = DateTime.Today;
-        //    CultureInfo trCulture = new CultureInfo("tr-TR");
-        //    string yearMonth = bugun.ToString("yyyy-MM");
-
-        //    // Ay başlığı
-        //    Label lblAy = new Label();
-        //    lblAy.Text = bugun.ToString("MMMM yyyy", trCulture).ToUpper();
-        //    lblAy.Font = new Font("Segoe UI", 14, FontStyle.Bold);
-        //    lblAy.ForeColor = clrAccent;
-        //    lblAy.Location = new Point(20, 20);
-        //    lblAy.AutoSize = true;
-        //    leftPanel.Controls.Add(lblAy);
-
-        //    // Haftanın günleri başlıkları
-        //    string[] gunBasliklari = { "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz" };
-        //    int kareBoyutu = 62;
-        //    int baslangicX = 15;
-        //    int baslangicY = 60;
-
-        //    for (int i = 0; i < 7; i++)
-        //    {
-        //        Label lblGun = new Label();
-        //        lblGun.Text = gunBasliklari[i];
-        //        lblGun.Font = new Font("Segoe UI", 8, FontStyle.Bold);
-        //        lblGun.ForeColor = clrSubText;
-        //        lblGun.Size = new Size(kareBoyutu, 20);
-        //        lblGun.Location = new Point(baslangicX + i * kareBoyutu, baslangicY);
-        //        lblGun.TextAlign = ContentAlignment.MiddleCenter;
-        //        leftPanel.Controls.Add(lblGun);
-        //    }
-
-        //    // Ayın ilk günü hangi gün?
-        //    DateTime ayinIlkGunu = new DateTime(bugun.Year, bugun.Month, 1);
-        //    int ilkGunIndex = (int)ayinIlkGunu.DayOfWeek;
-        //    // Pazartesi = 0 olacak şekilde düzelt
-        //    ilkGunIndex = ilkGunIndex == 0 ? 6 : ilkGunIndex - 1;
-
-        //    // Ayın kaç günü var?
-        //    int ayinGunSayisi = DateTime.DaysInMonth(bugun.Year, bugun.Month);
-        //    int gunY = baslangicY + 28;
-
-        //    var gorevler = MonthlyTaskService.GetMonthlyTasks(yearMonth);
-
-        //    for (int gun = 1; gun <= ayinGunSayisi; gun++)
-        //    {
-        //        int toplamIndex = ilkGunIndex + gun - 1;
-        //        int satir = toplamIndex / 7;
-        //        int sutun = toplamIndex % 7;
-        //        bool bugunMu = gun == bugun.Day;
-
-        //        // Gün karesi
-        //        Panel gunKare = new Panel();
-        //        gunKare.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
-        //        gunKare.Location = new Point(
-        //            baslangicX + sutun * kareBoyutu + 2,
-        //            gunY + satir * kareBoyutu + 2);
-        //        gunKare.BackColor = bugunMu ? clrAccent : Color.White;
-        //        gunKare.Cursor = Cursors.Hand;
-
-        //        // Gün numarası
-        //        Label lblGunNo = new Label();
-        //        lblGunNo.Text = gun.ToString();
-        //        lblGunNo.Font = new Font("Segoe UI", 10,
-        //            bugunMu ? FontStyle.Bold : FontStyle.Regular);
-        //        lblGunNo.ForeColor = bugunMu ? Color.White : clrText;
-        //        lblGunNo.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
-        //        lblGunNo.TextAlign = ContentAlignment.MiddleCenter;
-        //        gunKare.Controls.Add(lblGunNo);
-
-
-
-
-        //        leftPanel.Controls.Add(gunKare);
-        //    }
-        //}
 
 
         private void BuildLeftPanel()
@@ -166,8 +96,8 @@ namespace yApp.Forms
             leftPanel.Controls.Add(lblAy);
 
             // Haftanın günleri başlıkları
-            string[] gunBasliklari = { "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz" };
-            int kareBoyutu = 62;
+            string[] gunBasliklari = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+            int kareBoyutu = 70;
             int baslangicX = 15;
             int baslangicY = 60;
 
@@ -207,7 +137,9 @@ namespace yApp.Forms
                 gunKare.Location = new Point(
                     baslangicX + sutun * kareBoyutu + 2,
                     gunY + satir * kareBoyutu + 2);
-                gunKare.BackColor = bugunMu ? clrAccent : Color.White;
+                gunKare.BackColor = bugunMu
+                    ? Color.FromArgb(121, 134, 116)
+                    : Color.FromArgb(220, 230, 218);
                 gunKare.Cursor = Cursors.Hand;
 
                 // Gün numarası
@@ -215,7 +147,9 @@ namespace yApp.Forms
                 lblGunNo.Text = gun.ToString();
                 lblGunNo.Font = new Font("Segoe UI", 10,
                     bugunMu ? FontStyle.Bold : FontStyle.Regular);
-                lblGunNo.ForeColor = bugunMu ? Color.White : clrText;
+                lblGunNo.ForeColor = bugunMu
+                    ? Color.White
+                    : Color.FromArgb(72, 83, 68);
                 lblGunNo.Size = new Size(kareBoyutu - 4, 24);
                 lblGunNo.Location = new Point(0, 2);
                 lblGunNo.TextAlign = ContentAlignment.MiddleCenter;
@@ -265,7 +199,7 @@ namespace yApp.Forms
             btnGorevEkle.Location = new Point(15, takvimAlti + 10);
             btnGorevEkle.FlatStyle = FlatStyle.Flat;
             btnGorevEkle.FlatAppearance.BorderSize = 0;
-            btnGorevEkle.BackColor = clrAccent;
+            btnGorevEkle.BackColor = Color.FromArgb(121, 134, 116);
             btnGorevEkle.ForeColor = Color.White;
             btnGorevEkle.Cursor = Cursors.Hand;
             btnGorevEkle.Click += (s, e) =>
@@ -374,6 +308,27 @@ namespace yApp.Forms
 
         private void BuildRightPanel()
         {
+            // ── SAĞ TARAF SOL KENAR GÖLGESİ ─────────────
+            Panel golgePanel = new Panel();
+            golgePanel.Location = new Point(0, 0);
+            golgePanel.Size = new Size(18, rightPanel.Height);
+            golgePanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
+            golgePanel.BackColor = Color.Transparent;
+            rightPanel.Controls.Add(golgePanel);
+
+            golgePanel.Paint += (s, e) =>
+            {
+                using (System.Drawing.Drawing2D.LinearGradientBrush brush =
+                    new System.Drawing.Drawing2D.LinearGradientBrush(
+                        new Point(0, 0),
+                        new Point(golgePanel.Width, 0),
+                        Color.FromArgb(60, 0, 0, 0),
+                        Color.Transparent))
+                {
+                    e.Graphics.FillRectangle(brush, golgePanel.ClientRectangle);
+                }
+            };
+
             // Başlık
             Label lblBaslik = new Label();
             lblBaslik.Text = "Aylık Hedefler / Planlar";

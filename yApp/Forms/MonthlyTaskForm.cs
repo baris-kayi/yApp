@@ -98,8 +98,8 @@ namespace yApp.Forms
         {
             this.SuspendLayout();
             this.Text = "Aylık Görev Ekle";
-            this.Size = new Size(500, 620);
-            this.MinimumSize = new Size(500, 620);
+            this.Size = new Size(500, 720);
+            this.MinimumSize = new Size(500, 720);
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
