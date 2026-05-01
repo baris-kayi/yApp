@@ -23,16 +23,10 @@ namespace yApp.Forms
         private Color clrCard = Color.FromArgb(220, 230, 218);
         private Color clrBorder = Color.FromArgb(200, 212, 197);
 
-
-        //private Color clrBackground = Color.White;
-        //private Color clrAccent = Color.FromArgb(99, 102, 241);
-        //private Color clrText = Color.FromArgb(20, 20, 30);
-        //private Color clrSubText = Color.FromArgb(100, 100, 120);
-        //private Color clrCard = Color.FromArgb(245, 245, 250);
-        //private Color clrBorder = Color.FromArgb(220, 220, 235);
-
         private Panel leftPanel;
         private Panel rightPanel;
+
+        private DateTime gosterilenAy = DateTime.Today;
 
         public MonthlyView()
         {
@@ -84,8 +78,9 @@ namespace yApp.Forms
         {
             leftPanel.Controls.Clear();
             DateTime bugun = DateTime.Today;
+            DateTime gosterilen = new DateTime(gosterilenAy.Year, gosterilenAy.Month, 1);
             CultureInfo trCulture = new CultureInfo("tr-TR");
-            string yearMonth = bugun.ToString("yyyy-MM");
+            string yearMonth = gosterilen.ToString("yyyy-MM");
 
             // ── SOL PANEL ARKA PLANI ─────────────────
             //leftPanel.BackColor = Color.FromArgb(108, 120, 104);
@@ -93,7 +88,7 @@ namespace yApp.Forms
             // ── TAKVİM KARTI ─────────────────────────
             Panel takvimCard = new Panel();
             takvimCard.Location = new Point(13, 15);
-            takvimCard.Size = new Size(leftPanel.Width - 20, 430);
+            //takvimCard.Size = new Size(leftPanel.Width - 20, takvimAlti); //430
             takvimCard.BackColor = Color.FromArgb(245, 242, 235);
             takvimCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             leftPanel.Controls.Add(takvimCard);
@@ -119,7 +114,7 @@ namespace yApp.Forms
 
             // ── AY BAŞLIĞI ───────────────────────────
             Label lblAy = new Label();
-            lblAy.Text = bugun.ToString("MMMM yyyy", trCulture).ToUpper();
+            lblAy.Text = gosterilen.ToString("MMMM yyyy", trCulture).ToUpper();
             lblAy.Font = new Font("Segoe UI", 13, FontStyle.Bold);
             lblAy.ForeColor = Color.FromArgb(72, 83, 68);
             lblAy.Location = new Point(20, 10);
@@ -131,6 +126,46 @@ namespace yApp.Forms
             int kareBoyutu = 70;
             int baslangicX = 5;
             int baslangicY = 40;
+
+            // Sol ok butonu — önceki ay
+            Button btnOncekiAy = new Button();
+            btnOncekiAy.Text = "‹";
+            btnOncekiAy.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            btnOncekiAy.Size = new Size(32, 32);
+            btnOncekiAy.Location = new Point(420, 12);
+            btnOncekiAy.FlatStyle = FlatStyle.Flat;
+            btnOncekiAy.FlatAppearance.BorderSize = 0;
+            btnOncekiAy.BackColor = Color.FromArgb(200, 195, 180);
+            btnOncekiAy.ForeColor = Color.FromArgb(72, 83, 68);
+            btnOncekiAy.Cursor = Cursors.Hand;
+            btnOncekiAy.Click += (s, e) =>
+            {
+                gosterilenAy = gosterilenAy.AddMonths(-1);
+                leftPanel.Controls.Clear();
+                BuildLeftPanel();
+            };
+            takvimCard.Controls.Add(btnOncekiAy);
+
+            // Sağ ok butonu — sonraki ay
+            Button btnSonrakiAy = new Button();
+            btnSonrakiAy.Text = "›";
+            btnSonrakiAy.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            btnSonrakiAy.Size = new Size(32, 32);
+            btnSonrakiAy.Location = new Point(460, 12);
+            btnSonrakiAy.FlatStyle = FlatStyle.Flat;
+            btnSonrakiAy.FlatAppearance.BorderSize = 0;
+            btnSonrakiAy.BackColor = Color.FromArgb(200, 195, 180);
+            btnSonrakiAy.ForeColor = Color.FromArgb(72, 83, 68);
+            btnSonrakiAy.Cursor = Cursors.Hand;
+            btnSonrakiAy.Click += (s, e) =>
+            {
+                gosterilenAy = gosterilenAy.AddMonths(1);
+                leftPanel.Controls.Clear();
+                BuildLeftPanel();
+            };
+            takvimCard.Controls.Add(btnSonrakiAy);
+
+
 
             for (int i = 0; i < 7; i++)
             {
@@ -148,10 +183,10 @@ namespace yApp.Forms
             var gorevler = MonthlyTaskService.GetMonthlyTasks(yearMonth);
 
             // ── TAKVİM GÜNLERİ ───────────────────────
-            DateTime ayinIlkGunu = new DateTime(bugun.Year, bugun.Month, 1);
+            DateTime ayinIlkGunu = new DateTime(gosterilen.Year, gosterilen.Month, 1);
             int ilkGunIndex = (int)ayinIlkGunu.DayOfWeek;
             ilkGunIndex = ilkGunIndex == 0 ? 6 : ilkGunIndex - 1;
-            int ayinGunSayisi = DateTime.DaysInMonth(bugun.Year, bugun.Month);
+            int ayinGunSayisi = DateTime.DaysInMonth(gosterilen.Year, gosterilen.Month);
             int gunY = baslangicY + 28;
 
             for (int gun = 1; gun <= ayinGunSayisi; gun++)
@@ -159,7 +194,9 @@ namespace yApp.Forms
                 int toplamIndex = ilkGunIndex + gun - 1;
                 int satir = toplamIndex / 7;
                 int sutun = toplamIndex % 7;
-                bool bugunMu = gun == bugun.Day;
+                bool bugunMu = gun == DateTime.Today.Day
+                    && gosterilen.Month == DateTime.Today.Month
+                    && gosterilen.Year == DateTime.Today.Year;
 
                 Panel gunKare = new Panel();
                 gunKare.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
@@ -184,6 +221,7 @@ namespace yApp.Forms
                 // Renkli noktalar
                 int noktaX = 4;
                 int noktaY = gunKare.Height - 12;
+
                 foreach (var gorev in gorevler)
                 {
                     if (gorev.Days.Contains(gun))
@@ -208,12 +246,16 @@ namespace yApp.Forms
             int toplamSatir = ((ilkGunIndex + ayinGunSayisi - 1) / 7) + 1;
             int takvimAlti = gunY + toplamSatir * kareBoyutu + 15;
 
-            // Ayırıcı
+            // Ayırıcı çizği
             Panel cizgi = new Panel();
             cizgi.Location = new Point(15, takvimAlti + 20);
             cizgi.Size = new Size(leftPanel.Width - 60, 1);
             cizgi.BackColor = Color.FromArgb(200, 195, 180);
             leftPanel.Controls.Add(cizgi);
+
+            // Takvim kartının yüksekliğini değişken aylara göre dinamik ayarla
+            takvimCard.Size = new Size(leftPanel.Width - 20, takvimAlti); //430
+            
 
             // ── GÖREV EKLE BUTONU ────────────────────
             Button btnGorevEkle = new Button();
@@ -349,7 +391,7 @@ namespace yApp.Forms
 
             // Alt başlık
             Label lblAltBaslik = new Label();
-            lblAltBaslik.Text = DateTime.Now.ToString("MMMM yyyy",
+            lblAltBaslik.Text = gosterilenAy.ToString("MMMM yyyy",
                 new System.Globalization.CultureInfo("tr-TR")).ToUpper();
             lblAltBaslik.Font = new Font("Palatino Linotype", 10, FontStyle.Bold | FontStyle.Italic);
             lblAltBaslik.ForeColor = Color.FromArgb(45, 52, 54); // Mürekkep rengi tonu
@@ -363,6 +405,51 @@ namespace yApp.Forms
             ustCizgi.Size = new Size(rightPanel.Width - 30, 1);
             ustCizgi.BackColor = clrBorder;
             rightPanel.Controls.Add(ustCizgi);
+
+            Button btnOncekiAySag = new Button();
+            btnOncekiAySag.Text = "‹";
+            btnOncekiAySag.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            btnOncekiAySag.Size = new Size(32, 32);
+            btnOncekiAySag.Location = new Point(20, 44);
+            btnOncekiAySag.FlatStyle = FlatStyle.Flat;
+            btnOncekiAySag.FlatAppearance.BorderSize = 0;
+            btnOncekiAySag.BackColor = Color.FromArgb(240, 235, 220);
+            btnOncekiAySag.ForeColor = clrAccent;
+            btnOncekiAySag.Cursor = Cursors.Hand;
+            btnOncekiAySag.Click += (s, e) =>
+            {
+                gosterilenAy = gosterilenAy.AddMonths(-1);
+                // Sol paneli yenile
+                //leftPanel.Controls.Clear();
+                //BuildLeftPanel();
+                // Sağ paneli yenile
+                rightPanel.Controls.Clear();
+                BuildRightPanel();
+            };
+            rightPanel.Controls.Add(btnOncekiAySag);
+
+            // Sağ ok butonu
+            Button btnSonrakiAySag = new Button();
+            btnSonrakiAySag.Text = "›";
+            btnSonrakiAySag.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            btnSonrakiAySag.Size = new Size(32, 32);
+            btnSonrakiAySag.Location = new Point(200, 44);
+            btnSonrakiAySag.FlatStyle = FlatStyle.Flat;
+            btnSonrakiAySag.FlatAppearance.BorderSize = 0;
+            btnSonrakiAySag.BackColor = Color.FromArgb(240, 235, 220);
+            btnSonrakiAySag.ForeColor = clrAccent;
+            btnSonrakiAySag.Cursor = Cursors.Hand;
+            btnSonrakiAySag.Click += (s, e) =>
+            {
+                gosterilenAy = gosterilenAy.AddMonths(1);
+                //// Sol paneli yenile
+                //leftPanel.Controls.Clear();
+                //BuildLeftPanel();
+                // Sağ paneli yenile
+                rightPanel.Controls.Clear();
+                BuildRightPanel();
+            };
+            rightPanel.Controls.Add(btnSonrakiAySag);
 
             // ── KAYDIRILAN ALAN ──────────────────────
             Panel scrollPanel = new Panel();
@@ -385,7 +472,7 @@ namespace yApp.Forms
             // Kaydedilmiş hedefleri yükle
             string kayitDosyasi = System.IO.Path.Combine(
                 Application.StartupPath,
-                "hedefler_" + DateTime.Now.ToString("yyyy_MM") + ".json");
+                "hedefler_" + gosterilenAy.ToString("yyyy_MM") + ".json");
 
             List<string[]> kayitliHedefler = new List<string[]>();
             if (System.IO.File.Exists(kayitDosyasi))
