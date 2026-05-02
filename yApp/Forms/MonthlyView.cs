@@ -410,7 +410,7 @@ namespace yApp.Forms
             btnOncekiAySag.Text = "‹";
             btnOncekiAySag.Font = new Font("Segoe UI", 14, FontStyle.Bold);
             btnOncekiAySag.Size = new Size(32, 32);
-            btnOncekiAySag.Location = new Point(20, 44);
+            btnOncekiAySag.Location = new Point(20, 30);
             btnOncekiAySag.FlatStyle = FlatStyle.Flat;
             btnOncekiAySag.FlatAppearance.BorderSize = 0;
             btnOncekiAySag.BackColor = Color.FromArgb(240, 235, 220);
@@ -433,7 +433,7 @@ namespace yApp.Forms
             btnSonrakiAySag.Text = "›";
             btnSonrakiAySag.Font = new Font("Segoe UI", 14, FontStyle.Bold);
             btnSonrakiAySag.Size = new Size(32, 32);
-            btnSonrakiAySag.Location = new Point(200, 44);
+            btnSonrakiAySag.Location = new Point(510, 30);
             btnSonrakiAySag.FlatStyle = FlatStyle.Flat;
             btnSonrakiAySag.FlatAppearance.BorderSize = 0;
             btnSonrakiAySag.BackColor = Color.FromArgb(240, 235, 220);

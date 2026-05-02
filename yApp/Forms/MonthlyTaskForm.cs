@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,39 +15,36 @@ namespace yApp.Forms
 {
     public partial class MonthlyTaskForm : Form
     {
-        private Color clrBackground = Color.White;
-        private Color clrAccent = Color.FromArgb(99, 102, 241);
-        private Color clrText = Color.FromArgb(20, 20, 30);
-        private Color clrSubText = Color.FromArgb(100, 100, 120);
-        private Color clrBorder = Color.FromArgb(220, 220, 235);
-        private Color clrInput = Color.FromArgb(245, 245, 250);
+        private Color clrBackground = Color.FromArgb(245, 242, 235);
+        private Color clrAccent = Color.FromArgb(254, 111, 18);
+        private Color clrText = Color.FromArgb(72, 83, 68);
+        private Color clrSubText = Color.FromArgb(120, 133, 116);
+        private Color clrBorder = Color.FromArgb(200, 195, 180);
+        private Color clrInput = Color.White;
 
         private TextBox txtTitle;
         private Panel pnlColorPicker;
         private Panel pnlCalendar;
         private Button btnSave;
-        private Button btnCancel;
 
         private Color secilenRenk = Color.FromArgb(99, 102, 241);
         private List<int> secilenGunler = new List<int>();
         private string yearMonth;
         private MonthlyTaskItem duzenlenecekGorev = null;
 
-        // Renk seçenekleri
         private Color[] renkler = new Color[]
         {
-        Color.FromArgb(99, 102, 241),  // Mor
-        Color.FromArgb(239, 68, 68),   // Kırmızı
-        Color.FromArgb(34, 197, 94),   // Yeşil
-        Color.FromArgb(59, 130, 246),  // Mavi
-        Color.FromArgb(249, 115, 22),  // Turuncu
-        Color.FromArgb(236, 72, 153),  // Pembe
-        Color.FromArgb(234, 179, 8),   // Sarı
-        Color.FromArgb(20, 184, 166),  // Turkuaz
+            Color.FromArgb(99, 102, 241),
+            Color.FromArgb(239, 68, 68),
+            Color.FromArgb(34, 197, 94),
+            Color.FromArgb(59, 130, 246),
+            Color.FromArgb(249, 115, 22),
+            Color.FromArgb(236, 72, 153),
+            Color.FromArgb(234, 179, 8),
+            Color.FromArgb(20, 184, 166),
         };
 
         private Panel secilenRenkPanel = null;
-
 
         public MonthlyTaskForm(string yearMonth, MonthlyTaskItem gorev = null)
         {
@@ -54,30 +52,25 @@ namespace yApp.Forms
             this.yearMonth = yearMonth;
             this.duzenlenecekGorev = gorev;
             BuildUI();
-            ApplyTheme();
 
-
-            // Düzenleme modunda mevcut verileri doldur
             if (duzenlenecekGorev != null)
             {
-                this.Text = "Görevi Düzenle";
                 txtTitle.Text = duzenlenecekGorev.Title;
 
-                // Rengi seç
                 Color mevcutRenk = ColorTranslator.FromHtml(duzenlenecekGorev.Color);
                 foreach (Control ctrl in pnlColorPicker.Controls)
                 {
                     if (ctrl is Panel p && p.BackColor == mevcutRenk)
                     {
                         if (secilenRenkPanel != null)
-                            secilenRenkPanel.BorderStyle = BorderStyle.None;
-                        p.BorderStyle = BorderStyle.FixedSingle;
+                            secilenRenkPanel.Tag = false;
+                        p.Tag = true;
                         secilenRenkPanel = p;
                         secilenRenk = mevcutRenk;
+                        p.Invalidate();
                     }
                 }
 
-                // Günleri seç
                 secilenGunler = new List<int>(duzenlenecekGorev.Days);
                 foreach (Control ctrl in pnlCalendar.Controls)
                 {
@@ -93,117 +86,216 @@ namespace yApp.Forms
             }
         }
 
-
         private void BuildUI()
         {
             this.SuspendLayout();
             this.Text = "Aylık Görev Ekle";
-            this.Size = new Size(500, 720);
-            this.MinimumSize = new Size(500, 720);
+            this.Size = new Size(500, 650);
+            this.MinimumSize = new Size(500, 650);
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
+            this.BackColor = clrBackground;
 
-            // ── BAŞLIK ──────────────────────────────
+            // ── HEADER ŞERİDİ ────────────────────────
+            Panel headerPanel = new Panel();
+            headerPanel.Dock = DockStyle.Top;
+            headerPanel.Height = 60;
+            headerPanel.BackColor = clrAccent;
+            this.Controls.Add(headerPanel);
+
             Label lblHeader = new Label();
-            lblHeader.Text = "Yeni Aylık Görev";
-            lblHeader.Font = new Font("Segoe UI", 14, FontStyle.Bold);
-            lblHeader.ForeColor = clrAccent;
-            lblHeader.Location = new Point(20, 20);
+            lblHeader.Text = "Aylık Planlar";
+            lblHeader.Font = new Font("Segoe UI", 15, FontStyle.Bold);
+            lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
-            this.Controls.Add(lblHeader);
+            lblHeader.Location = new Point(20, 15);
+            headerPanel.Controls.Add(lblHeader);
 
             // ── GÖREV TANIMI ─────────────────────────
-            Label lblTitle = new Label();
-            lblTitle.Text = "Görev Tanımı";
-            lblTitle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
-            lblTitle.Location = new Point(20, 65);
-            lblTitle.AutoSize = true;
-            this.Controls.Add(lblTitle);
+            Label lblTitleSmall = new Label();
+            lblTitleSmall.Text = "GÖREV TANIMI";
+            lblTitleSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblTitleSmall.ForeColor = clrSubText;
+            lblTitleSmall.Location = new Point(25, 80);
+            lblTitleSmall.AutoSize = true;
+            this.Controls.Add(lblTitleSmall);
 
             txtTitle = new TextBox();
-            txtTitle.Font = new Font("Segoe UI", 10);
-            txtTitle.Location = new Point(20, 85);
-            txtTitle.Size = new Size(445, 30);
-            txtTitle.BorderStyle = BorderStyle.FixedSingle;
-            txtTitle.BackColor = clrInput;
+            txtTitle.Font = new Font("Segoe UI", 11);
+            txtTitle.Location = new Point(25, 98);
+            txtTitle.Size = new Size(445, 28);
+            txtTitle.BorderStyle = BorderStyle.None;
+            txtTitle.BackColor = clrBackground;
+            txtTitle.ForeColor = clrText;
             this.Controls.Add(txtTitle);
+
+            // Input altı çizgi
+            Panel inputCizgi = new Panel();
+            inputCizgi.Location = new Point(25, 128);
+            inputCizgi.Size = new Size(445, 1);
+            inputCizgi.BackColor = clrAccent;
+            this.Controls.Add(inputCizgi);
 
             // ── RENK SEÇİMİ ──────────────────────────
             Label lblRenk = new Label();
-            lblRenk.Text = "Renk Seç";
-            lblRenk.Font = new Font("Segoe UI", 9, FontStyle.Bold);
-            lblRenk.Location = new Point(20, 130);
+            lblRenk.Text = "RENK SEÇ";
+            lblRenk.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblRenk.ForeColor = clrSubText;
+            lblRenk.Location = new Point(25, 148);
             lblRenk.AutoSize = true;
             this.Controls.Add(lblRenk);
 
             pnlColorPicker = new Panel();
-            pnlColorPicker.Location = new Point(20, 150);
+            pnlColorPicker.Location = new Point(25, 165);
             pnlColorPicker.Size = new Size(445, 45);
             pnlColorPicker.BackColor = clrBackground;
             this.Controls.Add(pnlColorPicker);
 
-            // Renk kutucukları
             for (int i = 0; i < renkler.Length; i++)
             {
-                Panel renkKutu = new Panel();
-                renkKutu.Size = new Size(35, 35);
-                renkKutu.Location = new Point(i * 45, 5);
-                renkKutu.BackColor = renkler[i];
-                renkKutu.Cursor = Cursors.Hand;
-                renkKutu.Tag = renkler[i];
+                int idx = i;
+                Panel daire = new Panel();
+                daire.Size = new Size(36, 36);
+                daire.Location = new Point(i * 48, 4);
+                daire.BackColor = renkler[i];
+                daire.Cursor = Cursors.Hand;
+                daire.Tag = (i == 0);
 
-                // İlk renk varsayılan seçili
-                if (i == 0)
+                // Yuvarlak daire şekli + tik çizimi
+                daire.Paint += (s, e) =>
                 {
-                    renkKutu.BorderStyle = BorderStyle.FixedSingle;
-                    secilenRenkPanel = renkKutu;
-                }
+                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-                renkKutu.Click += RenkKutu_Click;
-                pnlColorPicker.Controls.Add(renkKutu);
+                    // Daire çiz
+                    using (SolidBrush brush = new SolidBrush(daire.BackColor))
+                        e.Graphics.FillEllipse(brush, 0, 0,
+                            daire.Width - 1, daire.Height - 1);
+
+                    // Seçiliyse tik çiz
+                    if (daire.Tag is bool secili && secili)
+                    {
+                        using (Pen tikPen = new Pen(Color.White, 2.5f))
+                        {
+                            tikPen.LineJoin = LineJoin.Round;
+                            tikPen.StartCap = LineCap.Round;
+                            tikPen.EndCap = LineCap.Round;
+                            e.Graphics.DrawLines(tikPen, new Point[]
+                            {
+                                new Point(8, 18),
+                                new Point(14, 24),
+                                new Point(26, 11)
+                            });
+                        }
+                    }
+                };
+
+                daire.Region = new Region(new Rectangle(0, 0, 36, 36));
+                GraphicsPath dairePath = new GraphicsPath();
+                dairePath.AddEllipse(0, 0, 35, 35);
+                daire.Region = new Region(dairePath);
+
+                daire.Click += (s, e) =>
+                {
+                    if (secilenRenkPanel != null)
+                    {
+                        secilenRenkPanel.Tag = false;
+                        secilenRenkPanel.Invalidate();
+                    }
+                    daire.Tag = true;
+                    daire.Invalidate();
+                    secilenRenkPanel = daire;
+                    secilenRenk = renkler[idx];
+                };
+
+                if (i == 0)
+                    secilenRenkPanel = daire;
+
+                pnlColorPicker.Controls.Add(daire);
             }
 
-            // ── TAKVİM — GÜN SEÇİMİ ──────────────────
+            // ── TAKVİM ───────────────────────────────
             Label lblTakvim = new Label();
-            lblTakvim.Text = "Günleri Seç (birden fazla seçebilirsin)";
-            lblTakvim.Font = new Font("Segoe UI", 9, FontStyle.Bold);
-            lblTakvim.Location = new Point(20, 210);
+            lblTakvim.Text = "GÜNLERİ SEÇ";
+            lblTakvim.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblTakvim.ForeColor = clrSubText;
+            lblTakvim.Location = new Point(25, 225);
             lblTakvim.AutoSize = true;
             this.Controls.Add(lblTakvim);
 
             pnlCalendar = new Panel();
-            pnlCalendar.Location = new Point(20, 232);
-            pnlCalendar.Size = new Size(445, 270);
+            pnlCalendar.Location = new Point(25, 242);
+            pnlCalendar.Size = new Size(445, 290);
             pnlCalendar.BackColor = clrBackground;
             this.Controls.Add(pnlCalendar);
 
             BuildCalendar();
 
-            // ── BUTONLAR ─────────────────────────────
-            btnCancel = new Button();
-            btnCancel.Text = "İptal";
-            btnCancel.Font = new Font("Segoe UI", 10);
-            btnCancel.Size = new Size(110, 38);
-            btnCancel.Location = new Point(20, 530);
-            btnCancel.FlatStyle = FlatStyle.Flat;
-            btnCancel.BackColor = Color.FromArgb(220, 220, 235);
-            btnCancel.FlatAppearance.BorderSize = 0;
-            btnCancel.Cursor = Cursors.Hand;
-            btnCancel.Click += (s, e) => this.Close();
-            this.Controls.Add(btnCancel);
+            // ── VAZGEÇ BUTONU ─────────────────────────
+            Button btnVazgec = new Button();
+            btnVazgec.Text = "Vazgeç";
+            btnVazgec.Font = new Font("Segoe UI", 10);
+            btnVazgec.Size = new Size(100, 38);
+            btnVazgec.Location = new Point(25, 565);
+            btnVazgec.FlatStyle = FlatStyle.Flat;
+            btnVazgec.FlatAppearance.BorderSize = 0;
+            btnVazgec.FlatAppearance.MouseOverBackColor = Color.FromArgb(230, 225, 210);
+            btnVazgec.BackColor = clrBackground;
+            btnVazgec.ForeColor = clrSubText;
+            btnVazgec.Cursor = Cursors.Hand;
+            btnVazgec.Click += (s, e) => this.Close();
+            this.Controls.Add(btnVazgec);
 
+            // Vazgeç altı çizgi
+            Panel vazgecCizgi = new Panel();
+            vazgecCizgi.Location = new Point(25, 603);
+            vazgecCizgi.Size = new Size(60, 1);
+            vazgecCizgi.BackColor = clrSubText;
+            this.Controls.Add(vazgecCizgi);
+
+            // ── KAYDET BUTONU ─────────────────────────
             btnSave = new Button();
             btnSave.Text = "Kaydet";
             btnSave.Font = new Font("Segoe UI", 10, FontStyle.Bold);
-            btnSave.Size = new Size(110, 38);
-            btnSave.Location = new Point(355, 530);
+            btnSave.Size = new Size(130, 42);
+            btnSave.Location = new Point(340, 560);
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.FlatAppearance.BorderSize = 0;
+            btnSave.FlatAppearance.MouseOverBackColor =
+                Color.FromArgb(220, 95, 10);
             btnSave.BackColor = clrAccent;
             btnSave.ForeColor = Color.White;
             btnSave.Cursor = Cursors.Hand;
+
+            // Yuvarlak köşe efekti
+            btnSave.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                GraphicsPath path = new GraphicsPath();
+                int r = 20;
+                Rectangle rect = new Rectangle(0, 0,
+                    btnSave.Width - 1, btnSave.Height - 1);
+                path.AddArc(rect.X, rect.Y, r, r, 180, 90);
+                path.AddArc(rect.Right - r, rect.Y, r, r, 270, 90);
+                path.AddArc(rect.Right - r, rect.Bottom - r, r, r, 0, 90);
+                path.AddArc(rect.X, rect.Bottom - r, r, r, 90, 90);
+                path.CloseAllFigures();
+                btnSave.Region = new Region(path);
+
+                using (SolidBrush brush = new SolidBrush(clrAccent))
+                    e.Graphics.FillPath(brush, path);
+
+                using (SolidBrush textBrush = new SolidBrush(Color.White))
+                {
+                    StringFormat sf = new StringFormat();
+                    sf.Alignment = StringAlignment.Center;
+                    sf.LineAlignment = StringAlignment.Center;
+                    e.Graphics.DrawString(btnSave.Text,
+                        btnSave.Font, textBrush, btnSave.ClientRectangle, sf);
+                }
+            };
+
             btnSave.Click += BtnSave_Click;
             this.Controls.Add(btnSave);
 
@@ -215,14 +307,17 @@ namespace yApp.Forms
             pnlCalendar.Controls.Clear();
 
             DateTime bugun = DateTime.Today;
-            DateTime ayinIlkGunu = new DateTime(bugun.Year, bugun.Month, 1);
-            int ayinGunSayisi = DateTime.DaysInMonth(bugun.Year, bugun.Month);
+            int yil = int.Parse(yearMonth.Split('-')[0]);
+            int ay = int.Parse(yearMonth.Split('-')[1]);
+            DateTime ayinIlkGunu = new DateTime(yil, ay, 1);
+            int ayinGunSayisi = DateTime.DaysInMonth(yil, ay);
 
             int ilkGunIndex = (int)ayinIlkGunu.DayOfWeek;
             ilkGunIndex = ilkGunIndex == 0 ? 6 : ilkGunIndex - 1;
 
             string[] gunBasliklari = { "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz" };
-            int kareBoyutu = 56;
+            int kareBoyutu = 46;
+            int baslangicX = 15;
 
             // Gün başlıkları
             for (int i = 0; i < 7; i++)
@@ -230,9 +325,9 @@ namespace yApp.Forms
                 Label lbl = new Label();
                 lbl.Text = gunBasliklari[i];
                 lbl.Font = new Font("Segoe UI", 8, FontStyle.Bold);
-                lbl.ForeColor = clrSubText;
+                lbl.ForeColor = clrAccent;
                 lbl.Size = new Size(kareBoyutu, 20);
-                lbl.Location = new Point(i * kareBoyutu, 0);
+                lbl.Location = new Point(baslangicX + i * kareBoyutu, 0);
                 lbl.TextAlign = ContentAlignment.MiddleCenter;
                 pnlCalendar.Controls.Add(lbl);
             }
@@ -243,12 +338,17 @@ namespace yApp.Forms
                 int toplamIndex = ilkGunIndex + gun - 1;
                 int satir = toplamIndex / 7;
                 int sutun = toplamIndex % 7;
-                bool bugunMu = gun == bugun.Day;
+                bool bugunMu = gun == bugun.Day
+                    && yil == bugun.Year && ay == bugun.Month;
 
                 Panel gunKare = new Panel();
                 gunKare.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
-                gunKare.Location = new Point(sutun * kareBoyutu + 2, 25 + satir * kareBoyutu);
-                gunKare.BackColor = bugunMu ? clrAccent : clrInput;
+                gunKare.Location = new Point(
+                    baslangicX + sutun * kareBoyutu + 2,
+                    25 + satir * kareBoyutu);
+                gunKare.BackColor = bugunMu
+                    ? clrAccent
+                    : Color.FromArgb(232, 228, 218);
                 gunKare.Cursor = Cursors.Hand;
                 gunKare.Tag = gun;
 
@@ -259,6 +359,7 @@ namespace yApp.Forms
                 lblGunNo.ForeColor = bugunMu ? Color.White : clrText;
                 lblGunNo.Size = gunKare.Size;
                 lblGunNo.TextAlign = ContentAlignment.MiddleCenter;
+                lblGunNo.Tag = gun;
                 gunKare.Controls.Add(lblGunNo);
 
                 gunKare.Click += GunKare_Click;
@@ -268,44 +369,32 @@ namespace yApp.Forms
             }
         }
 
-        private void RenkKutu_Click(object sender, EventArgs e)
-        {
-            Panel tiklaanan = sender as Panel;
-            if (tiklaanan == null) return;
-
-            // Önceki seçimi kaldır
-            if (secilenRenkPanel != null)
-                secilenRenkPanel.BorderStyle = BorderStyle.None;
-
-            // Yeni seçim
-            tiklaanan.BorderStyle = BorderStyle.FixedSingle;
-            secilenRenkPanel = tiklaanan;
-            secilenRenk = (Color)tiklaanan.Tag;
-        }
-
         private void GunKare_Click(object sender, EventArgs e)
         {
             Panel gunKare = sender is Label
                 ? ((Label)sender).Parent as Panel
                 : sender as Panel;
 
-            if (gunKare == null) return;
+            if (gunKare == null || !(gunKare.Tag is int)) return;
 
             int gun = (int)gunKare.Tag;
+            int yil = int.Parse(yearMonth.Split('-')[0]);
+            int ay = int.Parse(yearMonth.Split('-')[1]);
+            bool bugunMu = gun == DateTime.Today.Day
+                && yil == DateTime.Today.Year
+                && ay == DateTime.Today.Month;
 
             if (secilenGunler.Contains(gun))
             {
-                // Seçimi kaldır
                 secilenGunler.Remove(gun);
-                DateTime bugun = DateTime.Today;
-                gunKare.BackColor = gun == bugun.Day ? clrAccent : clrInput;
+                gunKare.BackColor = bugunMu
+                    ? clrAccent : Color.FromArgb(232, 228, 218);
                 foreach (Control ctrl in gunKare.Controls)
                     if (ctrl is Label lbl)
-                        lbl.ForeColor = gun == bugun.Day ? Color.White : clrText;
+                        lbl.ForeColor = bugunMu ? Color.White : clrText;
             }
             else
             {
-                // Seç
                 secilenGunler.Add(gun);
                 gunKare.BackColor = secilenRenk;
                 foreach (Control ctrl in gunKare.Controls)
@@ -313,34 +402,6 @@ namespace yApp.Forms
                         lbl.ForeColor = Color.White;
             }
         }
-
-        //private void BtnSave_Click(object sender, EventArgs e)
-        //{
-        //    if (string.IsNullOrWhiteSpace(txtTitle.Text))
-        //    {
-        //        MessageBox.Show("Lütfen görev tanımı girin.", "Uyarı",
-        //            MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        //        return;
-        //    }
-
-        //    if (secilenGunler.Count == 0)
-        //    {
-        //        MessageBox.Show("Lütfen en az bir gün seçin.", "Uyarı",
-        //            MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        //        return;
-        //    }
-
-        //    MonthlyTaskItem task = new MonthlyTaskItem();
-        //    task.Title = txtTitle.Text.Trim();
-        //    task.Color = ColorTranslator.ToHtml(secilenRenk);
-        //    task.Days = secilenGunler;
-        //    task.YearMonth = yearMonth;
-
-        //    MonthlyTaskService.AddMonthlyTask(task);
-
-        //    this.DialogResult = DialogResult.OK;
-        //    this.Close();
-        //}
 
         private void BtnSave_Click(object sender, EventArgs e)
         {
@@ -366,28 +427,16 @@ namespace yApp.Forms
 
             if (duzenlenecekGorev != null)
             {
-                // Düzenleme modu
                 task.Id = duzenlenecekGorev.Id;
                 MonthlyTaskService.UpdateMonthlyTask(task);
             }
             else
             {
-                // Yeni ekleme modu
                 MonthlyTaskService.AddMonthlyTask(task);
             }
 
             this.DialogResult = DialogResult.OK;
             this.Close();
-        }
-
-        private void ApplyTheme()
-        {
-            this.BackColor = clrBackground;
-            foreach (Control ctrl in this.Controls)
-            {
-                ctrl.ForeColor = clrText;
-                if (ctrl is Label) ctrl.BackColor = clrBackground;
-            }
         }
     }
 }
