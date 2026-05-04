@@ -25,11 +25,7 @@ namespace yApp.Forms
 
         private void MainForm_Load(object sender, EventArgs e)
         {
-
         }
-
-
-
 
         // Tema renkleri
         // Ana renkler — istediğin rengi buradan değiştir
@@ -44,7 +40,6 @@ namespace yApp.Forms
         private Panel contentPanel;
         private Panel headerPanel;
         
-
         private void BuildUI()
         {
             this.SuspendLayout();
@@ -74,7 +69,6 @@ namespace yApp.Forms
 
         private void BuildHeader()
         {
-            //logo 
             // Logo resmi
             PictureBox pbLogo = new PictureBox();
             pbLogo.Size = new Size(150, 70);
@@ -119,7 +113,6 @@ namespace yApp.Forms
                 btnMonth.Location = new Point(headerPanel.Width - 395, 14); 
             };
         }
-
         private void BuildWeekView()
         {
             contentPanel.Controls.Clear();
@@ -197,7 +190,6 @@ namespace yApp.Forms
                 }
             }
         }
-
         private Panel CreateDayTaskCard(yappItem gorev, int genislik)
         {
             // YENİ
@@ -304,7 +296,6 @@ namespace yApp.Forms
         }
 
         // ── EVENT HANDLER'LAR ─────────────────────────────────────
-
         private void BtnMonth_Click(object sender, EventArgs e)
         {
             using (MonthlyView form = new MonthlyView())
@@ -312,8 +303,6 @@ namespace yApp.Forms
                 form.ShowDialog();
             }
         }
-
-
         private void BtnAdd_Click(object sender, EventArgs e)
         {
             using (AddTaskForm form = new AddTaskForm())
@@ -324,13 +313,5 @@ namespace yApp.Forms
                 }
             }
         }
-       
-
-        
-
- 
-
     }
-
-
 }

@@ -15,7 +15,7 @@ namespace yApp.Forms
 {
     public partial class MonthlyTaskForm : Form
     {
-        private Color clrBackground = Color.FromArgb(245, 242, 235);
+        private Color clrBackground = Color.FromArgb(235, 240, 233); //   245, 242, 235
         private Color clrAccent = Color.FromArgb(254, 111, 18);
         private Color clrText = Color.FromArgb(72, 83, 68);
         private Color clrSubText = Color.FromArgb(120, 133, 116);
@@ -34,14 +34,14 @@ namespace yApp.Forms
 
         private Color[] renkler = new Color[]
         {
-            Color.FromArgb(99, 102, 241),
-            Color.FromArgb(239, 68, 68),
-            Color.FromArgb(34, 197, 94),
-            Color.FromArgb(59, 130, 246),
-            Color.FromArgb(249, 115, 22),
-            Color.FromArgb(236, 72, 153),
-            Color.FromArgb(234, 179, 8),
-            Color.FromArgb(20, 184, 166),
+            Color.FromArgb(99, 102, 241), // MOR
+            Color.FromArgb(224, 30, 0), // RED 
+            Color.FromArgb(34, 197, 94), // YEŞİL
+            Color.FromArgb(0, 66, 173), // MAVİ   59, 130, 246
+            Color.FromArgb(249, 115, 22), // TURUNCU
+            Color.FromArgb(236, 72, 153), // PEMBE 
+            Color.FromArgb(234, 179, 8), // SARI
+            Color.FromArgb(20, 184, 166), // CYAN
         };
 
         private Panel secilenRenkPanel = null;
@@ -90,8 +90,8 @@ namespace yApp.Forms
         {
             this.SuspendLayout();
             this.Text = "Aylık Görev Ekle";
-            this.Size = new Size(500, 650);
-            this.MinimumSize = new Size(500, 650);
+            this.Size = new Size(440, 640);
+            this.MinimumSize = new Size(440, 640);
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -110,7 +110,7 @@ namespace yApp.Forms
             lblHeader.Font = new Font("Segoe UI", 15, FontStyle.Bold);
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
-            lblHeader.Location = new Point(20, 15);
+            lblHeader.Location = new Point(80, 15);
             headerPanel.Controls.Add(lblHeader);
 
             // ── GÖREV TANIMI ─────────────────────────
@@ -134,7 +134,7 @@ namespace yApp.Forms
             // Input altı çizgi
             Panel inputCizgi = new Panel();
             inputCizgi.Location = new Point(25, 128);
-            inputCizgi.Size = new Size(445, 1);
+            inputCizgi.Size = new Size(390, 1);
             inputCizgi.BackColor = clrAccent;
             this.Controls.Add(inputCizgi);
 
@@ -149,7 +149,7 @@ namespace yApp.Forms
 
             pnlColorPicker = new Panel();
             pnlColorPicker.Location = new Point(25, 165);
-            pnlColorPicker.Size = new Size(445, 45);
+            pnlColorPicker.Size = new Size(400, 40);
             pnlColorPicker.BackColor = clrBackground;
             this.Controls.Add(pnlColorPicker);
 
@@ -225,7 +225,7 @@ namespace yApp.Forms
             this.Controls.Add(lblTakvim);
 
             pnlCalendar = new Panel();
-            pnlCalendar.Location = new Point(25, 242);
+            pnlCalendar.Location = new Point(30, 242);
             pnlCalendar.Size = new Size(445, 290);
             pnlCalendar.BackColor = clrBackground;
             this.Controls.Add(pnlCalendar);
@@ -237,7 +237,7 @@ namespace yApp.Forms
             btnVazgec.Text = "Vazgeç";
             btnVazgec.Font = new Font("Segoe UI", 10);
             btnVazgec.Size = new Size(100, 38);
-            btnVazgec.Location = new Point(25, 565);
+            btnVazgec.Location = new Point(20, 540);
             btnVazgec.FlatStyle = FlatStyle.Flat;
             btnVazgec.FlatAppearance.BorderSize = 0;
             btnVazgec.FlatAppearance.MouseOverBackColor = Color.FromArgb(230, 225, 210);
@@ -249,8 +249,8 @@ namespace yApp.Forms
 
             // Vazgeç altı çizgi
             Panel vazgecCizgi = new Panel();
-            vazgecCizgi.Location = new Point(25, 603);
-            vazgecCizgi.Size = new Size(60, 1);
+            vazgecCizgi.Location = new Point(25, 580);
+            vazgecCizgi.Size = new Size(85, 2);
             vazgecCizgi.BackColor = clrSubText;
             this.Controls.Add(vazgecCizgi);
 
@@ -259,7 +259,7 @@ namespace yApp.Forms
             btnSave.Text = "Kaydet";
             btnSave.Font = new Font("Segoe UI", 10, FontStyle.Bold);
             btnSave.Size = new Size(130, 42);
-            btnSave.Location = new Point(340, 560);
+            btnSave.Location = new Point(280, 540);
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.FlatAppearance.MouseOverBackColor =
