@@ -30,7 +30,7 @@ namespace yApp.Services
                 {
                     cmd.Parameters.AddWithValue("@Title", task.Title);
                     cmd.Parameters.AddWithValue("@Description", task.Description ?? "");
-                    cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                    cmd.Parameters.AddWithValue("@CreatedDate", task.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss"));
                     cmd.Parameters.AddWithValue("@DueDate", task.DueDate.HasValue ? task.DueDate.Value.ToString("yyyy-MM-dd") : "");
                     cmd.Parameters.AddWithValue("@TaskType", task.TaskType);
                     cmd.Parameters.AddWithValue("@IsRecurring", task.IsRecurring ? 1 : 0);
@@ -92,15 +92,33 @@ namespace yApp.Services
             {
                 conn.Open();
 
-                // O güne ait normal görevler
+                //// O güne ait normal görevler
+                //string query = @"
+                //SELECT * FROM Tasks 
+                //WHERE DATE(CreatedDate) = @Gun
+                //ORDER BY CreatedDate ASC";
+
                 string query = @"
-            SELECT * FROM Tasks 
-            WHERE DATE(CreatedDate) = @Gun
-            ORDER BY CreatedDate ASC";
+                    SELECT * FROM Tasks 
+                    WHERE DATE(CreatedDate) = @Gun
+                    AND IsRecurring = 0
+    
+                    UNION ALL
+    
+                    SELECT * FROM Tasks
+                    WHERE IsRecurring = 1
+                    AND RecurringPattern = @GunAdi
+                    ORDER BY CreatedDate ASC";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
                 {
                     cmd.Parameters.AddWithValue("@Gun", gun.ToString("yyyy-MM-dd"));
+
+                    // Günün İngilizce adını bul
+                    string[] gunAdlari = { "Sunday", "Monday", "Tuesday",
+                        "Wednesday", "Thursday", "Friday", "Saturday" };
+                    string gunAdi = gunAdlari[(int)gun.DayOfWeek];
+                    cmd.Parameters.AddWithValue("@GunAdi", gunAdi);
 
                     using (SQLiteDataReader reader = cmd.ExecuteReader())
                     {
