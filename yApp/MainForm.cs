@@ -17,17 +17,18 @@ namespace yApp.Forms
     {
         // Tema renkleri
         // Ana renkler — istediğin rengi buradan değiştir
-        private Color clrBackground = Color.FromArgb(245, 242, 235);
-        private Color clrHeader = Color.FromArgb(254, 111, 18);
+        private Color clrBackground = Color.FromArgb(235, 240, 233);  
+        private Color clrHeader = Color.FromArgb(211, 120, 80);
         private Color clrAccent = Color.FromArgb(59, 130, 246);
         private Color clrYesil = Color.FromArgb(108, 120, 104);
-        private Color clrText = Color.FromArgb(40, 40, 50);
+        private Color clrText = Color.FromArgb(60, 50, 45); //40, 40, 50
         private Color clrSubText = Color.FromArgb(100, 100, 120);
         private Color clrCard = Color.White;
         private Color clrBorder = Color.FromArgb(200, 195, 180);
 
         private Panel contentPanel;
         private Panel headerPanel;
+        private Panel headerContainer; 
         private Label lblSaat;
         private Timer saatTimer;
 
@@ -53,25 +54,46 @@ namespace yApp.Forms
                     lblSaat.Text = DateTime.Now.ToString("HH:mm:ss");
             };
             saatTimer.Start();
-        }   
+        }
 
         private void BuildUI()
         {
             this.SuspendLayout();
             this.Text = "yApp";
-            this.Size = new Size(1200, 750);
-            this.MinimumSize = new Size(1000, 600);
+            this.Size = new Size(1300, 750);
+            this.MinimumSize = new Size(1300, 750);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.BackColor = clrBackground;
 
-            // ── HEADER ───────────────────────────────
-            headerPanel = new Panel();
-            headerPanel.Height = 65;
-            headerPanel.Dock = DockStyle.Top;
-            headerPanel.BackColor = clrHeader;
+            // ── HEADER CONTAINER (şeffaf, boydan boya) ──
+            headerContainer = new Panel();
+            headerContainer.Dock = DockStyle.Top;
+            headerContainer.Height = 80;
+            headerContainer.BackColor = clrBackground;
 
-            // ── CONTENT ──────────────────────────────
+            // ── HEADER ŞERİDİ (daraltılmış, sağa dayalı) ──
+            headerPanel = new Panel();
+            headerPanel.Size = new Size(700, 80);
+            headerPanel.Location = new Point(550, 5);
+            headerPanel.BackColor = clrHeader;
+            headerContainer.Controls.Add(headerPanel);
+
+            // ── LOGO (header dışında sol üstte) ──────────
+            try
+            {
+                PictureBox pbLogo = new PictureBox();
+                pbLogo.Size = new Size(120, 90);
+                pbLogo.Location = new Point(2,0);
+                pbLogo.SizeMode = PictureBoxSizeMode.Zoom;
+                pbLogo.BackColor = Color.Transparent;
+                pbLogo.Image = Image.FromFile(
+                    System.IO.Path.Combine(Application.StartupPath, "yapp.png"));
+                headerContainer.Controls.Add(pbLogo);
+            }
+            catch { }
+
+            // ── CONTENT ──────────────────────────────────
             contentPanel = new Panel();
             contentPanel.Dock = DockStyle.Fill;
             contentPanel.AutoScroll = true;
@@ -79,7 +101,7 @@ namespace yApp.Forms
             contentPanel.Padding = new Padding(10);
 
             this.Controls.Add(contentPanel);
-            this.Controls.Add(headerPanel);
+            this.Controls.Add(headerContainer);
 
             this.ResumeLayout();
             BuildHeader();
@@ -87,41 +109,27 @@ namespace yApp.Forms
 
         private void BuildHeader()
         {
-            // ── LOGO ─────────────────────────────────
-            try
-            {
-                PictureBox pbLogo = new PictureBox();
-                pbLogo.Size = new Size(120, 55);
-                pbLogo.Location = new Point(15, 5);
-                pbLogo.SizeMode = PictureBoxSizeMode.Zoom;
-                pbLogo.BackColor = Color.Transparent;
-                pbLogo.Image = Image.FromFile(
-                    System.IO.Path.Combine(Application.StartupPath, "yapp.png"));
-                headerPanel.Controls.Add(pbLogo);
-            }
-            catch { }
-
             // ── SAAT ─────────────────────────────────
             lblSaat = new Label();
             lblSaat.Text = DateTime.Now.ToString("HH:mm:ss");
             lblSaat.Font = new Font("Segoe UI", 16, FontStyle.Bold);
             lblSaat.ForeColor = Color.White;
             lblSaat.AutoSize = true;
-            lblSaat.Location = new Point(160, 18);
+            lblSaat.Location = new Point(15, 18);
             headerPanel.Controls.Add(lblSaat);
 
             // ── AY BUTONU ────────────────────────────
             Button btnMonth = new Button();
             btnMonth.Name = "btnMonth";
             btnMonth.Text = DateTime.Now.ToString("MMMM yyyy",
-                new CultureInfo("tr-TR")).ToUpper();
-            btnMonth.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+                new CultureInfo("en-US")).ToUpper();
+            btnMonth.Font = new Font("Segoe UI", 12, FontStyle.Bold);
             btnMonth.Size = new Size(140, 36);
             btnMonth.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnMonth.FlatStyle = FlatStyle.Flat;
-            btnMonth.FlatAppearance.BorderSize = 1;
+            btnMonth.FlatAppearance.BorderSize = 2;
             btnMonth.FlatAppearance.BorderColor = Color.White;
-            btnMonth.BackColor = Color.Transparent;
+            btnMonth.BackColor = Color.FromArgb(252, 125, 2);//Transparent;
             btnMonth.ForeColor = Color.White;
             btnMonth.Cursor = Cursors.Hand;
             btnMonth.Click += BtnMonth_Click;
@@ -130,13 +138,13 @@ namespace yApp.Forms
             // ── YENİ GÖREV BUTONU ────────────────────
             Button btnAdd = new Button();
             btnAdd.Name = "btnAdd";
-            btnAdd.Text = "+ Yeni Görev";
-            btnAdd.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnAdd.Text = "+ Add Task";
+            btnAdd.Font = new Font("Segoe UI", 10, FontStyle.Bold);
             btnAdd.Size = new Size(120, 36);
             btnAdd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.FlatAppearance.BorderSize = 0;
-            btnAdd.BackColor = Color.FromArgb(59, 130, 246);
+            btnAdd.BackColor = Color.FromArgb(59, 130, 246); //59, 130, 246
             btnAdd.ForeColor = Color.White;
             btnAdd.Cursor = Cursors.Hand;
             btnAdd.Click += BtnAdd_Click;
@@ -146,25 +154,25 @@ namespace yApp.Forms
             Button btnProfil = new Button();
             btnProfil.Name = "btnProfil";
             btnProfil.Text = "👤";
-            btnProfil.Font = new Font("Segoe UI", 14);
-            btnProfil.Size = new Size(42, 42);
+            btnProfil.Font = new Font("Segoe UI", 20);
+            btnProfil.Size = new Size(45, 45);
             btnProfil.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnProfil.FlatStyle = FlatStyle.Flat;
-            btnProfil.FlatAppearance.BorderSize = 1;
-            btnProfil.FlatAppearance.BorderColor = Color.White;
+            btnProfil.FlatAppearance.BorderSize = 3;
+            btnProfil.FlatAppearance.BorderColor = Color.FromArgb(252, 125, 2); 
             btnProfil.BackColor = Color.Transparent;
-            btnProfil.ForeColor = Color.White;
+            btnProfil.ForeColor = Color.FromArgb(252, 125, 2); 
             btnProfil.Cursor = Cursors.Hand;
-            headerPanel.Controls.Add(btnProfil);
+            headerContainer.Controls.Add(btnProfil);
 
             // Butonların konumlarını form göründükten sonra ayarla
             this.Shown += (s, e) =>
             {
-                btnProfil.Location = new Point(headerPanel.Width - 55, 12);
-                btnAdd.Location = new Point(headerPanel.Width - 185, 15);
-                btnMonth.Location = new Point(headerPanel.Width - 335, 15);
+                btnProfil.Location = new Point(140, 24); //headerPanel.Width - 55
+                btnAdd.Location = new Point(headerPanel.Width - 150, 15);
+                btnMonth.Location = new Point(headerPanel.Width - 300, 15);
             };
-        }
+        }      
 
         private void BuildWeekView()
         {
@@ -175,8 +183,8 @@ namespace yApp.Forms
             if (fark < 0) fark += 7;
             DateTime haftaBaslangic = bugun.AddDays(-fark);
 
-            string[] gunIsimleri = { "Pazartesi", "Salı", "Çarşamba",
-                "Perşembe", "Cuma", "Cumartesi", "Pazar" };
+            string[] gunIsimleri = { "Monday", "Tuesday", "Wednesday",
+                "Thursday", "Friday", "Saturday", "Sunday" };
 
             int kolonGenisligi = (contentPanel.Width - 30) / 7;
 
