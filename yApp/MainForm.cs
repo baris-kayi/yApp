@@ -123,7 +123,7 @@ namespace yApp.Forms
             btnMonth.Name = "btnMonth";
             btnMonth.Text = DateTime.Now.ToString("MMMM yyyy",
                 new CultureInfo("en-US")).ToUpper();
-            btnMonth.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            btnMonth.Font = new Font("Trebuchet MS", 12, FontStyle.Bold);
             btnMonth.Size = new Size(140, 36);
             btnMonth.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnMonth.FlatStyle = FlatStyle.Flat;
@@ -139,12 +139,12 @@ namespace yApp.Forms
             Button btnAdd = new Button();
             btnAdd.Name = "btnAdd";
             btnAdd.Text = "+ Add Task";
-            btnAdd.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            btnAdd.Font = new Font("Trebuchet MS", 10, FontStyle.Bold);
             btnAdd.Size = new Size(120, 36);
             btnAdd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.FlatAppearance.BorderSize = 0;
-            btnAdd.BackColor = Color.FromArgb(59, 130, 246); //59, 130, 246
+            btnAdd.BackColor = Color.FromArgb(28, 138, 254); //59, 130, 246
             btnAdd.ForeColor = Color.White;
             btnAdd.Cursor = Cursors.Hand;
             btnAdd.Click += BtnAdd_Click;
@@ -198,7 +198,7 @@ namespace yApp.Forms
                 gunPanel.Location = new Point(i * kolonGenisligi + 10, 10);
                 gunPanel.Size = new Size(kolonGenisligi - 5, contentPanel.Height - 30);
                 gunPanel.BackColor = bugunMu
-                    ? Color.FromArgb(240, 248, 255)
+                    ? Color.FromArgb(240, 248, 255) //59, 130, 246
                     : Color.White;
                 gunPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
 
@@ -218,14 +218,14 @@ namespace yApp.Forms
                 baslikPanel.Dock = DockStyle.Top;
                 baslikPanel.Height = 60;
                 baslikPanel.BackColor = bugunMu
-                    ? clrYesil
-                    : Color.FromArgb(235, 232, 225);
+                    ? Color.FromArgb(28, 138, 254) //clrYesil  //59, 130, 246
+                    : Color.FromArgb(148, 163, 184); //108, 120, 104
                 gunPanel.Controls.Add(baslikPanel);
 
                 // Gün adı
                 Label lblGunAdi = new Label();
                 lblGunAdi.Text = gunIsimleri[i];
-                lblGunAdi.Font = new Font("Segoe UI", 8, FontStyle.Bold);
+                lblGunAdi.Font = new Font("Segoe UI", 10, FontStyle.Bold);
                 lblGunAdi.ForeColor = bugunMu
                     ? Color.White
                     : Color.FromArgb(100, 100, 120);
@@ -237,7 +237,7 @@ namespace yApp.Forms
                 Label lblTarih = new Label();
                 lblTarih.Text = gun.ToString("dd MMM",
                     new CultureInfo("tr-TR"));
-                lblTarih.Font = new Font("Segoe UI", 13, FontStyle.Bold);
+                lblTarih.Font = new Font("Georgia", 13, FontStyle.Bold);
                 lblTarih.ForeColor = bugunMu
                     ? Color.White
                     : Color.FromArgb(60, 60, 80);
@@ -249,10 +249,10 @@ namespace yApp.Forms
                 if (bugunMu)
                 {
                     Label lblBugun = new Label();
-                    lblBugun.Text = "BUGÜN";
+                    lblBugun.Text = "TODAY";
                     lblBugun.Font = new Font("Segoe UI", 7, FontStyle.Bold);
                     lblBugun.ForeColor = Color.White;
-                    lblBugun.BackColor = Color.FromArgb(80, 255, 255, 255);
+                    lblBugun.BackColor = Color.FromArgb(30, 41, 59);
                     lblBugun.AutoSize = true;
                     lblBugun.Location = new Point(kolonGenisligi - 70, 8);
                     lblBugun.Padding = new Padding(4, 2, 4, 2);
@@ -280,95 +280,6 @@ namespace yApp.Forms
                 }
             }
         }
-
-        //private Panel CreateDayTaskCard(yappItem gorev, int genislik)
-        //{
-        //    // YENİ
-        //    Color cardBg = gorev.IsCompleted
-        //        ? Color.FromArgb(240, 240, 245)
-        //        : Color.White;
-
-        //    Color textColor = gorev.IsCompleted
-        //        ? clrSubText
-        //        : clrText;
-
-        //    Panel kart = new Panel();
-        //    kart.Size = new Size(genislik, 60);
-        //    kart.BackColor = cardBg;
-
-        //    // Sol renkli çizgi
-        //    Panel solCizgi = new Panel();
-        //    solCizgi.Size = new Size(3, 60);
-        //    solCizgi.Location = new Point(0, 0);
-        //    solCizgi.BackColor = gorev.IsCompleted
-        //        ? Color.FromArgb(100, 100, 120)
-        //        : clrAccent;
-        //    kart.Controls.Add(solCizgi);
-
-        //    // Görev başlığı
-        //    Label lblBaslik = new Label();
-        //    lblBaslik.Text = gorev.Title;
-        //    lblBaslik.Font = new Font("Segoe UI", 8,
-        //        gorev.IsCompleted ? FontStyle.Strikeout : FontStyle.Regular);
-        //    lblBaslik.ForeColor = textColor;
-        //    lblBaslik.Location = new Point(10, 8);
-        //    lblBaslik.Size = new Size(genislik - 15, 18);
-        //    kart.Controls.Add(lblBaslik);
-
-        //    // Tamamla / Geri Al butonu
-        //    Button btnToggle = new Button();
-        //    btnToggle.Text = gorev.IsCompleted ? "↩" : "✔";
-        //    btnToggle.Font = new Font("Segoe UI", 8);
-        //    btnToggle.Size = new Size(28, 22);
-        //    btnToggle.Location = new Point(10, 30);
-        //    btnToggle.FlatStyle = FlatStyle.Flat;
-        //    btnToggle.FlatAppearance.BorderSize = 0;
-        //    btnToggle.BackColor = gorev.IsCompleted
-        //        ? Color.FromArgb(239, 68, 68)
-        //        : clrAccent;
-        //    btnToggle.ForeColor = Color.White;
-        //    btnToggle.Cursor = Cursors.Hand;
-        //    btnToggle.Tag = gorev.Id;
-        //    btnToggle.Click += (s, e) =>
-        //    {
-        //        if (gorev.IsCompleted)
-        //            TaskService.UncompleteTask(gorev.Id);
-        //        else
-        //            TaskService.CompleteTask(gorev.Id);
-        //        BuildWeekView();
-        //    };
-        //    kart.Controls.Add(btnToggle);
-
-        //    // Sil butonu
-        //    Button btnSil = new Button();
-        //    btnSil.Text = "✕";
-        //    btnSil.Font = new Font("Segoe UI", 8);
-        //    btnSil.Size = new Size(28, 22);
-        //    btnSil.Location = new Point(42, 30);
-        //    btnSil.FlatStyle = FlatStyle.Flat;
-        //    btnSil.FlatAppearance.BorderSize = 0;
-        //    btnSil.BackColor = Color.FromArgb(239, 68, 68);
-        //    btnSil.ForeColor = Color.White;
-        //    btnSil.Cursor = Cursors.Hand;
-        //    btnSil.Tag = gorev.Id;
-        //    btnSil.Click += (s, e) =>
-        //    {
-        //        DialogResult sonuc = MessageBox.Show(
-        //            "Bu görevi silmek istediğine emin misin?",
-        //            "Görevi Sil",
-        //            MessageBoxButtons.YesNo,
-        //            MessageBoxIcon.Question);
-        //        if (sonuc == DialogResult.Yes)
-        //        {
-        //            TaskService.DeleteTask(gorev.Id);
-        //            BuildWeekView();
-        //        }
-        //    };
-        //    kart.Controls.Add(btnSil);
-
-        //    return kart;
-        //}
-
 
         private Panel CreateDayTaskCard(yappItem gorev, int genislik)
         {
@@ -407,8 +318,8 @@ namespace yApp.Forms
             // Görev başlığı
             Label lblBaslik = new Label();
             lblBaslik.Text = gorev.Title;
-            lblBaslik.Font = new Font("Segoe UI", 9,
-                gorev.IsCompleted ? FontStyle.Strikeout : FontStyle.Bold);
+            lblBaslik.Font = new Font("Calibri", 10,
+                gorev.IsCompleted ? FontStyle.Strikeout : FontStyle.Regular);
             lblBaslik.ForeColor = textColor;
             lblBaslik.Location = new Point(12, 8);
             lblBaslik.Size = new Size(genislik - 20, 20);
@@ -419,7 +330,7 @@ namespace yApp.Forms
             {
                 Label lblDesc = new Label();
                 lblDesc.Text = gorev.Description;
-                lblDesc.Font = new Font("Segoe UI", 8);
+                lblDesc.Font = new Font("Calibri", 9);
                 lblDesc.ForeColor = clrSubText;
                 lblDesc.Location = new Point(12, 28);
                 lblDesc.Size = new Size(genislik - 20, 16);
@@ -429,9 +340,9 @@ namespace yApp.Forms
             // Tamamla butonu
             Button btnToggle = new Button();
             btnToggle.Text = gorev.IsCompleted ? "↩" : "✔";
-            btnToggle.Font = new Font("Segoe UI", 8, FontStyle.Bold);
-            btnToggle.Size = new Size(30, 24);
-            btnToggle.Location = new Point(10, 46);
+            btnToggle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnToggle.Size = new Size(25, 20);
+            btnToggle.Location = new Point(110, 50);
             btnToggle.FlatStyle = FlatStyle.Flat;
             btnToggle.FlatAppearance.BorderSize = 0;
             btnToggle.BackColor = gorev.IsCompleted
@@ -452,9 +363,9 @@ namespace yApp.Forms
             // Sil butonu
             Button btnSil = new Button();
             btnSil.Text = "✕";
-            btnSil.Font = new Font("Segoe UI", 8);
-            btnSil.Size = new Size(30, 24);
-            btnSil.Location = new Point(44, 46);
+            btnSil.Font = new Font("Segoe UI", 9);
+            btnSil.Size = new Size(25, 20);
+            btnSil.Location = new Point(135, 50);
             btnSil.FlatStyle = FlatStyle.Flat;
             btnSil.FlatAppearance.BorderSize = 0;
             btnSil.BackColor = Color.FromArgb(239, 68, 68);

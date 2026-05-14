@@ -17,7 +17,6 @@ namespace yApp.Forms
         private Color clrText = Color.FromArgb(60, 50, 45);
         private Color clrSubText = Color.FromArgb(120, 120, 110);
         private Color clrBorder = Color.FromArgb(200, 195, 180);
-        private Color clrInput = Color.White;
 
         private TextBox txtTitle;
         private TextBox txtDescription;
@@ -25,11 +24,13 @@ namespace yApp.Forms
         private CheckedListBox clbRecurringDays;
         private Label lblRecurringDays;
         private Panel pnlCalendar;
+        private Panel pnlRecurring;
         private Label lblSecilenGun;
         private Button btnSave;
 
         private DateTime secilenTarih = DateTime.Today;
         private Panel secilenGunKare = null;
+        private bool isUpdating = false;
 
         public AddTaskForm()
         {
@@ -40,134 +41,117 @@ namespace yApp.Forms
         public AddTaskForm(DateTime tarih) : this()
         {
             secilenTarih = tarih;
+            BuildCalendar();
         }
 
         private void BuildUI()
         {
             this.SuspendLayout();
             this.Text = "Add Task";
-            this.Size = new Size(520, 680);
-            this.MinimumSize = new Size(520, 680);
+            this.Size = new Size(560, 650);
+            this.MinimumSize = new Size(560, 650);
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.BackColor = clrBackground;
 
-            // ── HEADER ŞERİDİ ────────────────────────
+            // ── HEADER ───────────────────────────────
             Panel headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
-            headerPanel.Height = 45;
+            headerPanel.Height = 50;
             headerPanel.BackColor = clrHeader;
             this.Controls.Add(headerPanel);
 
             Label lblHeader = new Label();
             lblHeader.Text = "Add New Task";
-            lblHeader.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            lblHeader.Font = new Font("Segoe UI", 13, FontStyle.Bold);
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
-            lblHeader.Location = new Point(50, 10);
+            lblHeader.Location = new Point(20, 12);
             headerPanel.Controls.Add(lblHeader);
 
-            // ── GÖREV ADI ────────────────────────────
+            // ── SOL KISIM — GÖREV BİLGİLERİ ─────────
+            Panel solPanel = new Panel();
+            solPanel.Location = new Point(0, 55);
+            solPanel.Size = new Size(280, 480);
+            solPanel.BackColor = clrBackground;
+            this.Controls.Add(solPanel);
+
+            // Görev adı
             Label lblTitleSmall = new Label();
             lblTitleSmall.Text = "TASK NAME";
             lblTitleSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
             lblTitleSmall.ForeColor = clrSubText;
-            lblTitleSmall.Location = new Point(20, 60);
+            lblTitleSmall.Location = new Point(20, 15);
             lblTitleSmall.AutoSize = true;
-            this.Controls.Add(lblTitleSmall);
+            solPanel.Controls.Add(lblTitleSmall);
 
             txtTitle = new TextBox();
-            txtTitle.Font = new Font("Segoe UI", 11);
-            txtTitle.Location = new Point(20, 75);
-            txtTitle.Size = new Size(470, 28);
+            txtTitle.Font = new Font("Segoe UI", 10);
+            txtTitle.Location = new Point(20, 33);
+            txtTitle.Size = new Size(240, 24);
             txtTitle.BorderStyle = BorderStyle.None;
             txtTitle.BackColor = clrBackground;
             txtTitle.ForeColor = clrText;
-            this.Controls.Add(txtTitle);
+            solPanel.Controls.Add(txtTitle);
 
             Panel titleCizgi = new Panel();
-            titleCizgi.Location = new Point(20, 100);
-            titleCizgi.Size = new Size(470, 1);
+            titleCizgi.Location = new Point(20, 58);
+            titleCizgi.Size = new Size(240, 1);
             titleCizgi.BackColor = clrAccent;
-            this.Controls.Add(titleCizgi);
+            solPanel.Controls.Add(titleCizgi);
 
-            // ── AÇIKLAMA ─────────────────────────────
+            // Açıklama
             Label lblDescSmall = new Label();
-            lblDescSmall.Text = "DESCRIPTION (OPTIONAL)";
+            lblDescSmall.Text = "DESCRIPTION";
             lblDescSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
             lblDescSmall.ForeColor = clrSubText;
-            lblDescSmall.Location = new Point(20, 120);
+            lblDescSmall.Location = new Point(20, 75);
             lblDescSmall.AutoSize = true;
-            this.Controls.Add(lblDescSmall);
+            solPanel.Controls.Add(lblDescSmall);
 
             txtDescription = new TextBox();
             txtDescription.Font = new Font("Segoe UI", 10);
-            txtDescription.Location = new Point(20, 135);
-            txtDescription.Size = new Size(470, 40);
+            txtDescription.Location = new Point(20, 93);
+            txtDescription.Size = new Size(240, 60);
             txtDescription.Multiline = true;
             txtDescription.BorderStyle = BorderStyle.None;
             txtDescription.BackColor = clrBackground;
             txtDescription.ForeColor = clrText;
-            this.Controls.Add(txtDescription);
+            solPanel.Controls.Add(txtDescription);
 
             Panel descCizgi = new Panel();
-            descCizgi.Location = new Point(20, 190);
-            descCizgi.Size = new Size(470, 1);
+            descCizgi.Location = new Point(20, 155);
+            descCizgi.Size = new Size(240, 1);
             descCizgi.BackColor = clrBorder;
-            this.Controls.Add(descCizgi);
+            solPanel.Controls.Add(descCizgi);
 
-            // ── TAKVİM — GÜN SEÇİMİ ──────────────────
-            Label lblTakvim = new Label();
-            lblTakvim.Text = "SELECT DATE";
-            lblTakvim.Font = new Font("Segoe UI", 7, FontStyle.Bold);
-            lblTakvim.ForeColor = clrSubText;
-            lblTakvim.Location = new Point(20, 225);
-            lblTakvim.AutoSize = true;
-            this.Controls.Add(lblTakvim);
-
-            lblSecilenGun = new Label();
-            lblSecilenGun.Text = DateTime.Today.ToString("dd MMMM yyyy",
-                new CultureInfo("tr-TR"));
-            lblSecilenGun.Font = new Font("Segoe UI", 9, FontStyle.Bold);
-            lblSecilenGun.ForeColor = clrAccent;
-            lblSecilenGun.Location = new Point(350, 225);
-            lblSecilenGun.AutoSize = true;
-            this.Controls.Add(lblSecilenGun);
-
-            pnlCalendar = new Panel();
-            pnlCalendar.Location = new Point(20, 242);
-            pnlCalendar.Size = new Size(300, 230);
-            pnlCalendar.BackColor = clrBackground;
-            this.Controls.Add(pnlCalendar);
-
-            BuildCalendar();
-
-            // ── TEKRARLAYAN GÖREV ────────────────────
+            // Tekrarlayan görev checkbox
             chkIsRecurring = new CheckBox();
             chkIsRecurring.Text = "Recurring Task";
             chkIsRecurring.Font = new Font("Segoe UI", 9, FontStyle.Bold);
             chkIsRecurring.ForeColor = clrText;
             chkIsRecurring.BackColor = clrBackground;
-            chkIsRecurring.Location = new Point(20, 480);
+            chkIsRecurring.Location = new Point(20, 175);
             chkIsRecurring.Size = new Size(150, 24);
             chkIsRecurring.CheckedChanged += ChkIsRecurring_CheckedChanged;
-            this.Controls.Add(chkIsRecurring);
+            solPanel.Controls.Add(chkIsRecurring);
 
+            // Tekrarlayan günler — sol panelin altında
             lblRecurringDays = new Label();
             lblRecurringDays.Text = "SELECT DAYS";
             lblRecurringDays.Font = new Font("Segoe UI", 7, FontStyle.Bold);
             lblRecurringDays.ForeColor = clrSubText;
-            lblRecurringDays.Location = new Point(20, 510);
+            lblRecurringDays.Location = new Point(20, 210);
             lblRecurringDays.AutoSize = true;
             lblRecurringDays.Visible = false;
-            this.Controls.Add(lblRecurringDays);
+            solPanel.Controls.Add(lblRecurringDays);
 
             clbRecurringDays = new CheckedListBox();
             clbRecurringDays.Font = new Font("Segoe UI", 9);
-            clbRecurringDays.Location = new Point(20, 528);
-            clbRecurringDays.Size = new Size(470, 90);
+            clbRecurringDays.Location = new Point(20, 228);
+            clbRecurringDays.Size = new Size(240, 200);
             clbRecurringDays.BorderStyle = BorderStyle.None;
             clbRecurringDays.BackColor = clrBackground;
             clbRecurringDays.ForeColor = clrText;
@@ -180,24 +164,88 @@ namespace yApp.Forms
             });
             clbRecurringDays.Visible = false;
             clbRecurringDays.ItemCheck += ClbRecurringDays_ItemCheck;
-            this.Controls.Add(clbRecurringDays);
+            solPanel.Controls.Add(clbRecurringDays);
 
-            // ── KAYDET BUTONU ─────────────────────────
+            // ── SAĞ KISIM — TAKVİM ───────────────────
+            Panel sagPanel = new Panel();
+            sagPanel.Location = new Point(275, 55);
+            sagPanel.Size = new Size(280, 480);
+            sagPanel.BackColor = clrBackground;
+            this.Controls.Add(sagPanel);
+
+            // Seçilen gün göstergesi
+            Label lblTakvim = new Label();
+            lblTakvim.Text = "SELECT DATE";
+            lblTakvim.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblTakvim.ForeColor = clrSubText;
+            lblTakvim.Location = new Point(5, 15);
+            lblTakvim.AutoSize = true;
+            sagPanel.Controls.Add(lblTakvim);
+
+            lblSecilenGun = new Label();
+            lblSecilenGun.Text = DateTime.Today.ToString("dd MMM yyyy",
+                new CultureInfo("en-US"));
+            lblSecilenGun.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            lblSecilenGun.ForeColor = clrHeader;
+            lblSecilenGun.Location = new Point(5, 30);
+            lblSecilenGun.AutoSize = true;
+            sagPanel.Controls.Add(lblSecilenGun);
+
+            // Takvim paneli
+            pnlCalendar = new Panel();
+            pnlCalendar.Location = new Point(0, 55);
+            pnlCalendar.Size = new Size(275, 250);
+            pnlCalendar.BackColor = clrBackground;
+            sagPanel.Controls.Add(pnlCalendar);
+
+            BuildCalendar();
+
+            // ── AYIRICI ──────────────────────────────
+            Panel ayirici = new Panel();
+            ayirici.Location = new Point(272, 55);
+            ayirici.Size = new Size(1, 510);
+            ayirici.BackColor = clrBorder;
+            this.Controls.Add(ayirici);
+
+            // ── ALT BUTONLAR ─────────────────────────
+            Panel altPanel = new Panel();
+            altPanel.Location = new Point(0, 565);
+            altPanel.Size = new Size(560, 55);
+            altPanel.BackColor = Color.FromArgb(220, 225, 218);
+            this.Controls.Add(altPanel);
+
+            // Cancel butonu
+            Button btnCancel = new Button();
+            btnCancel.Text = "Cancel";
+            btnCancel.Font = new Font("Segoe UI", 9);
+            btnCancel.Size = new Size(90, 32);
+            btnCancel.Location = new Point(15, 11);
+            btnCancel.FlatStyle = FlatStyle.Flat;
+            btnCancel.FlatAppearance.BorderSize = 0;
+            btnCancel.BackColor = Color.FromArgb(220, 225, 218);
+            btnCancel.ForeColor = clrSubText;
+            btnCancel.Cursor = Cursors.Hand;
+            btnCancel.Click += (s, e) => this.Close();
+            altPanel.Controls.Add(btnCancel);
+
+            // Add Task butonu
             btnSave = new Button();
             btnSave.Text = "Add Task";
             btnSave.Font = new Font("Segoe UI", 10, FontStyle.Bold);
-            btnSave.Size = new Size(130, 42);
-            btnSave.Location = new Point(360, 600);
+            btnSave.Size = new Size(120, 36);
+            btnSave.Location = new Point(425, 9);
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.BackColor = clrHeader;
             btnSave.ForeColor = Color.White;
             btnSave.Cursor = Cursors.Hand;
+
+            // Yuvarlak köşe
             btnSave.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 GraphicsPath path = new GraphicsPath();
-                int r = 20;
+                int r = 16;
                 Rectangle rect = new Rectangle(0, 0,
                     btnSave.Width - 1, btnSave.Height - 1);
                 path.AddArc(rect.X, rect.Y, r, r, 180, 90);
@@ -208,32 +256,18 @@ namespace yApp.Forms
                 btnSave.Region = new Region(path);
                 using (SolidBrush brush = new SolidBrush(clrHeader))
                     e.Graphics.FillPath(brush, path);
-                using (SolidBrush textBrush = new SolidBrush(Color.White))
+                using (SolidBrush tb = new SolidBrush(Color.White))
                 {
                     StringFormat sf = new StringFormat();
                     sf.Alignment = StringAlignment.Center;
                     sf.LineAlignment = StringAlignment.Center;
                     e.Graphics.DrawString(btnSave.Text,
-                        btnSave.Font, textBrush,
+                        btnSave.Font, tb,
                         btnSave.ClientRectangle, sf);
                 }
             };
             btnSave.Click += BtnSave_Click;
-            this.Controls.Add(btnSave);
-
-            // ── VAZGEÇ BUTONU ─────────────────────────
-            Button btnVazgec = new Button();
-            btnVazgec.Text = "Cancel";
-            btnVazgec.Font = new Font("Segoe UI", 10);
-            btnVazgec.Size = new Size(100, 38);
-            btnVazgec.Location = new Point(20, 600);
-            btnVazgec.FlatStyle = FlatStyle.Flat;
-            btnVazgec.FlatAppearance.BorderSize = 0;
-            btnVazgec.BackColor = clrBackground;
-            btnVazgec.ForeColor = clrSubText;
-            btnVazgec.Cursor = Cursors.Hand;
-            btnVazgec.Click += (s, e) => this.Close();
-            this.Controls.Add(btnVazgec);
+            altPanel.Controls.Add(btnSave);
 
             this.ResumeLayout();
         }
@@ -253,14 +287,14 @@ namespace yApp.Forms
 
             string[] gunBasliklari = { "Mo", "Tu", "We",
                 "Th", "Fr", "Sa", "Su" };
-            int kareBoyutu = 46;
-            int baslangicX = 20;
+            int kareBoyutu = 34;
+            int baslangicX = 5;
 
-            // Ay navigasyonu
+            // Önceki ay butonu
             Button btnOncekiAy = new Button();
             btnOncekiAy.Text = "‹";
             btnOncekiAy.Font = new Font("Segoe UI", 12, FontStyle.Bold);
-            btnOncekiAy.Size = new Size(28, 24);
+            btnOncekiAy.Size = new Size(26, 24);
             btnOncekiAy.Location = new Point(baslangicX, 0);
             btnOncekiAy.FlatStyle = FlatStyle.Flat;
             btnOncekiAy.FlatAppearance.BorderSize = 0;
@@ -278,20 +312,21 @@ namespace yApp.Forms
 
             // Ay başlığı
             Label lblAy = new Label();
-            lblAy.Text = secilenTarih.ToString("MMMM yyyy",
+            lblAy.Text = secilenTarih.ToString("MMM yyyy",
                 new CultureInfo("en-US")).ToUpper();
-            lblAy.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            lblAy.Font = new Font("Segoe UI", 8, FontStyle.Bold);
             lblAy.ForeColor = clrText;
-            lblAy.Size = new Size(300, 24);
-            lblAy.Location = new Point(baslangicX + 35, 2);
+            lblAy.Size = new Size(180, 24);
+            lblAy.Location = new Point(baslangicX + 28, 2);
             lblAy.TextAlign = ContentAlignment.MiddleCenter;
             pnlCalendar.Controls.Add(lblAy);
 
+            // Sonraki ay butonu
             Button btnSonrakiAy = new Button();
             btnSonrakiAy.Text = "›";
             btnSonrakiAy.Font = new Font("Segoe UI", 12, FontStyle.Bold);
-            btnSonrakiAy.Size = new Size(28, 24);
-            btnSonrakiAy.Location = new Point(baslangicX + 340, 0);
+            btnSonrakiAy.Size = new Size(26, 24);
+            btnSonrakiAy.Location = new Point(baslangicX + 210, 0);
             btnSonrakiAy.FlatStyle = FlatStyle.Flat;
             btnSonrakiAy.FlatAppearance.BorderSize = 0;
             btnSonrakiAy.BackColor = clrBackground;
@@ -311,9 +346,9 @@ namespace yApp.Forms
             {
                 Label lbl = new Label();
                 lbl.Text = gunBasliklari[i];
-                lbl.Font = new Font("Segoe UI", 8, FontStyle.Bold);
+                lbl.Font = new Font("Segoe UI", 7, FontStyle.Bold);
                 lbl.ForeColor = clrSubText;
-                lbl.Size = new Size(kareBoyutu, 20);
+                lbl.Size = new Size(kareBoyutu, 18);
                 lbl.Location = new Point(baslangicX + i * kareBoyutu, 28);
                 lbl.TextAlign = ContentAlignment.MiddleCenter;
                 pnlCalendar.Controls.Add(lbl);
@@ -330,26 +365,25 @@ namespace yApp.Forms
                     && secilenTarih.Month == bugun.Month
                     && secilenTarih.Year == bugun.Year;
 
-                bool secilenMi = gun == secilenTarih.Day;
+                bool secilenMi = gun == secilenTarih.Day
+                    && secilenTarih.Month == secilenTarih.Month;
 
                 Panel gunKare = new Panel();
-                gunKare.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
+                gunKare.Size = new Size(kareBoyutu - 3, kareBoyutu - 3);
                 gunKare.Location = new Point(
-                    baslangicX + sutun * kareBoyutu + 2,
-                    52 + satir * kareBoyutu);
+                    baslangicX + sutun * kareBoyutu + 1,
+                    48 + satir * kareBoyutu);
                 gunKare.Cursor = Cursors.Hand;
                 gunKare.Tag = gun;
-
-                if (secilenMi)
-                    gunKare.BackColor = clrHeader;
-                else if (bugunMu)
-                    gunKare.BackColor = clrAccent;
-                else
-                    gunKare.BackColor = Color.FromArgb(220, 225, 218);
+                gunKare.BackColor = secilenMi
+                    ? clrHeader
+                    : bugunMu
+                        ? clrAccent
+                        : Color.FromArgb(215, 222, 213);
 
                 Label lblGunNo = new Label();
                 lblGunNo.Text = gun.ToString();
-                lblGunNo.Font = new Font("Segoe UI", 9,
+                lblGunNo.Font = new Font("Segoe UI", 8,
                     bugunMu || secilenMi
                         ? FontStyle.Bold : FontStyle.Regular);
                 lblGunNo.ForeColor = bugunMu || secilenMi
@@ -367,6 +401,10 @@ namespace yApp.Forms
 
                 pnlCalendar.Controls.Add(gunKare);
             }
+
+            // Panel yüksekliğini dinamik ayarla
+            int toplamSatir = ((ilkGunIndex + ayinGunSayisi - 1) / 7) + 1;
+            pnlCalendar.Height = 48 + toplamSatir * kareBoyutu + 10;
         }
 
         private void GunKare_Click(object sender, EventArgs e)
@@ -379,7 +417,6 @@ namespace yApp.Forms
 
             int gun = (int)gunKare.Tag;
 
-            // Önceki seçimi temizle
             if (secilenGunKare != null)
             {
                 bool eskiBugunMu = (int)secilenGunKare.Tag == DateTime.Today.Day
@@ -388,31 +425,31 @@ namespace yApp.Forms
 
                 secilenGunKare.BackColor = eskiBugunMu
                     ? clrAccent
-                    : Color.FromArgb(220, 225, 218);
+                    : Color.FromArgb(215, 222, 213);
 
                 foreach (Control ctrl in secilenGunKare.Controls)
                     if (ctrl is Label lbl)
                     {
                         lbl.ForeColor = eskiBugunMu ? Color.White : clrText;
-                        lbl.Font = new Font("Segoe UI", 9,
+                        lbl.Font = new Font("Segoe UI", 8,
                             eskiBugunMu ? FontStyle.Bold : FontStyle.Regular);
                     }
             }
 
-            // Yeni seçim
             gunKare.BackColor = clrHeader;
             foreach (Control ctrl in gunKare.Controls)
                 if (ctrl is Label lbl)
                 {
                     lbl.ForeColor = Color.White;
-                    lbl.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+                    lbl.Font = new Font("Segoe UI", 8, FontStyle.Bold);
                 }
 
             secilenGunKare = gunKare;
             secilenTarih = new DateTime(
                 secilenTarih.Year, secilenTarih.Month, gun);
 
-            lblSecilenGun.Text = secilenTarih.ToString("dd MMMM yyyy", new CultureInfo("en-US"));
+            lblSecilenGun.Text = secilenTarih.ToString(
+                "dd MMM yyyy", new CultureInfo("en-US"));
         }
 
         private void ChkIsRecurring_CheckedChanged(object sender, EventArgs e)
@@ -420,42 +457,26 @@ namespace yApp.Forms
             bool isChecked = chkIsRecurring.Checked;
             lblRecurringDays.Visible = isChecked;
             clbRecurringDays.Visible = isChecked;
-
-            // Form yüksekliğini ayarla
-            this.Size = isChecked
-                ? new Size(520, 780)
-                : new Size(520, 680);
-
-            // Butonların konumunu güncelle
-            btnSave.Location = isChecked
-                ? new Point(360, 720)
-                : new Point(360, 620);
         }
-
-
-        private bool isUpdating = false;
 
         private void ClbRecurringDays_ItemCheck(object sender, ItemCheckEventArgs e)
         {
-            if (isUpdating) return; // sonsuz döngüyü engelle
+            if (isUpdating) return;
             isUpdating = true;
 
             try
             {
                 if (e.Index == 0)
                 {
-                    // Every Day seçilince tüm günleri işaretle
                     bool hepsiniSec = e.NewValue == CheckState.Checked;
                     for (int i = 1; i < clbRecurringDays.Items.Count; i++)
                         clbRecurringDays.SetItemChecked(i, hepsiniSec);
                 }
                 else
                 {
-                    // Bir gün kaldırılınca Every Day seçimini kaldır
                     if (e.NewValue == CheckState.Unchecked)
                         clbRecurringDays.SetItemChecked(0, false);
 
-                    // 7 günün hepsi seçilince Every Day otomatik işaretle
                     int seciliSayisi = clbRecurringDays.CheckedItems.Count;
                     if (e.NewValue == CheckState.Checked && seciliSayisi == 6)
                         clbRecurringDays.SetItemChecked(0, true);
@@ -485,17 +506,16 @@ namespace yApp.Forms
 
             if (chkIsRecurring.Checked)
             {
-                // Tekrarlayan görev — seçilen günlere ekle
                 List<string> gunler = new List<string>();
-                foreach (var item in clbRecurringDays.CheckedItems)
-                    if (item.ToString() != "Every Day")
-                        gunler.Add(item.ToString());
-
-                // Every Day seçildiyse tüm günler
                 bool hepsiSecili = false;
+
                 foreach (var item in clbRecurringDays.CheckedItems)
+                {
                     if (item.ToString() == "Every Day")
                         hepsiSecili = true;
+                    else
+                        gunler.Add(item.ToString());
+                }
 
                 if (hepsiSecili)
                     gunler = new List<string> {
@@ -503,7 +523,6 @@ namespace yApp.Forms
                         "Thursday", "Friday", "Saturday", "Sunday"
                     };
 
-                // Her seçilen gün için görev ekle
                 foreach (string gun in gunler)
                 {
                     yappItem task = new yappItem();
@@ -518,7 +537,6 @@ namespace yApp.Forms
             }
             else
             {
-                // Normal görev — seçilen güne ekle
                 yappItem task = new yappItem();
                 task.Title = txtTitle.Text.Trim();
                 task.Description = txtDescription.Text.Trim();
@@ -556,4 +574,3 @@ namespace yApp.Forms
         }
     }
 }
-
