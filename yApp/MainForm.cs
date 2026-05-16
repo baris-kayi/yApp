@@ -163,6 +163,7 @@ namespace yApp.Forms
             btnProfil.BackColor = Color.Transparent;
             btnProfil.ForeColor = Color.FromArgb(252, 125, 2); 
             btnProfil.Cursor = Cursors.Hand;
+            btnProfil.Click += BtnProfil_Click;
             headerContainer.Controls.Add(btnProfil);
 
             // Butonların konumlarını form göründükten sonra ayarla
@@ -406,6 +407,15 @@ namespace yApp.Forms
                 form.ShowDialog();
             }
         }
+
+        private void BtnProfil_Click(object sender, EventArgs e)
+        {
+            using (ProfileForm form = new ProfileForm())
+            {
+                form.ShowDialog();
+            }
+        }
+
         private void BtnAdd_Click(object sender, EventArgs e)
         {
             using (AddTaskForm form = new AddTaskForm())

@@ -1,0 +1,751 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Globalization;
+using System.Windows.Forms;
+using yApp.Models;
+using yApp.Services;
+
+namespace yApp.Forms
+{
+    public partial class ProfileForm : Form
+    {
+        private Color clrBackground = Color.FromArgb(235, 240, 233);
+        private Color clrHeader = Color.FromArgb(211, 120, 80);
+        private Color clrAccent = Color.FromArgb(108, 120, 104);
+        private Color clrText = Color.FromArgb(60, 50, 45);
+        private Color clrSubText = Color.FromArgb(120, 120, 110);
+        private Color clrBorder = Color.FromArgb(200, 195, 180);
+        private Color clrCard = Color.FromArgb(220, 225, 218);
+
+        private int secilenYil = DateTime.Now.Year;
+        private string aktifSekme = "Books"; // "Books" veya "Movies"
+
+        private Panel solPanel;
+        private Panel sagPanel;
+        private Panel icerikPanel;
+
+        private Label lblIsim;
+        private Label lblKitapSayisi;
+        private Label lblFilmSayisi;
+
+        public ProfileForm()
+        {
+            InitializeComponent();
+            BuildUI();
+            ProfilYukle();
+            IcerikYukle();
+        }
+
+        private void BuildUI()
+        {
+            this.SuspendLayout();
+            this.Text = "Profile";
+            this.Size = new Size(950, 680);
+            this.MinimumSize = new Size(950, 680);
+            this.StartPosition = FormStartPosition.CenterParent;
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
+            this.BackColor = clrBackground;
+
+            // ── HEADER ───────────────────────────────
+            Panel headerPanel = new Panel();
+            headerPanel.Dock = DockStyle.Top;
+            headerPanel.Height = 55;
+            headerPanel.BackColor = clrHeader;
+            this.Controls.Add(headerPanel);
+
+            Label lblHeader = new Label();
+            lblHeader.Text = "My Profile";
+            lblHeader.Font = new Font("Trebuchet MS", 15, FontStyle.Bold);
+            lblHeader.ForeColor = Color.White;
+            lblHeader.AutoSize = true;
+            lblHeader.Location = new Point(20, 13);
+            headerPanel.Controls.Add(lblHeader);
+
+            // ── SOL PANEL ────────────────────────────
+            solPanel = new Panel();
+            solPanel.Location = new Point(0, 55);
+            solPanel.Size = new Size(250, 625);
+            solPanel.BackColor = Color.FromArgb(220, 225, 218);
+            this.Controls.Add(solPanel);
+
+            BuildSolPanel();
+
+            // ── SAĞ PANEL ────────────────────────────
+            sagPanel = new Panel();
+            sagPanel.Location = new Point(250, 55);
+            sagPanel.Size = new Size(700, 625);
+            sagPanel.BackColor = clrBackground;
+            this.Controls.Add(sagPanel);
+
+            BuildSagPanel();
+
+            this.ResumeLayout();
+        }
+
+        private void BuildSolPanel()
+        {
+            solPanel.Controls.Clear();
+
+            // Profil ikonu
+            Panel profilIkon = new Panel();
+            profilIkon.Size = new Size(80, 80);
+            profilIkon.Location = new Point(85, 25);
+            profilIkon.BackColor = clrHeader;
+            GraphicsPath dairePath = new GraphicsPath();
+            dairePath.AddEllipse(0, 0, 80, 80);
+            profilIkon.Region = new Region(dairePath);
+            solPanel.Controls.Add(profilIkon);
+
+            profilIkon.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (SolidBrush brush = new SolidBrush(clrHeader))
+                    e.Graphics.FillEllipse(brush, 0, 0, 79, 79);
+                using (SolidBrush tb = new SolidBrush(Color.White))
+                {
+                    StringFormat sf = new StringFormat();
+                    sf.Alignment = StringAlignment.Center;
+                    sf.LineAlignment = StringAlignment.Center;
+                    e.Graphics.DrawString("👤",
+                        new Font("Segoe UI", 28), tb,
+                        new Rectangle(0, 0, 80, 80), sf);
+                }
+            };
+
+            // İsim label
+            lblIsim = new Label();
+            lblIsim.Text = "Your Name";
+            lblIsim.Font = new Font("Georgia", 12, FontStyle.Bold);
+            lblIsim.ForeColor = clrText;
+            lblIsim.Size = new Size(230, 25);
+            lblIsim.Location = new Point(10, 115);
+            lblIsim.TextAlign = ContentAlignment.MiddleCenter;
+            solPanel.Controls.Add(lblIsim);
+
+            // Profil düzenle butonu
+            Button btnDuzenle = new Button();
+            btnDuzenle.Text = "Edit Profile";
+            btnDuzenle.Font = new Font("Segoe UI", 8);
+            btnDuzenle.Size = new Size(100, 28);
+            btnDuzenle.Location = new Point(75, 145);
+            btnDuzenle.FlatStyle = FlatStyle.Flat;
+            btnDuzenle.FlatAppearance.BorderColor = clrAccent;
+            btnDuzenle.FlatAppearance.BorderSize = 1;
+            btnDuzenle.BackColor = clrBackground;
+            btnDuzenle.ForeColor = clrAccent;
+            btnDuzenle.Cursor = Cursors.Hand;
+            btnDuzenle.Click += BtnDuzenle_Click;
+            solPanel.Controls.Add(btnDuzenle);
+
+            // Ayırıcı
+            Panel cizgi1 = new Panel();
+            cizgi1.Location = new Point(15, 185);
+            cizgi1.Size = new Size(220, 1);
+            cizgi1.BackColor = clrBorder;
+            solPanel.Controls.Add(cizgi1);
+
+            // Yıl seçici
+            Label lblYilBaslik = new Label();
+            lblYilBaslik.Text = "YEAR";
+            lblYilBaslik.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblYilBaslik.ForeColor = clrSubText;
+            lblYilBaslik.Location = new Point(15, 200);
+            lblYilBaslik.AutoSize = true;
+            solPanel.Controls.Add(lblYilBaslik);
+
+            Panel pillYil = new Panel();
+            pillYil.Size = new Size(220, 36);
+            pillYil.Location = new Point(15, 218);
+            pillYil.BackColor = clrBackground;
+            solPanel.Controls.Add(pillYil);
+
+            pillYil.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                GraphicsPath path = new GraphicsPath();
+                int r = 18;
+                path.AddArc(0, 0, r, r, 180, 90);
+                path.AddArc(pillYil.Width - r, 0, r, r, 270, 90);
+                path.AddArc(pillYil.Width - r,
+                    pillYil.Height - r, r, r, 0, 90);
+                path.AddArc(0, pillYil.Height - r, r, r, 90, 90);
+                path.CloseAllFigures();
+                pillYil.Region = new Region(path);
+                using (SolidBrush brush = new SolidBrush(clrBackground))
+                    e.Graphics.FillPath(brush, path);
+                using (Pen pen = new Pen(clrBorder, 1))
+                    e.Graphics.DrawPath(pen, path);
+            };
+
+            Button btnOncekiYil = new Button();
+            btnOncekiYil.Text = "‹";
+            btnOncekiYil.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            btnOncekiYil.Size = new Size(36, 36);
+            btnOncekiYil.Location = new Point(0, 0);
+            btnOncekiYil.FlatStyle = FlatStyle.Flat;
+            btnOncekiYil.FlatAppearance.BorderSize = 0;
+            btnOncekiYil.BackColor = Color.Transparent;
+            btnOncekiYil.ForeColor = clrAccent;
+            btnOncekiYil.Cursor = Cursors.Hand;
+            btnOncekiYil.Click += (s, e) =>
+            {
+                secilenYil--;
+                YilGuncelle();
+            };
+            pillYil.Controls.Add(btnOncekiYil);
+
+            Label lblYil = new Label();
+            lblYil.Name = "lblYil";
+            lblYil.Text = secilenYil.ToString();
+            lblYil.Font = new Font("Georgia", 11, FontStyle.Bold);
+            lblYil.ForeColor = clrText;
+            lblYil.Size = new Size(148, 36);
+            lblYil.Location = new Point(36, 0);
+            lblYil.TextAlign = ContentAlignment.MiddleCenter;
+            pillYil.Controls.Add(lblYil);
+
+            Button btnSonrakiYil = new Button();
+            btnSonrakiYil.Text = "›";
+            btnSonrakiYil.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            btnSonrakiYil.Size = new Size(36, 36);
+            btnSonrakiYil.Location = new Point(184, 0);
+            btnSonrakiYil.FlatStyle = FlatStyle.Flat;
+            btnSonrakiYil.FlatAppearance.BorderSize = 0;
+            btnSonrakiYil.BackColor = Color.Transparent;
+            btnSonrakiYil.ForeColor = clrAccent;
+            btnSonrakiYil.Cursor = Cursors.Hand;
+            btnSonrakiYil.Click += (s, e) =>
+            {
+                secilenYil++;
+                YilGuncelle();
+            };
+            pillYil.Controls.Add(btnSonrakiYil);
+
+            // Ayırıcı
+            Panel cizgi2 = new Panel();
+            cizgi2.Location = new Point(15, 270);
+            cizgi2.Size = new Size(220, 1);
+            cizgi2.BackColor = clrBorder;
+            solPanel.Controls.Add(cizgi2);
+
+            // İstatistikler
+            Label lblIstatBaslik = new Label();
+            lblIstatBaslik.Text = "STATISTICS";
+            lblIstatBaslik.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblIstatBaslik.ForeColor = clrSubText;
+            lblIstatBaslik.Location = new Point(15, 285);
+            lblIstatBaslik.AutoSize = true;
+            solPanel.Controls.Add(lblIstatBaslik);
+
+            // Kitap istatistiği
+            Panel kitapKart = new Panel();
+            kitapKart.Location = new Point(15, 308);
+            kitapKart.Size = new Size(220, 60);
+            kitapKart.BackColor = clrBackground;
+            solPanel.Controls.Add(kitapKart);
+
+            Label lblKitapIkon = new Label();
+            lblKitapIkon.Text = "📚";
+            lblKitapIkon.Font = new Font("Segoe UI", 18);
+            lblKitapIkon.Location = new Point(10, 10);
+            lblKitapIkon.AutoSize = true;
+            kitapKart.Controls.Add(lblKitapIkon);
+
+            lblKitapSayisi = new Label();
+            lblKitapSayisi.Text = "0 Books";
+            lblKitapSayisi.Font = new Font("Georgia", 10, FontStyle.Bold);
+            lblKitapSayisi.ForeColor = clrText;
+            lblKitapSayisi.Location = new Point(50, 8);
+            lblKitapSayisi.AutoSize = true;
+            kitapKart.Controls.Add(lblKitapSayisi);
+
+            Label lblKitapAlt = new Label();
+            lblKitapAlt.Text = "Read this year";
+            lblKitapAlt.Font = new Font("Segoe UI", 8);
+            lblKitapAlt.ForeColor = clrSubText;
+            lblKitapAlt.Location = new Point(50, 28);
+            lblKitapAlt.AutoSize = true;
+            kitapKart.Controls.Add(lblKitapAlt);
+
+            // Film istatistiği
+            Panel filmKart = new Panel();
+            filmKart.Location = new Point(15, 375);
+            filmKart.Size = new Size(220, 60);
+            filmKart.BackColor = clrBackground;
+            solPanel.Controls.Add(filmKart);
+
+            Label lblFilmIkon = new Label();
+            lblFilmIkon.Text = "🎬";
+            lblFilmIkon.Font = new Font("Segoe UI", 18);
+            lblFilmIkon.Location = new Point(10, 10);
+            lblFilmIkon.AutoSize = true;
+            filmKart.Controls.Add(lblFilmIkon);
+
+            lblFilmSayisi = new Label();
+            lblFilmSayisi.Text = "0 Movies & Shows";
+            lblFilmSayisi.Font = new Font("Georgia", 10, FontStyle.Bold);
+            lblFilmSayisi.ForeColor = clrText;
+            lblFilmSayisi.Location = new Point(50, 8);
+            lblFilmSayisi.AutoSize = true;
+            filmKart.Controls.Add(lblFilmSayisi);
+
+            Label lblFilmAlt = new Label();
+            lblFilmAlt.Text = "Watched this year";
+            lblFilmAlt.Font = new Font("Segoe UI", 8);
+            lblFilmAlt.ForeColor = clrSubText;
+            lblFilmAlt.Location = new Point(50, 28);
+            lblFilmAlt.AutoSize = true;
+            filmKart.Controls.Add(lblFilmAlt);
+        }
+
+        private void BuildSagPanel()
+        {
+            sagPanel.Controls.Clear();
+
+            // ── SEKME BUTONLARI ──────────────────────
+            Panel sekmePanel = new Panel();
+            sekmePanel.Location = new Point(0, 0);
+            sekmePanel.Size = new Size(700, 50);
+            sekmePanel.BackColor = clrBackground;
+            sagPanel.Controls.Add(sekmePanel);
+
+            Button btnKitaplar = new Button();
+            btnKitaplar.Text = "📚  Books";
+            btnKitaplar.Font = new Font("Trebuchet MS", 10, FontStyle.Bold);
+            btnKitaplar.Size = new Size(150, 40);
+            btnKitaplar.Location = new Point(15, 5);
+            btnKitaplar.FlatStyle = FlatStyle.Flat;
+            btnKitaplar.FlatAppearance.BorderSize = 0;
+            btnKitaplar.BackColor = aktifSekme == "Books"
+                ? clrAccent : clrBackground;
+            btnKitaplar.ForeColor = aktifSekme == "Books"
+                ? Color.White : clrText;
+            btnKitaplar.Cursor = Cursors.Hand;
+            btnKitaplar.Click += (s, e) =>
+            {
+                aktifSekme = "Books";
+                BuildSagPanel();
+                IcerikYukle();
+            };
+            sekmePanel.Controls.Add(btnKitaplar);
+
+            Button btnFilmler = new Button();
+            btnFilmler.Text = "🎬  Movies & Shows";
+            btnFilmler.Font = new Font("Trebuchet MS", 10, FontStyle.Bold);
+            btnFilmler.Size = new Size(180, 40);
+            btnFilmler.Location = new Point(170, 5);
+            btnFilmler.FlatStyle = FlatStyle.Flat;
+            btnFilmler.FlatAppearance.BorderSize = 0;
+            btnFilmler.BackColor = aktifSekme == "Movies"
+                ? clrAccent : clrBackground;
+            btnFilmler.ForeColor = aktifSekme == "Movies"
+                ? Color.White : clrText;
+            btnFilmler.Cursor = Cursors.Hand;
+            btnFilmler.Click += (s, e) =>
+            {
+                aktifSekme = "Movies";
+                BuildSagPanel();
+                IcerikYukle();
+            };
+            sekmePanel.Controls.Add(btnFilmler);
+
+            // Ekle butonu
+            Button btnEkle = new Button();
+            btnEkle.Text = aktifSekme == "Books"
+                ? "+ Add Book" : "+ Add Movie";
+            btnEkle.Font = new Font("Trebuchet MS", 9, FontStyle.Bold);
+            btnEkle.Size = new Size(120, 34);
+            btnEkle.Location = new Point(565, 8);
+            btnEkle.FlatStyle = FlatStyle.Flat;
+            btnEkle.FlatAppearance.BorderSize = 0;
+            btnEkle.BackColor = clrHeader;
+            btnEkle.ForeColor = Color.White;
+            btnEkle.Cursor = Cursors.Hand;
+            btnEkle.Click += BtnEkle_Click;
+            sekmePanel.Controls.Add(btnEkle);
+
+            // Ayırıcı
+            Panel sekmeCizgi = new Panel();
+            sekmeCizgi.Location = new Point(0, 50);
+            sekmeCizgi.Size = new Size(700, 1);
+            sekmeCizgi.BackColor = clrBorder;
+            sagPanel.Controls.Add(sekmeCizgi);
+
+            // İçerik paneli
+            icerikPanel = new Panel();
+            icerikPanel.Location = new Point(0, 55);
+            icerikPanel.Size = new Size(700, 565);
+            icerikPanel.BackColor = clrBackground;
+            icerikPanel.AutoScroll = true;
+            sagPanel.Controls.Add(icerikPanel);
+        }
+
+        private void IcerikYukle()
+        {
+            if (icerikPanel == null) return;
+            icerikPanel.Controls.Clear();
+
+            if (aktifSekme == "Books")
+                KitaplariYukle();
+            else
+                FilmleriYukle();
+
+            // İstatistikleri güncelle
+            var kitaplar = LibraryService.GetBooks(secilenYil);
+            var filmler = LibraryService.GetMovies(secilenYil);
+
+            if (lblKitapSayisi != null)
+                lblKitapSayisi.Text = kitaplar.Count + " Books";
+            if (lblFilmSayisi != null)
+                lblFilmSayisi.Text = filmler.Count + " Movies & Shows";
+        }
+
+        private void KitaplariYukle()
+        {
+            List<BookItem> kitaplar = LibraryService.GetBooks(secilenYil);
+
+            if (kitaplar.Count == 0)
+            {
+                Label lblBos = new Label();
+                lblBos.Text = "No books added yet.\nClick '+ Add Book' to get started!";
+                lblBos.Font = new Font("Segoe UI", 11);
+                lblBos.ForeColor = clrSubText;
+                lblBos.Location = new Point(200, 150);
+                lblBos.AutoSize = true;
+                lblBos.TextAlign = ContentAlignment.MiddleCenter;
+                icerikPanel.Controls.Add(lblBos);
+                return;
+            }
+
+            int kartY = 10;
+            foreach (BookItem kitap in kitaplar)
+            {
+                Panel kart = KitapKartiOlustur(kitap);
+                kart.Location = new Point(10, kartY);
+                icerikPanel.Controls.Add(kart);
+                kartY += kart.Height + 8;
+            }
+        }
+
+        private Panel KitapKartiOlustur(BookItem kitap)
+        {
+            Panel kart = new Panel();
+            kart.Size = new Size(660, 80);
+            kart.BackColor = clrCard;
+
+            kart.Paint += (s, e) =>
+            {
+                using (Pen pen = new Pen(clrBorder, 1))
+                    e.Graphics.DrawRectangle(pen, 0, 0,
+                        kart.Width - 1, kart.Height - 1);
+            };
+
+            // Sol şerit
+            Panel solSerit = new Panel();
+            solSerit.Size = new Size(4, 80);
+            solSerit.Location = new Point(0, 0);
+            solSerit.BackColor = clrAccent;
+            kart.Controls.Add(solSerit);
+
+            // Kitap başlığı
+            Label lblBaslik = new Label();
+            lblBaslik.Text = kitap.Title;
+            lblBaslik.Font = new Font("Georgia", 11, FontStyle.Bold);
+            lblBaslik.ForeColor = clrText;
+            lblBaslik.Location = new Point(15, 8);
+            lblBaslik.Size = new Size(350, 22);
+            kart.Controls.Add(lblBaslik);
+
+            // Yazar
+            Label lblYazar = new Label();
+            lblYazar.Text = string.IsNullOrEmpty(kitap.Author)
+                ? "Unknown Author" : kitap.Author;
+            lblYazar.Font = new Font("Calibri", 9);
+            lblYazar.ForeColor = clrSubText;
+            lblYazar.Location = new Point(15, 32);
+            lblYazar.AutoSize = true;
+            kart.Controls.Add(lblYazar);
+
+            // Yıldız puanı
+            Label lblYildiz = new Label();
+            lblYildiz.Text = YildizOlustur(kitap.Rating);
+            lblYildiz.Font = new Font("Segoe UI", 10);
+            lblYildiz.ForeColor = Color.FromArgb(234, 179, 8);
+            lblYildiz.Location = new Point(15, 52);
+            lblYildiz.AutoSize = true;
+            kart.Controls.Add(lblYildiz);
+
+            // Durum ComboBox
+            ComboBox cmbDurum = new ComboBox();
+            cmbDurum.Font = new Font("Segoe UI", 8);
+            cmbDurum.Size = new Size(130, 24);
+            cmbDurum.Location = new Point(390, 15);
+            cmbDurum.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDurum.Items.AddRange(new object[]
+                { "Want to Read", "Reading", "Completed" });
+            cmbDurum.SelectedItem = kitap.Status;
+            cmbDurum.BackColor = Color.White;
+            cmbDurum.SelectedIndexChanged += (s, e) =>
+            {
+                LibraryService.UpdateBookStatus(
+                    kitap.Id, cmbDurum.SelectedItem.ToString());
+            };
+            kart.Controls.Add(cmbDurum);
+
+            // Puan ComboBox
+            ComboBox cmbPuan = new ComboBox();
+            cmbPuan.Font = new Font("Segoe UI", 8);
+            cmbPuan.Size = new Size(70, 24);
+            cmbPuan.Location = new Point(390, 48);
+            cmbPuan.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbPuan.Items.AddRange(new object[]
+                { "☆ 0", "★ 1", "★ 2", "★ 3", "★ 4", "★ 5" });
+            cmbPuan.SelectedIndex = kitap.Rating;
+            cmbPuan.SelectedIndexChanged += (s, e) =>
+            {
+                LibraryService.UpdateBookRating(
+                    kitap.Id, cmbPuan.SelectedIndex);
+                lblYildiz.Text = YildizOlustur(cmbPuan.SelectedIndex);
+            };
+            kart.Controls.Add(cmbPuan);
+
+            // Sil butonu
+            Button btnSil = new Button();
+            btnSil.Text = "✕";
+            btnSil.Font = new Font("Segoe UI", 9);
+            btnSil.Size = new Size(30, 30);
+            btnSil.Location = new Point(620, 25);
+            btnSil.FlatStyle = FlatStyle.Flat;
+            btnSil.FlatAppearance.BorderSize = 0;
+            btnSil.BackColor = Color.FromArgb(239, 68, 68);
+            btnSil.ForeColor = Color.White;
+            btnSil.Cursor = Cursors.Hand;
+            btnSil.Click += (s, e) =>
+            {
+                DialogResult sonuc = MessageBox.Show(
+                    "Delete this book?", "Confirm",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+                if (sonuc == DialogResult.Yes)
+                {
+                    LibraryService.DeleteBook(kitap.Id);
+                    IcerikYukle();
+                }
+            };
+            kart.Controls.Add(btnSil);
+
+            return kart;
+        }
+
+        private void FilmleriYukle()
+        {
+            List<MovieItem> filmler = LibraryService.GetMovies(secilenYil);
+
+            if (filmler.Count == 0)
+            {
+                Label lblBos = new Label();
+                lblBos.Text = "No movies or shows added yet.\nClick '+ Add Movie' to get started!";
+                lblBos.Font = new Font("Segoe UI", 11);
+                lblBos.ForeColor = clrSubText;
+                lblBos.Location = new Point(180, 150);
+                lblBos.AutoSize = true;
+                icerikPanel.Controls.Add(lblBos);
+                return;
+            }
+
+            int kartY = 10;
+            foreach (MovieItem film in filmler)
+            {
+                Panel kart = FilmKartiOlustur(film);
+                kart.Location = new Point(10, kartY);
+                icerikPanel.Controls.Add(kart);
+                kartY += kart.Height + 8;
+            }
+        }
+
+        private Panel FilmKartiOlustur(MovieItem film)
+        {
+            Panel kart = new Panel();
+            kart.Size = new Size(660, 80);
+            kart.BackColor = clrCard;
+
+            kart.Paint += (s, e) =>
+            {
+                using (Pen pen = new Pen(clrBorder, 1))
+                    e.Graphics.DrawRectangle(pen, 0, 0,
+                        kart.Width - 1, kart.Height - 1);
+            };
+
+            // Sol şerit
+            Panel solSerit = new Panel();
+            solSerit.Size = new Size(4, 80);
+            solSerit.Location = new Point(0, 0);
+            solSerit.BackColor = clrHeader;
+            kart.Controls.Add(solSerit);
+
+            // İkon
+            Label lblIkon = new Label();
+            lblIkon.Text = film.Type == "Movie" ? "🎬" : "📺";
+            lblIkon.Font = new Font("Segoe UI", 16);
+            lblIkon.Location = new Point(10, 8);
+            lblIkon.AutoSize = true;
+            kart.Controls.Add(lblIkon);
+
+            // Film başlığı
+            Label lblBaslik = new Label();
+            lblBaslik.Text = film.Title;
+            lblBaslik.Font = new Font("Georgia", 11, FontStyle.Bold);
+            lblBaslik.ForeColor = clrText;
+            lblBaslik.Location = new Point(45, 8);
+            lblBaslik.Size = new Size(320, 22);
+            kart.Controls.Add(lblBaslik);
+
+            // Tür
+            Label lblTur = new Label();
+            lblTur.Text = film.Type;
+            lblTur.Font = new Font("Calibri", 9);
+            lblTur.ForeColor = clrSubText;
+            lblTur.Location = new Point(45, 32);
+            lblTur.AutoSize = true;
+            kart.Controls.Add(lblTur);
+
+            // Yıldız
+            Label lblYildiz = new Label();
+            lblYildiz.Text = YildizOlustur(film.Rating);
+            lblYildiz.Font = new Font("Segoe UI", 10);
+            lblYildiz.ForeColor = Color.FromArgb(234, 179, 8);
+            lblYildiz.Location = new Point(45, 52);
+            lblYildiz.AutoSize = true;
+            kart.Controls.Add(lblYildiz);
+
+            // Durum ComboBox
+            ComboBox cmbDurum = new ComboBox();
+            cmbDurum.Font = new Font("Segoe UI", 8);
+            cmbDurum.Size = new Size(130, 24);
+            cmbDurum.Location = new Point(390, 15);
+            cmbDurum.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDurum.Items.AddRange(new object[]
+                { "Want to Watch", "Watching", "Completed" });
+            cmbDurum.SelectedItem = film.Status;
+            cmbDurum.BackColor = Color.White;
+            cmbDurum.SelectedIndexChanged += (s, e) =>
+            {
+                LibraryService.UpdateMovieStatus(
+                    film.Id, cmbDurum.SelectedItem.ToString());
+            };
+            kart.Controls.Add(cmbDurum);
+
+            // Puan ComboBox
+            ComboBox cmbPuan = new ComboBox();
+            cmbPuan.Font = new Font("Segoe UI", 8);
+            cmbPuan.Size = new Size(70, 24);
+            cmbPuan.Location = new Point(390, 48);
+            cmbPuan.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbPuan.Items.AddRange(new object[]
+                { "☆ 0", "★ 1", "★ 2", "★ 3", "★ 4", "★ 5" });
+            cmbPuan.SelectedIndex = film.Rating;
+            cmbPuan.SelectedIndexChanged += (s, e) =>
+            {
+                LibraryService.UpdateMovieRating(
+                    film.Id, cmbPuan.SelectedIndex);
+                lblYildiz.Text = YildizOlustur(cmbPuan.SelectedIndex);
+            };
+            kart.Controls.Add(cmbPuan);
+
+            // Sil butonu
+            Button btnSil = new Button();
+            btnSil.Text = "✕";
+            btnSil.Font = new Font("Segoe UI", 9);
+            btnSil.Size = new Size(30, 30);
+            btnSil.Location = new Point(620, 25);
+            btnSil.FlatStyle = FlatStyle.Flat;
+            btnSil.FlatAppearance.BorderSize = 0;
+            btnSil.BackColor = Color.FromArgb(239, 68, 68);
+            btnSil.ForeColor = Color.White;
+            btnSil.Cursor = Cursors.Hand;
+            btnSil.Click += (s, e) =>
+            {
+                DialogResult sonuc = MessageBox.Show(
+                    "Delete this entry?", "Confirm",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+                if (sonuc == DialogResult.Yes)
+                {
+                    LibraryService.DeleteMovie(film.Id);
+                    IcerikYukle();
+                }
+            };
+            kart.Controls.Add(btnSil);
+
+            return kart;
+        }
+
+        private string YildizOlustur(int rating)
+        {
+            string yildiz = "";
+            for (int i = 0; i < 5; i++)
+                yildiz += i < rating ? "★" : "☆";
+            return yildiz;
+        }
+
+        private void YilGuncelle()
+        {
+            // Yıl labelını güncelle
+            foreach (Control ctrl in solPanel.Controls)
+                foreach (Control alt in ctrl.Controls)
+                    if (alt.Name == "lblYil")
+                        alt.Text = secilenYil.ToString();
+
+            IcerikYukle();
+        }
+
+        private void ProfilYukle()
+        {
+            string[] profil = LibraryService.GetProfile();
+            if (lblIsim != null)
+            {
+                string isim = profil[0] + " " + profil[1];
+                lblIsim.Text = isim.Trim() == "" ? "Your Name" : isim.Trim();
+            }
+        }
+
+        private void BtnDuzenle_Click(object sender, EventArgs e)
+        {
+            using (ProfileEditForm form = new ProfileEditForm())
+            {
+                if (form.ShowDialog() == DialogResult.OK)
+                    ProfilYukle();
+            }
+        }
+
+        private void BtnEkle_Click(object sender, EventArgs e)
+        {
+            if (aktifSekme == "Books")
+            {
+                using (AddBookForm form = new AddBookForm(secilenYil))
+                {
+                    if (form.ShowDialog() == DialogResult.OK)
+                        IcerikYukle();
+                }
+            }
+            else
+            {
+                using (AddMovieForm form = new AddMovieForm(secilenYil))
+                {
+                    if (form.ShowDialog() == DialogResult.OK)
+                        IcerikYukle();
+                }
+            }
+        }
+
+    }
+}
