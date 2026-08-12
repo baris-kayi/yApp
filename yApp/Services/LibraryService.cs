@@ -1,8 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Data.SQLite;
 using yApp.Database;
 using yApp.Models;
@@ -15,12 +12,11 @@ namespace yApp.Services
 
         public static void AddBook(BookItem book)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
                 string query = @"
-                INSERT INTO Books (Title, Author, Status, Rating, Year)
-                VALUES (@Title, @Author, @Status, @Rating, @Year)";
+                    INSERT INTO Books (Title, Author, Status, Rating, Year)
+                    VALUES (@Title, @Author, @Status, @Rating, @Year)";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
                 {
@@ -31,16 +27,15 @@ namespace yApp.Services
                     cmd.Parameters.AddWithValue("@Year", book.Year);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         public static List<BookItem> GetBooks(int year)
         {
-            List<BookItem> books = new List<BookItem>();
-
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            return DatabaseManager.Query(conn =>
             {
-                conn.Open();
+                List<BookItem> books = new List<BookItem>();
+
                 string query = "SELECT * FROM Books WHERE Year = @Year ORDER BY Id DESC";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
@@ -62,64 +57,60 @@ namespace yApp.Services
                         }
                     }
                 }
-            }
-            return books;
+                return books;
+            });
         }
 
         public static void DeleteBook(int id)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
-                string query = "DELETE FROM Books WHERE Id = @Id";
-                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteCommand cmd = new SQLiteCommand(
+                    "DELETE FROM Books WHERE Id = @Id", conn))
                 {
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         public static void UpdateBookStatus(int id, string status)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
-                string query = "UPDATE Books SET Status = @Status WHERE Id = @Id";
-                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteCommand cmd = new SQLiteCommand(
+                    "UPDATE Books SET Status = @Status WHERE Id = @Id", conn))
                 {
                     cmd.Parameters.AddWithValue("@Status", status);
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         public static void UpdateBookRating(int id, int rating)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
-                string query = "UPDATE Books SET Rating = @Rating WHERE Id = @Id";
-                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteCommand cmd = new SQLiteCommand(
+                    "UPDATE Books SET Rating = @Rating WHERE Id = @Id", conn))
                 {
                     cmd.Parameters.AddWithValue("@Rating", rating);
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         // ── FİLM / DİZİ İŞLEMLERİ ───────────────────────────────
 
         public static void AddMovie(MovieItem movie)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
                 string query = @"
-                INSERT INTO Movies (Title, Type, Status, Rating, Year)
-                VALUES (@Title, @Type, @Status, @Rating, @Year)";
+                    INSERT INTO Movies (Title, Type, Status, Rating, Year)
+                    VALUES (@Title, @Type, @Status, @Rating, @Year)";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
                 {
@@ -130,16 +121,15 @@ namespace yApp.Services
                     cmd.Parameters.AddWithValue("@Year", movie.Year);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         public static List<MovieItem> GetMovies(int year)
         {
-            List<MovieItem> movies = new List<MovieItem>();
-
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            return DatabaseManager.Query(conn =>
             {
-                conn.Open();
+                List<MovieItem> movies = new List<MovieItem>();
+
                 string query = "SELECT * FROM Movies WHERE Year = @Year ORDER BY Id DESC";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
@@ -161,121 +151,98 @@ namespace yApp.Services
                         }
                     }
                 }
-            }
-            return movies;
+                return movies;
+            });
         }
 
         public static void DeleteMovie(int id)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
-                string query = "DELETE FROM Movies WHERE Id = @Id";
-                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteCommand cmd = new SQLiteCommand(
+                    "DELETE FROM Movies WHERE Id = @Id", conn))
                 {
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         public static void UpdateMovieStatus(int id, string status)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
-                string query = "UPDATE Movies SET Status = @Status WHERE Id = @Id";
-                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteCommand cmd = new SQLiteCommand(
+                    "UPDATE Movies SET Status = @Status WHERE Id = @Id", conn))
                 {
                     cmd.Parameters.AddWithValue("@Status", status);
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         public static void UpdateMovieRating(int id, int rating)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
-                string query = "UPDATE Movies SET Rating = @Rating WHERE Id = @Id";
-                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteCommand cmd = new SQLiteCommand(
+                    "UPDATE Movies SET Rating = @Rating WHERE Id = @Id", conn))
                 {
                     cmd.Parameters.AddWithValue("@Rating", rating);
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         // ── PROFİL İŞLEMLERİ ─────────────────────────────────────
 
         public static void SaveProfile(string firstName, string lastName)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
-
                 // Önce mevcut profil var mı kontrol et
-                string checkQuery = "SELECT COUNT(*) FROM Profile";
-                using (SQLiteCommand checkCmd = new SQLiteCommand(checkQuery, conn))
+                int count;
+                using (SQLiteCommand checkCmd = new SQLiteCommand(
+                    "SELECT COUNT(*) FROM Profile", conn))
                 {
-                    int count = Convert.ToInt32(checkCmd.ExecuteScalar());
-
-                    if (count == 0)
-                    {
-                        // Yeni profil ekle
-                        string insertQuery = @"
-                        INSERT INTO Profile (FirstName, LastName)
-                        VALUES (@FirstName, @LastName)";
-                        using (SQLiteCommand cmd = new SQLiteCommand(insertQuery, conn))
-                        {
-                            cmd.Parameters.AddWithValue("@FirstName", firstName);
-                            cmd.Parameters.AddWithValue("@LastName", lastName);
-                            cmd.ExecuteNonQuery();
-                        }
-                    }
-                    else
-                    {
-                        // Mevcut profili güncelle
-                        string updateQuery = @"
-                        UPDATE Profile SET 
-                        FirstName = @FirstName, 
-                        LastName = @LastName";
-                        using (SQLiteCommand cmd = new SQLiteCommand(updateQuery, conn))
-                        {
-                            cmd.Parameters.AddWithValue("@FirstName", firstName);
-                            cmd.Parameters.AddWithValue("@LastName", lastName);
-                            cmd.ExecuteNonQuery();
-                        }
-                    }
+                    count = Convert.ToInt32(checkCmd.ExecuteScalar());
                 }
-            }
+
+                string query = count == 0
+                    ? "INSERT INTO Profile (FirstName, LastName) VALUES (@FirstName, @LastName)"
+                    : "UPDATE Profile SET FirstName = @FirstName, LastName = @LastName";
+
+                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@FirstName", firstName);
+                    cmd.Parameters.AddWithValue("@LastName", lastName);
+                    cmd.ExecuteNonQuery();
+                }
+            });
         }
 
         public static string[] GetProfile()
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            return DatabaseManager.Query(conn =>
             {
-                conn.Open();
                 string query = "SELECT FirstName, LastName FROM Profile LIMIT 1";
+
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteDataReader reader = cmd.ExecuteReader())
                 {
-                    using (SQLiteDataReader reader = cmd.ExecuteReader())
+                    if (reader.Read())
                     {
-                        if (reader.Read())
+                        return new string[]
                         {
-                            return new string[]
-                            {
                             reader["FirstName"].ToString(),
                             reader["LastName"].ToString()
-                            };
-                        }
+                        };
                     }
                 }
-            }
-            return new string[] { "", "" };
+                return new string[] { "", "" };
+            });
         }
     }
 }

@@ -12,9 +12,8 @@ namespace yApp.Services
         // Görev ekle
         public static void AddTask(yappItem task)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
                 string query = @"
                     INSERT INTO Tasks
                         (Title, Description, IsCompleted, CreatedDate, DueDate,
@@ -34,7 +33,7 @@ namespace yApp.Services
                     cmd.Parameters.AddWithValue("@RecurringPattern", task.RecurringPattern ?? "");
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         // Belirli bir güne ait görevleri getir.
@@ -42,11 +41,9 @@ namespace yApp.Services
         // tekrarlayan bir görev her hafta bağımsız olarak tamamlanabilir.
         public static List<yappItem> GetTasksByDay(DateTime gun)
         {
-            List<yappItem> gorevler = new List<yappItem>();
-
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            return DatabaseManager.Query(conn =>
             {
-                conn.Open();
+                List<yappItem> gorevler = new List<yappItem>();
 
                 string query = @"
                     SELECT t.*,
@@ -68,16 +65,15 @@ namespace yApp.Services
                             gorevler.Add(Oku(reader));
                     }
                 }
-            }
-            return gorevler;
+                return gorevler;
+            });
         }
 
         // Görevi o gün için tamamlandı olarak işaretle
         public static void CompleteTask(int taskId, DateTime gun)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
                 string query = @"
                     INSERT OR IGNORE INTO TaskCompletions (TaskId, Date)
                     VALUES (@Id, @Gun)";
@@ -88,15 +84,14 @@ namespace yApp.Services
                     cmd.Parameters.AddWithValue("@Gun", GunAnahtari(gun));
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         // Görevin o güne ait tamamlanma kaydını geri al
         public static void UncompleteTask(int taskId, DateTime gun)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
                 string query = "DELETE FROM TaskCompletions WHERE TaskId = @Id AND Date = @Gun";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
@@ -105,16 +100,14 @@ namespace yApp.Services
                     cmd.Parameters.AddWithValue("@Gun", GunAnahtari(gun));
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         // Görevi ve ona ait tüm tamamlanma kayıtlarını sil
         public static void DeleteTask(int taskId)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
-
                 using (SQLiteTransaction tran = conn.BeginTransaction())
                 {
                     using (SQLiteCommand cmd = new SQLiteCommand(
@@ -133,7 +126,7 @@ namespace yApp.Services
 
                     tran.Commit();
                 }
-            }
+            });
         }
 
         // ── YARDIMCILAR ──────────────────────────────────────────

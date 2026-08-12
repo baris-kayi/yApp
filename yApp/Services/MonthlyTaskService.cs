@@ -1,11 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Data.SQLite;
 using yApp.Database;
-
 
 namespace yApp.Services
 {
@@ -23,9 +19,8 @@ namespace yApp.Services
         // Görev ekle
         public static void AddMonthlyTask(MonthlyTaskItem task)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
                 string query = @"
                     INSERT INTO MonthlyTasks (Title, Color, Days, YearMonth)
                     VALUES (@Title, @Color, @Days, @YearMonth)";
@@ -38,17 +33,16 @@ namespace yApp.Services
                     cmd.Parameters.AddWithValue("@YearMonth", task.YearMonth);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         // O aya ait görevleri getir
         public static List<MonthlyTaskItem> GetMonthlyTasks(string yearMonth)
         {
-            List<MonthlyTaskItem> tasks = new List<MonthlyTaskItem>();
-
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            return DatabaseManager.Query(conn =>
             {
-                conn.Open();
+                List<MonthlyTaskItem> tasks = new List<MonthlyTaskItem>();
+
                 string query = "SELECT * FROM MonthlyTasks WHERE YearMonth = @YearMonth";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
@@ -77,16 +71,15 @@ namespace yApp.Services
                         }
                     }
                 }
-            }
-            return tasks;
+                return tasks;
+            });
         }
 
         // Görev sil
         public static void DeleteMonthlyTask(int id)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
                 string query = "DELETE FROM MonthlyTasks WHERE Id = @Id";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
@@ -94,18 +87,17 @@ namespace yApp.Services
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
 
         public static void UpdateMonthlyTask(MonthlyTaskItem task)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
                 string query = @"
-            UPDATE MonthlyTasks 
-            SET Title = @Title, Color = @Color, Days = @Days
-            WHERE Id = @Id";
+                    UPDATE MonthlyTasks
+                    SET Title = @Title, Color = @Color, Days = @Days
+                    WHERE Id = @Id";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
                 {
@@ -115,8 +107,7 @@ namespace yApp.Services
                     cmd.Parameters.AddWithValue("@Id", task.Id);
                     cmd.ExecuteNonQuery();
                 }
-            }
+            });
         }
-
     }
 }

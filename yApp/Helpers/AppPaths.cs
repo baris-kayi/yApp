@@ -11,13 +11,20 @@ namespace yApp.Helpers
     {
         private const string klasorAdi = "yApp";
 
+        // Veri klasörü YAPP_DATA_DIR ortam değişkeniyle değiştirilebilir.
+        // Testlerde ayrı bir klasöre yönlendirmek için kullanılıyor.
+        private const string ortamDegiskeni = "YAPP_DATA_DIR";
+
         public static string DataFolder
         {
             get
             {
-                string klasor = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    klasorAdi);
+                string klasor = Environment.GetEnvironmentVariable(ortamDegiskeni);
+
+                if (string.IsNullOrWhiteSpace(klasor))
+                    klasor = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                        klasorAdi);
 
                 if (!Directory.Exists(klasor))
                     Directory.CreateDirectory(klasor);

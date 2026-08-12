@@ -14,18 +14,95 @@ namespace yApp.Database
                 $"Data Source={AppPaths.DatabasePath};Version=3;");
         }
 
+        // ── BAĞLANTI YARDIMCILARI ────────────────────────────────
+        // Bağlantı açma/kapama ve hata çevirisi tek yerde. Servisler bu
+        // ikisini kullanır; böylece her metotta using/Open tekrarı ve
+        // yakalanmamış SQLite hatası kalmaz.
+
+        public static T Query<T>(Func<SQLiteConnection, T> islem)
+        {
+            try
+            {
+                using (SQLiteConnection conn = GetConnection())
+                {
+                    conn.Open();
+                    return islem(conn);
+                }
+            }
+            catch (DatabaseException)
+            {
+                throw;
+            }
+            catch (SQLiteException ex)
+            {
+                throw new DatabaseException(AnlasilirMesaj(ex), ex);
+            }
+            catch (IOException ex)
+            {
+                throw new DatabaseException(
+                    "yApp could not read its data folder.\n\n" + KlasorSatiri(), ex);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                throw new DatabaseException(
+                    "yApp is not allowed to access its data folder.\n\n" + KlasorSatiri(), ex);
+            }
+        }
+
+        public static void Execute(Action<SQLiteConnection> islem)
+        {
+            Query<object>(conn => { islem(conn); return null; });
+        }
+
+        private static string KlasorSatiri()
+        {
+            return "Data folder: " + AppPaths.DataFolder;
+        }
+
+        private static string AnlasilirMesaj(SQLiteException ex)
+        {
+            switch (ex.ResultCode)
+            {
+                case SQLiteErrorCode.Busy:
+                case SQLiteErrorCode.Locked:
+                    return "The database is currently in use.\n\n"
+                        + "Another copy of yApp may still be running. "
+                        + "Close it and try again.";
+
+                case SQLiteErrorCode.Corrupt:
+                case SQLiteErrorCode.NotADb:
+                    return "The database file appears to be damaged.\n\n"
+                        + "Move or delete taskflow.db to start with an empty "
+                        + "database — but note this will lose saved data.\n\n"
+                        + KlasorSatiri();
+
+                case SQLiteErrorCode.ReadOnly:
+                case SQLiteErrorCode.Perm:
+                case SQLiteErrorCode.CantOpen:
+                    return "yApp cannot write to its data folder.\n\n"
+                        + "Check that the folder exists and is writable.\n\n"
+                        + KlasorSatiri();
+
+                case SQLiteErrorCode.Full:
+                    return "There is not enough free disk space to save.\n\n"
+                        + KlasorSatiri();
+
+                default:
+                    return "A database error occurred.\n\n" + ex.Message;
+            }
+        }
+
         public static void InitializeDatabase()
         {
             // Bağlantı açmak boş bir dosya oluşturduğu için taşıma önce yapılmalı.
             EskiVeritabaniniTasi();
 
-            using (SQLiteConnection conn = GetConnection())
+            Execute(conn =>
             {
-                conn.Open();
                 TablolariOlustur(conn);
                 TamamlanmaKayitlariniTasi(conn);
                 EskiHedefDosyalariniTasi(conn);
-            }
+            });
         }
 
         // ── TABLOLAR ─────────────────────────────────────────────

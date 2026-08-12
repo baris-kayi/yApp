@@ -17,11 +17,10 @@ namespace yApp.Services
 
         public static List<GoalItem> GetGoals(string yearMonth)
         {
-            List<GoalItem> hedefler = new List<GoalItem>();
-
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            return DatabaseManager.Query(conn =>
             {
-                conn.Open();
+                List<GoalItem> hedefler = new List<GoalItem>();
+
                 string query = @"
                     SELECT Title, IsCompleted FROM Goals
                     WHERE YearMonth = @YearMonth
@@ -42,8 +41,8 @@ namespace yApp.Services
                         }
                     }
                 }
-            }
-            return hedefler;
+                return hedefler;
+            });
         }
 
         // O aya ait hedefleri tümüyle değiştirir.
@@ -60,10 +59,8 @@ namespace yApp.Services
                     break;
             }
 
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            DatabaseManager.Execute(conn =>
             {
-                conn.Open();
-
                 using (SQLiteTransaction tran = conn.BeginTransaction())
                 {
                     using (SQLiteCommand cmd = new SQLiteCommand(
@@ -92,7 +89,7 @@ namespace yApp.Services
 
                     tran.Commit();
                 }
-            }
+            });
         }
     }
 }
