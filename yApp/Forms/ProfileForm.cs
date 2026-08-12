@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Globalization;
 using System.Windows.Forms;
+using yApp.Helpers;
 using yApp.Models;
 using yApp.Services;
 
@@ -16,13 +17,6 @@ namespace yApp.Forms
 {
     public partial class ProfileForm : Form
     {
-        private Color clrBackground = Color.FromArgb(235, 240, 233);
-        private Color clrHeader = Color.FromArgb(254, 112, 2);
-        private Color clrAccent = Color.FromArgb(108, 120, 104);
-        private Color clrText = Color.FromArgb(60, 50, 45);
-        private Color clrSubText = Color.FromArgb(120, 120, 110);
-        private Color clrBorder = Color.FromArgb(200, 195, 180);
-        private Color clrCard = Color.FromArgb(220, 225, 218);
 
         private int secilenYil = DateTime.Now.Year;
         private string aktifSekme = "Books"; // "Books" veya "Movies"
@@ -53,13 +47,13 @@ namespace yApp.Forms
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.BackColor = clrBackground;
+            this.BackColor = Theme.Background;
 
             // ── HEADER ───────────────────────────────
             Panel headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
             headerPanel.Height = 55;
-            headerPanel.BackColor = clrHeader;
+            headerPanel.BackColor = Theme.Header;
             this.Controls.Add(headerPanel);
 
             Label lblHeader = new Label();
@@ -83,7 +77,7 @@ namespace yApp.Forms
             sagPanel = new Panel();
             sagPanel.Location = new Point(250, 55);
             sagPanel.Size = new Size(700, 625);
-            sagPanel.BackColor = clrBackground;
+            sagPanel.BackColor = Theme.Background;
             this.Controls.Add(sagPanel);
 
             BuildSagPanel();
@@ -99,7 +93,7 @@ namespace yApp.Forms
             Panel profilIkon = new Panel();
             profilIkon.Size = new Size(80, 80);
             profilIkon.Location = new Point(85, 25);
-            profilIkon.BackColor = clrHeader;
+            profilIkon.BackColor = Theme.Header;
             GraphicsPath dairePath = new GraphicsPath();
             dairePath.AddEllipse(0, 0, 80, 80);
             profilIkon.Region = new Region(dairePath);
@@ -108,7 +102,7 @@ namespace yApp.Forms
             profilIkon.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                using (SolidBrush brush = new SolidBrush(clrHeader))
+                using (SolidBrush brush = new SolidBrush(Theme.Header))
                     e.Graphics.FillEllipse(brush, 0, 0, 79, 79);
                 using (SolidBrush tb = new SolidBrush(Color.White))
                 {
@@ -125,7 +119,7 @@ namespace yApp.Forms
             lblIsim = new Label();
             lblIsim.Text = "Your Name";
             lblIsim.Font = new Font("Georgia", 12, FontStyle.Bold);
-            lblIsim.ForeColor = clrText;
+            lblIsim.ForeColor = Theme.Text;
             lblIsim.Size = new Size(230, 25);
             lblIsim.Location = new Point(10, 115);
             lblIsim.TextAlign = ContentAlignment.MiddleCenter;
@@ -138,10 +132,10 @@ namespace yApp.Forms
             btnDuzenle.Size = new Size(100, 28);
             btnDuzenle.Location = new Point(75, 145);
             btnDuzenle.FlatStyle = FlatStyle.Flat;
-            btnDuzenle.FlatAppearance.BorderColor = clrAccent;
+            btnDuzenle.FlatAppearance.BorderColor = Theme.Accent;
             btnDuzenle.FlatAppearance.BorderSize = 1;
-            btnDuzenle.BackColor = clrBackground;
-            btnDuzenle.ForeColor = clrAccent;
+            btnDuzenle.BackColor = Theme.Background;
+            btnDuzenle.ForeColor = Theme.Accent;
             btnDuzenle.Cursor = Cursors.Hand;
             btnDuzenle.Click += BtnDuzenle_Click;
             solPanel.Controls.Add(btnDuzenle);
@@ -150,14 +144,14 @@ namespace yApp.Forms
             Panel cizgi1 = new Panel();
             cizgi1.Location = new Point(15, 185);
             cizgi1.Size = new Size(220, 1);
-            cizgi1.BackColor = clrBorder;
+            cizgi1.BackColor = Theme.Border;
             solPanel.Controls.Add(cizgi1);
 
             // Yıl seçici
             Label lblYilBaslik = new Label();
             lblYilBaslik.Text = "YEAR";
             lblYilBaslik.Font = new Font("Segoe UI", 7, FontStyle.Bold);
-            lblYilBaslik.ForeColor = clrSubText;
+            lblYilBaslik.ForeColor = Theme.SubText;
             lblYilBaslik.Location = new Point(15, 200);
             lblYilBaslik.AutoSize = true;
             solPanel.Controls.Add(lblYilBaslik);
@@ -165,7 +159,7 @@ namespace yApp.Forms
             Panel pillYil = new Panel();
             pillYil.Size = new Size(220, 36);
             pillYil.Location = new Point(15, 218);
-            pillYil.BackColor = clrBackground;
+            pillYil.BackColor = Theme.Background;
             solPanel.Controls.Add(pillYil);
 
             pillYil.Paint += (s, e) =>
@@ -180,9 +174,9 @@ namespace yApp.Forms
                 path.AddArc(0, pillYil.Height - r, r, r, 90, 90);
                 path.CloseAllFigures();
                 pillYil.Region = new Region(path);
-                using (SolidBrush brush = new SolidBrush(clrBackground))
+                using (SolidBrush brush = new SolidBrush(Theme.Background))
                     e.Graphics.FillPath(brush, path);
-                using (Pen pen = new Pen(clrBorder, 1))
+                using (Pen pen = new Pen(Theme.Border, 1))
                     e.Graphics.DrawPath(pen, path);
             };
 
@@ -194,7 +188,7 @@ namespace yApp.Forms
             btnOncekiYil.FlatStyle = FlatStyle.Flat;
             btnOncekiYil.FlatAppearance.BorderSize = 0;
             btnOncekiYil.BackColor = Color.Transparent;
-            btnOncekiYil.ForeColor = clrAccent;
+            btnOncekiYil.ForeColor = Theme.Accent;
             btnOncekiYil.Cursor = Cursors.Hand;
             btnOncekiYil.Click += (s, e) =>
             {
@@ -207,7 +201,7 @@ namespace yApp.Forms
             lblYil.Name = "lblYil";
             lblYil.Text = secilenYil.ToString();
             lblYil.Font = new Font("Georgia", 11, FontStyle.Bold);
-            lblYil.ForeColor = clrText;
+            lblYil.ForeColor = Theme.Text;
             lblYil.Size = new Size(148, 36);
             lblYil.Location = new Point(36, 0);
             lblYil.TextAlign = ContentAlignment.MiddleCenter;
@@ -221,7 +215,7 @@ namespace yApp.Forms
             btnSonrakiYil.FlatStyle = FlatStyle.Flat;
             btnSonrakiYil.FlatAppearance.BorderSize = 0;
             btnSonrakiYil.BackColor = Color.Transparent;
-            btnSonrakiYil.ForeColor = clrAccent;
+            btnSonrakiYil.ForeColor = Theme.Accent;
             btnSonrakiYil.Cursor = Cursors.Hand;
             btnSonrakiYil.Click += (s, e) =>
             {
@@ -234,14 +228,14 @@ namespace yApp.Forms
             Panel cizgi2 = new Panel();
             cizgi2.Location = new Point(15, 270);
             cizgi2.Size = new Size(220, 1);
-            cizgi2.BackColor = clrBorder;
+            cizgi2.BackColor = Theme.Border;
             solPanel.Controls.Add(cizgi2);
 
             // İstatistikler
             Label lblIstatBaslik = new Label();
             lblIstatBaslik.Text = "STATISTICS";
             lblIstatBaslik.Font = new Font("Segoe UI", 7, FontStyle.Bold);
-            lblIstatBaslik.ForeColor = clrSubText;
+            lblIstatBaslik.ForeColor = Theme.SubText;
             lblIstatBaslik.Location = new Point(15, 285);
             lblIstatBaslik.AutoSize = true;
             solPanel.Controls.Add(lblIstatBaslik);
@@ -250,7 +244,7 @@ namespace yApp.Forms
             Panel kitapKart = new Panel();
             kitapKart.Location = new Point(15, 308);
             kitapKart.Size = new Size(220, 60);
-            kitapKart.BackColor = clrBackground;
+            kitapKart.BackColor = Theme.Background;
             solPanel.Controls.Add(kitapKart);
 
             Label lblKitapIkon = new Label();
@@ -263,7 +257,7 @@ namespace yApp.Forms
             lblKitapSayisi = new Label();
             lblKitapSayisi.Text = "0 Books";
             lblKitapSayisi.Font = new Font("Georgia", 10, FontStyle.Bold);
-            lblKitapSayisi.ForeColor = clrText;
+            lblKitapSayisi.ForeColor = Theme.Text;
             lblKitapSayisi.Location = new Point(65, 8);
             lblKitapSayisi.AutoSize = true;
             kitapKart.Controls.Add(lblKitapSayisi);
@@ -271,7 +265,7 @@ namespace yApp.Forms
             Label lblKitapAlt = new Label();
             lblKitapAlt.Text = "Read this year";
             lblKitapAlt.Font = new Font("Segoe UI", 8);
-            lblKitapAlt.ForeColor = clrSubText;
+            lblKitapAlt.ForeColor = Theme.SubText;
             lblKitapAlt.Location = new Point(65, 28);
             lblKitapAlt.AutoSize = true;
             kitapKart.Controls.Add(lblKitapAlt);
@@ -280,7 +274,7 @@ namespace yApp.Forms
             Panel filmKart = new Panel();
             filmKart.Location = new Point(15, 375);
             filmKart.Size = new Size(220, 60);
-            filmKart.BackColor = clrBackground;
+            filmKart.BackColor = Theme.Background;
             solPanel.Controls.Add(filmKart);
 
             Label lblFilmIkon = new Label();
@@ -293,7 +287,7 @@ namespace yApp.Forms
             lblFilmSayisi = new Label();
             lblFilmSayisi.Text = "0 Movies & Shows";
             lblFilmSayisi.Font = new Font("Georgia", 10, FontStyle.Bold);
-            lblFilmSayisi.ForeColor = clrText;
+            lblFilmSayisi.ForeColor = Theme.Text;
             lblFilmSayisi.Location = new Point(65, 8);
             lblFilmSayisi.AutoSize = true;
             filmKart.Controls.Add(lblFilmSayisi);
@@ -301,7 +295,7 @@ namespace yApp.Forms
             Label lblFilmAlt = new Label();
             lblFilmAlt.Text = "Watched this year";
             lblFilmAlt.Font = new Font("Segoe UI", 8);
-            lblFilmAlt.ForeColor = clrSubText;
+            lblFilmAlt.ForeColor = Theme.SubText;
             lblFilmAlt.Location = new Point(65, 28);
             lblFilmAlt.AutoSize = true;
             filmKart.Controls.Add(lblFilmAlt);
@@ -315,7 +309,7 @@ namespace yApp.Forms
             Panel sekmePanel = new Panel();
             sekmePanel.Location = new Point(0, 0);
             sekmePanel.Size = new Size(700, 50);
-            sekmePanel.BackColor = clrBackground;
+            sekmePanel.BackColor = Theme.Background;
             sagPanel.Controls.Add(sekmePanel);
 
             Button btnKitaplar = new Button();
@@ -326,9 +320,9 @@ namespace yApp.Forms
             btnKitaplar.FlatStyle = FlatStyle.Flat;
             btnKitaplar.FlatAppearance.BorderSize = 0;
             btnKitaplar.BackColor = aktifSekme == "Books"
-                ? clrAccent : clrBackground;
+                ? Theme.Accent : Theme.Background;
             btnKitaplar.ForeColor = aktifSekme == "Books"
-                ? Color.White : clrText;
+                ? Color.White : Theme.Text;
             btnKitaplar.Cursor = Cursors.Hand;
             btnKitaplar.Click += (s, e) =>
             {
@@ -346,9 +340,9 @@ namespace yApp.Forms
             btnFilmler.FlatStyle = FlatStyle.Flat;
             btnFilmler.FlatAppearance.BorderSize = 0;
             btnFilmler.BackColor = aktifSekme == "Movies"
-                ? clrAccent : clrBackground;
+                ? Theme.Accent : Theme.Background;
             btnFilmler.ForeColor = aktifSekme == "Movies"
-                ? Color.White : clrText;
+                ? Color.White : Theme.Text;
             btnFilmler.Cursor = Cursors.Hand;
             btnFilmler.Click += (s, e) =>
             {
@@ -367,7 +361,7 @@ namespace yApp.Forms
             btnEkle.Location = new Point(560, 8);
             btnEkle.FlatStyle = FlatStyle.Flat;
             btnEkle.FlatAppearance.BorderSize = 0;
-            btnEkle.BackColor = clrHeader;
+            btnEkle.BackColor = Theme.Header;
             btnEkle.ForeColor = Color.White;
             btnEkle.Cursor = Cursors.Hand;
             btnEkle.Click += BtnEkle_Click;
@@ -377,14 +371,14 @@ namespace yApp.Forms
             Panel sekmeCizgi = new Panel();
             sekmeCizgi.Location = new Point(0, 50);
             sekmeCizgi.Size = new Size(700, 1);
-            sekmeCizgi.BackColor = clrBorder;
+            sekmeCizgi.BackColor = Theme.Border;
             sagPanel.Controls.Add(sekmeCizgi);
 
             // İçerik paneli
             icerikPanel = new Panel();
             icerikPanel.Location = new Point(0, 55);
             icerikPanel.Size = new Size(700, 565);
-            icerikPanel.BackColor = clrBackground;
+            icerikPanel.BackColor = Theme.Background;
             icerikPanel.AutoScroll = true;
             sagPanel.Controls.Add(icerikPanel);
         }
@@ -421,7 +415,7 @@ namespace yApp.Forms
                 Label lblBos = new Label();
                 lblBos.Text = "No books added yet.\nClick '+ Add Book' to get started!";
                 lblBos.Font = new Font("Segoe UI", 11);
-                lblBos.ForeColor = clrSubText;
+                lblBos.ForeColor = Theme.SubText;
                 lblBos.Location = new Point(200, 150);
                 lblBos.AutoSize = true;
                 lblBos.TextAlign = ContentAlignment.MiddleCenter;
@@ -443,11 +437,11 @@ namespace yApp.Forms
         {
             Panel kart = new Panel();
             kart.Size = new Size(660, 80);
-            kart.BackColor = clrCard;
+            kart.BackColor = Theme.Card;
 
             kart.Paint += (s, e) =>
             {
-                using (Pen pen = new Pen(clrBorder, 1))
+                using (Pen pen = new Pen(Theme.Border, 1))
                     e.Graphics.DrawRectangle(pen, 0, 0,
                         kart.Width - 1, kart.Height - 1);
             };
@@ -456,14 +450,14 @@ namespace yApp.Forms
             Panel solSerit = new Panel();
             solSerit.Size = new Size(4, 80);
             solSerit.Location = new Point(0, 0);
-            solSerit.BackColor = clrAccent;
+            solSerit.BackColor = Theme.Accent;
             kart.Controls.Add(solSerit);
 
             // Kitap başlığı
             Label lblBaslik = new Label();
             lblBaslik.Text = kitap.Title;
             lblBaslik.Font = new Font("Georgia", 11, FontStyle.Bold);
-            lblBaslik.ForeColor = clrText;
+            lblBaslik.ForeColor = Theme.Text;
             lblBaslik.Location = new Point(15, 8);
             lblBaslik.Size = new Size(350, 22);
             kart.Controls.Add(lblBaslik);
@@ -473,7 +467,7 @@ namespace yApp.Forms
             lblYazar.Text = string.IsNullOrEmpty(kitap.Author)
                 ? "Unknown Author" : kitap.Author;
             lblYazar.Font = new Font("Calibri", 9);
-            lblYazar.ForeColor = clrSubText;
+            lblYazar.ForeColor = Theme.SubText;
             lblYazar.Location = new Point(15, 32);
             lblYazar.AutoSize = true;
             kart.Controls.Add(lblYazar);
@@ -482,7 +476,7 @@ namespace yApp.Forms
             Label lblYildiz = new Label();
             lblYildiz.Text = YildizOlustur(kitap.Rating);
             lblYildiz.Font = new Font("Segoe UI", 10);
-            lblYildiz.ForeColor = Color.FromArgb(234, 179, 8);
+            lblYildiz.ForeColor = Theme.Star;
             lblYildiz.Location = new Point(15, 52);
             lblYildiz.AutoSize = true;
             kart.Controls.Add(lblYildiz);
@@ -529,7 +523,7 @@ namespace yApp.Forms
             btnSil.Location = new Point(620, 25);
             btnSil.FlatStyle = FlatStyle.Flat;
             btnSil.FlatAppearance.BorderSize = 0;
-            btnSil.BackColor = Color.FromArgb(239, 68, 68);
+            btnSil.BackColor = Theme.Danger;
             btnSil.ForeColor = Color.White;
             btnSil.Cursor = Cursors.Hand;
             btnSil.Click += (s, e) =>
@@ -558,7 +552,7 @@ namespace yApp.Forms
                 Label lblBos = new Label();
                 lblBos.Text = "No movies or shows added yet.\nClick '+ Add Movie' to get started!";
                 lblBos.Font = new Font("Segoe UI", 11);
-                lblBos.ForeColor = clrSubText;
+                lblBos.ForeColor = Theme.SubText;
                 lblBos.Location = new Point(180, 150);
                 lblBos.AutoSize = true;
                 icerikPanel.Controls.Add(lblBos);
@@ -579,11 +573,11 @@ namespace yApp.Forms
         {
             Panel kart = new Panel();
             kart.Size = new Size(660, 80);
-            kart.BackColor = clrCard;
+            kart.BackColor = Theme.Card;
 
             kart.Paint += (s, e) =>
             {
-                using (Pen pen = new Pen(clrBorder, 1))
+                using (Pen pen = new Pen(Theme.Border, 1))
                     e.Graphics.DrawRectangle(pen, 0, 0,
                         kart.Width - 1, kart.Height - 1);
             };
@@ -592,7 +586,7 @@ namespace yApp.Forms
             Panel solSerit = new Panel();
             solSerit.Size = new Size(4, 80);
             solSerit.Location = new Point(0, 0);
-            solSerit.BackColor = clrHeader;
+            solSerit.BackColor = Theme.Header;
             kart.Controls.Add(solSerit);
 
             // İkon
@@ -607,7 +601,7 @@ namespace yApp.Forms
             Label lblBaslik = new Label();
             lblBaslik.Text = film.Title;
             lblBaslik.Font = new Font("Georgia", 11, FontStyle.Bold);
-            lblBaslik.ForeColor = clrText;
+            lblBaslik.ForeColor = Theme.Text;
             lblBaslik.Location = new Point(50, 8);
             lblBaslik.Size = new Size(320, 22);
             kart.Controls.Add(lblBaslik);
@@ -616,7 +610,7 @@ namespace yApp.Forms
             Label lblTur = new Label();
             lblTur.Text = film.Type;
             lblTur.Font = new Font("Calibri", 9);
-            lblTur.ForeColor = clrSubText;
+            lblTur.ForeColor = Theme.SubText;
             lblTur.Location = new Point(50, 32);
             lblTur.AutoSize = true;
             kart.Controls.Add(lblTur);
@@ -625,7 +619,7 @@ namespace yApp.Forms
             Label lblYildiz = new Label();
             lblYildiz.Text = YildizOlustur(film.Rating);
             lblYildiz.Font = new Font("Segoe UI", 10);
-            lblYildiz.ForeColor = Color.FromArgb(234, 179, 8);
+            lblYildiz.ForeColor = Theme.Star;
             lblYildiz.Location = new Point(50, 52);
             lblYildiz.AutoSize = true;
             kart.Controls.Add(lblYildiz);
@@ -672,7 +666,7 @@ namespace yApp.Forms
             btnSil.Location = new Point(620, 25);
             btnSil.FlatStyle = FlatStyle.Flat;
             btnSil.FlatAppearance.BorderSize = 0;
-            btnSil.BackColor = Color.FromArgb(239, 68, 68);
+            btnSil.BackColor = Theme.Danger;
             btnSil.ForeColor = Color.White;
             btnSil.Cursor = Cursors.Hand;
             btnSil.Click += (s, e) =>

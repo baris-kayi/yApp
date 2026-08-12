@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using yApp.Helpers;
 using yApp.Services;
 using static yApp.Services.MonthlyTaskService;
 
@@ -15,17 +16,11 @@ namespace yApp.Forms
 {
     public partial class MonthlyTaskForm : Form
     {
-        private Color clrBackground = Color.FromArgb(235, 240, 233); //   245, 242, 235
-        private Color clrAccent = Color.FromArgb(254, 111, 18);
-        private Color clrText = Color.FromArgb(72, 83, 68);
-        private Color clrSubText = Color.FromArgb(120, 133, 116);
-        private Color clrBorder = Color.FromArgb(200, 195, 180);
-        private Color clrInput = Color.White;
 
         private TextBox txtTitle;
         private Panel pnlColorPicker;
         private Panel pnlCalendar;
-        private Button btnSave;
+        private RoundedButton btnSave;
 
         private Color secilenRenk = Color.FromArgb(99, 102, 241);
         private List<int> secilenGunler = new List<int>();
@@ -96,13 +91,13 @@ namespace yApp.Forms
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.BackColor = clrBackground;
+            this.BackColor = Theme.Background;
 
             // ── HEADER ŞERİDİ ────────────────────────
             Panel headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
             headerPanel.Height = 60;
-            headerPanel.BackColor = clrAccent;
+            headerPanel.BackColor = Theme.MonthlyHeader;
             this.Controls.Add(headerPanel);
 
             Label lblHeader = new Label();
@@ -117,7 +112,7 @@ namespace yApp.Forms
             Label lblTitleSmall = new Label();
             lblTitleSmall.Text = "TASK DESCRIPTION";
             lblTitleSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
-            lblTitleSmall.ForeColor = clrSubText;
+            lblTitleSmall.ForeColor = Theme.MonthlySubText;
             lblTitleSmall.Location = new Point(25, 80);
             lblTitleSmall.AutoSize = true;
             this.Controls.Add(lblTitleSmall);
@@ -127,22 +122,22 @@ namespace yApp.Forms
             txtTitle.Location = new Point(25, 98);
             txtTitle.Size = new Size(445, 28);
             txtTitle.BorderStyle = BorderStyle.None;
-            txtTitle.BackColor = clrBackground;
-            txtTitle.ForeColor = clrText;
+            txtTitle.BackColor = Theme.Background;
+            txtTitle.ForeColor = Theme.MonthlyInk;
             this.Controls.Add(txtTitle);
 
             // Input altı çizgi
             Panel inputCizgi = new Panel();
             inputCizgi.Location = new Point(25, 128);
             inputCizgi.Size = new Size(390, 1);
-            inputCizgi.BackColor = clrAccent;
+            inputCizgi.BackColor = Theme.MonthlyHeader;
             this.Controls.Add(inputCizgi);
 
             // ── RENK SEÇİMİ ──────────────────────────
             Label lblRenk = new Label();
             lblRenk.Text = "SELECT COLOR";
             lblRenk.Font = new Font("Segoe UI", 7, FontStyle.Bold);
-            lblRenk.ForeColor = clrSubText;
+            lblRenk.ForeColor = Theme.MonthlySubText;
             lblRenk.Location = new Point(25, 148);
             lblRenk.AutoSize = true;
             this.Controls.Add(lblRenk);
@@ -150,7 +145,7 @@ namespace yApp.Forms
             pnlColorPicker = new Panel();
             pnlColorPicker.Location = new Point(25, 165);
             pnlColorPicker.Size = new Size(400, 40);
-            pnlColorPicker.BackColor = clrBackground;
+            pnlColorPicker.BackColor = Theme.Background;
             this.Controls.Add(pnlColorPicker);
 
             for (int i = 0; i < renkler.Length; i++)
@@ -219,7 +214,7 @@ namespace yApp.Forms
             Label lblTakvim = new Label();
             lblTakvim.Text = "SELECT DAYS";
             lblTakvim.Font = new Font("Segoe UI", 7, FontStyle.Bold);
-            lblTakvim.ForeColor = clrSubText;
+            lblTakvim.ForeColor = Theme.MonthlySubText;
             lblTakvim.Location = new Point(25, 225);
             lblTakvim.AutoSize = true;
             this.Controls.Add(lblTakvim);
@@ -227,7 +222,7 @@ namespace yApp.Forms
             pnlCalendar = new Panel();
             pnlCalendar.Location = new Point(30, 242);
             pnlCalendar.Size = new Size(445, 290);
-            pnlCalendar.BackColor = clrBackground;
+            pnlCalendar.BackColor = Theme.Background;
             this.Controls.Add(pnlCalendar);
 
             BuildCalendar();
@@ -241,8 +236,8 @@ namespace yApp.Forms
             btnVazgec.FlatStyle = FlatStyle.Flat;
             btnVazgec.FlatAppearance.BorderSize = 0;
             btnVazgec.FlatAppearance.MouseOverBackColor = Color.FromArgb(230, 225, 210);
-            btnVazgec.BackColor = clrBackground;
-            btnVazgec.ForeColor = clrSubText;
+            btnVazgec.BackColor = Theme.Background;
+            btnVazgec.ForeColor = Theme.MonthlySubText;
             btnVazgec.Cursor = Cursors.Hand;
             btnVazgec.Click += (s, e) => this.Close();
             this.Controls.Add(btnVazgec);
@@ -251,51 +246,17 @@ namespace yApp.Forms
             Panel vazgecCizgi = new Panel();
             vazgecCizgi.Location = new Point(25, 580);
             vazgecCizgi.Size = new Size(85, 2);
-            vazgecCizgi.BackColor = clrSubText;
+            vazgecCizgi.BackColor = Theme.MonthlySubText;
             this.Controls.Add(vazgecCizgi);
 
             // ── KAYDET BUTONU ─────────────────────────
-            btnSave = new Button();
+            btnSave = new RoundedButton();
             btnSave.Text = "Save";
             btnSave.Font = new Font("Segoe UI", 10, FontStyle.Bold);
             btnSave.Size = new Size(130, 42);
             btnSave.Location = new Point(280, 540);
-            btnSave.FlatStyle = FlatStyle.Flat;
-            btnSave.FlatAppearance.BorderSize = 0;
-            btnSave.FlatAppearance.MouseOverBackColor =
-                Color.FromArgb(220, 95, 10);
-            btnSave.BackColor = clrAccent;
-            btnSave.ForeColor = Color.White;
-            btnSave.Cursor = Cursors.Hand;
-
-            // Yuvarlak köşe efekti
-            btnSave.Paint += (s, e) =>
-            {
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                GraphicsPath path = new GraphicsPath();
-                int r = 20;
-                Rectangle rect = new Rectangle(0, 0,
-                    btnSave.Width - 1, btnSave.Height - 1);
-                path.AddArc(rect.X, rect.Y, r, r, 180, 90);
-                path.AddArc(rect.Right - r, rect.Y, r, r, 270, 90);
-                path.AddArc(rect.Right - r, rect.Bottom - r, r, r, 0, 90);
-                path.AddArc(rect.X, rect.Bottom - r, r, r, 90, 90);
-                path.CloseAllFigures();
-                btnSave.Region = new Region(path);
-
-                using (SolidBrush brush = new SolidBrush(clrAccent))
-                    e.Graphics.FillPath(brush, path);
-
-                using (SolidBrush textBrush = new SolidBrush(Color.White))
-                {
-                    StringFormat sf = new StringFormat();
-                    sf.Alignment = StringAlignment.Center;
-                    sf.LineAlignment = StringAlignment.Center;
-                    e.Graphics.DrawString(btnSave.Text,
-                        btnSave.Font, textBrush, btnSave.ClientRectangle, sf);
-                }
-            };
-
+            btnSave.CornerRadius = 20;
+            btnSave.BackColor = Theme.MonthlyHeader;
             btnSave.Click += BtnSave_Click;
             this.Controls.Add(btnSave);
 
@@ -325,7 +286,7 @@ namespace yApp.Forms
                 Label lbl = new Label();
                 lbl.Text = gunBasliklari[i];
                 lbl.Font = new Font("Segoe UI", 8, FontStyle.Bold);
-                lbl.ForeColor = clrAccent;
+                lbl.ForeColor = Theme.MonthlyHeader;
                 lbl.Size = new Size(kareBoyutu, 20);
                 lbl.Location = new Point(baslangicX + i * kareBoyutu, 0);
                 lbl.TextAlign = ContentAlignment.MiddleCenter;
@@ -347,7 +308,7 @@ namespace yApp.Forms
                     baslangicX + sutun * kareBoyutu + 2,
                     25 + satir * kareBoyutu);
                 gunKare.BackColor = bugunMu
-                    ? clrAccent
+                    ? Theme.MonthlyHeader
                     : Color.FromArgb(232, 228, 218);
                 gunKare.Cursor = Cursors.Hand;
                 gunKare.Tag = gun;
@@ -356,7 +317,7 @@ namespace yApp.Forms
                 lblGunNo.Text = gun.ToString();
                 lblGunNo.Font = new Font("Segoe UI", 9,
                     bugunMu ? FontStyle.Bold : FontStyle.Regular);
-                lblGunNo.ForeColor = bugunMu ? Color.White : clrText;
+                lblGunNo.ForeColor = bugunMu ? Color.White : Theme.MonthlyInk;
                 lblGunNo.Size = gunKare.Size;
                 lblGunNo.TextAlign = ContentAlignment.MiddleCenter;
                 lblGunNo.Tag = gun;
@@ -388,10 +349,10 @@ namespace yApp.Forms
             {
                 secilenGunler.Remove(gun);
                 gunKare.BackColor = bugunMu
-                    ? clrAccent : Color.FromArgb(232, 228, 218);
+                    ? Theme.MonthlyHeader : Color.FromArgb(232, 228, 218);
                 foreach (Control ctrl in gunKare.Controls)
                     if (ctrl is Label lbl)
-                        lbl.ForeColor = bugunMu ? Color.White : clrText;
+                        lbl.ForeColor = bugunMu ? Color.White : Theme.MonthlyInk;
             }
             else
             {

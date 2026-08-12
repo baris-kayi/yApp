@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using yApp.Helpers;
 using yApp.Models;
 using yApp.Services;
 
@@ -18,14 +19,6 @@ namespace yApp.Forms
     {
         // Tema renkleri
         // Ana renkler — istediğin rengi buradan değiştir
-        private Color clrBackground = Color.FromArgb(235, 240, 233);  
-        private Color clrHeader = Color.FromArgb(254, 112, 2);
-        private Color clrAccent = Color.FromArgb(59, 130, 246);
-        private Color clrYesil = Color.FromArgb(108, 120, 104);
-        private Color clrText = Color.FromArgb(60, 50, 45); //40, 40, 50
-        private Color clrSubText = Color.FromArgb(100, 100, 120);
-        private Color clrCard = Color.White;
-        private Color clrBorder = Color.FromArgb(200, 195, 180);
 
         private Panel contentPanel;
         private Panel headerPanel;
@@ -72,19 +65,19 @@ namespace yApp.Forms
             this.MinimumSize = new Size(1300, 750);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
-            this.BackColor = clrBackground;
+            this.BackColor = Theme.Background;
 
             // ── HEADER CONTAINER (şeffaf, boydan boya) ──
             headerContainer = new Panel();
             headerContainer.Dock = DockStyle.Top;
             headerContainer.Height = 80;
-            headerContainer.BackColor = clrBackground;
+            headerContainer.BackColor = Theme.Background;
 
             // ── HEADER ŞERİDİ (daraltılmış, sağa dayalı) ──
             headerPanel = new Panel();
             headerPanel.Size = new Size(800, 80);
             headerPanel.Location = new Point(455, 5);
-            headerPanel.BackColor = clrHeader;
+            headerPanel.BackColor = Theme.Header;
             headerContainer.Controls.Add(headerPanel);
 
             // ── LOGO (header dışında sol üstte) ──────────
@@ -105,7 +98,7 @@ namespace yApp.Forms
             contentPanel = new Panel();
             contentPanel.Dock = DockStyle.Fill;
             contentPanel.AutoScroll = true;
-            contentPanel.BackColor = clrBackground;
+            contentPanel.BackColor = Theme.Background;
             contentPanel.Padding = new Padding(10);
 
             this.Controls.Add(contentPanel);
@@ -226,7 +219,7 @@ namespace yApp.Forms
                 // Kolon sağ kenarı ayırıcı çizgi
                 gunPanel.Paint += (s, e) =>
                 {
-                    using (Pen pen = new Pen(clrBorder, 1))
+                    using (Pen pen = new Pen(Theme.Border, 1))
                         e.Graphics.DrawLine(pen,
                             gunPanel.Width - 1, 0,
                             gunPanel.Width - 1, gunPanel.Height);
@@ -310,11 +303,11 @@ namespace yApp.Forms
                 ? Color.FromArgb(245, 245, 248)
                 : Color.White;
             Color textColor = gorev.IsCompleted
-                ? clrSubText
-                : clrText;
+                ? Theme.TaskSubText
+                : Theme.Text;
             Color accentColor = gorev.IsCompleted
                 ? Color.FromArgb(180, 180, 200)
-                : clrAccent;
+                : Theme.TaskAccent;
 
             Panel kart = new Panel();
             kart.Size = new Size(genislik, 75);
@@ -324,7 +317,7 @@ namespace yApp.Forms
             // Kart gölge efekti
             kart.Paint += (s, e) =>
             {
-                using (Pen pen = new Pen(clrBorder, 1))
+                using (Pen pen = new Pen(Theme.Border, 1))
                     e.Graphics.DrawRectangle(pen, 0, 0,
                         kart.Width - 1, kart.Height - 1);
             };
@@ -335,7 +328,7 @@ namespace yApp.Forms
             solSerit.Location = new Point(0, 0);
             solSerit.BackColor = gorev.IsCompleted
                 ? Color.FromArgb(180, 180, 200)
-                : clrAccent;
+                : Theme.TaskAccent;
             kart.Controls.Add(solSerit);
 
             // Görev başlığı
@@ -354,7 +347,7 @@ namespace yApp.Forms
                 Label lblDesc = new Label();
                 lblDesc.Text = gorev.Description;
                 lblDesc.Font = new Font("Calibri", 9);
-                lblDesc.ForeColor = clrSubText;
+                lblDesc.ForeColor = Theme.TaskSubText;
                 lblDesc.Location = new Point(12, 28);
                 lblDesc.Size = new Size(genislik - 20, 16);
                 kart.Controls.Add(lblDesc);
@@ -369,8 +362,8 @@ namespace yApp.Forms
             btnToggle.FlatStyle = FlatStyle.Flat;
             btnToggle.FlatAppearance.BorderSize = 0;
             btnToggle.BackColor = gorev.IsCompleted
-                ? Color.FromArgb(239, 68, 68)
-                : clrAccent;
+                ? Theme.Danger
+                : Theme.TaskAccent;
             btnToggle.ForeColor = Color.White;
             btnToggle.Cursor = Cursors.Hand;
             btnToggle.Click += (s, e) =>
@@ -391,7 +384,7 @@ namespace yApp.Forms
             btnSil.Location = new Point(135, 50);
             btnSil.FlatStyle = FlatStyle.Flat;
             btnSil.FlatAppearance.BorderSize = 0;
-            btnSil.BackColor = Color.FromArgb(239, 68, 68);
+            btnSil.BackColor = Theme.Danger;
             btnSil.ForeColor = Color.White;
             btnSil.Cursor = Cursors.Hand;
             btnSil.Click += (s, e) =>
@@ -416,9 +409,9 @@ namespace yApp.Forms
 
         private void ApplyTheme()
         {
-            this.BackColor = clrBackground;
-            headerPanel.BackColor = clrHeader;
-            contentPanel.BackColor = clrBackground;
+            this.BackColor = Theme.Background;
+            headerPanel.BackColor = Theme.Header;
+            contentPanel.BackColor = Theme.Background;
         }
 
         // ── EVENT HANDLER'LAR ─────────────────────────────────────

@@ -72,6 +72,10 @@
   <ItemGroup>
     <Compile Include="Database\DatabaseManager.cs" />
     <Compile Include="Helpers\AppPaths.cs" />
+    <Compile Include="Helpers\RoundedButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Helpers\Theme.cs" />
     <Compile Include="Forms\AddBookForm.cs">
       <SubType>Form</SubType>
     </Compile>

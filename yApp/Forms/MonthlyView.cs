@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using yApp.Helpers;
 using yApp.Services;
 using static yApp.Services.MonthlyTaskService;
 
@@ -16,12 +17,6 @@ namespace yApp.Forms
 {
     public partial class MonthlyView : Form
     {
-        private Color clrBackground = Color.FromArgb(235, 240, 233);
-        private Color clrAccent = Color.FromArgb(72, 83, 68);
-        private Color clrText = Color.FromArgb(72, 83, 68);
-        private Color clrSubText = Color.FromArgb(120, 133, 116);
-        private Color clrCard = Color.FromArgb(220, 230, 218);
-        private Color clrBorder = Color.FromArgb(200, 212, 197);
 
         private Panel leftPanel;
         private Panel rightPanel;
@@ -91,7 +86,7 @@ namespace yApp.Forms
             Panel ayirici = new Panel();
             ayirici.Location = new Point(519, 0);
             ayirici.Size = new Size(1, this.ClientSize.Height);
-            ayirici.BackColor = clrBorder;
+            ayirici.BackColor = Theme.MonthlyBorder;
             this.Controls.Add(ayirici);
 
             this.ResumeLayout();
@@ -325,7 +320,7 @@ namespace yApp.Forms
 
                 ToolStripMenuItem btnSil = new ToolStripMenuItem();
                 btnSil.Text = "🗑 Delete";
-                btnSil.ForeColor = Color.FromArgb(239, 68, 68);
+                btnSil.ForeColor = Theme.Danger;
                 btnSil.Click += (s, e) =>
                 {
                     DialogResult sonuc = MessageBox.Show(
@@ -397,7 +392,7 @@ namespace yApp.Forms
             Label lblBaslik = new Label();
             lblBaslik.Text = "Monthly Goals / Plans";
             lblBaslik.Font = new Font("Segoe Script", 16, FontStyle.Bold);
-            lblBaslik.ForeColor = clrAccent;
+            lblBaslik.ForeColor = Theme.MonthlyInk;
             lblBaslik.Location = new Point(150, 15);
             lblBaslik.AutoSize = true;
             rightPanel.Controls.Add(lblBaslik);
@@ -416,7 +411,7 @@ namespace yApp.Forms
             Panel ustCizgi = new Panel();
             ustCizgi.Location = new Point(15, 72);
             ustCizgi.Size = new Size(rightPanel.Width - 30, 1);
-            ustCizgi.BackColor = clrBorder;
+            ustCizgi.BackColor = Theme.MonthlyBorder;
             rightPanel.Controls.Add(ustCizgi);
 
             Button btnOncekiAySag = new Button();
@@ -427,7 +422,7 @@ namespace yApp.Forms
             btnOncekiAySag.FlatStyle = FlatStyle.Flat;
             btnOncekiAySag.FlatAppearance.BorderSize = 0;
             btnOncekiAySag.BackColor = Color.FromArgb(240, 235, 220);
-            btnOncekiAySag.ForeColor = clrAccent;
+            btnOncekiAySag.ForeColor = Theme.MonthlyInk;
             btnOncekiAySag.Cursor = Cursors.Hand;
             btnOncekiAySag.Click += (s, e) => AyDegistir(-1);
             rightPanel.Controls.Add(btnOncekiAySag);
@@ -441,7 +436,7 @@ namespace yApp.Forms
             btnSonrakiAySag.FlatStyle = FlatStyle.Flat;
             btnSonrakiAySag.FlatAppearance.BorderSize = 0;
             btnSonrakiAySag.BackColor = Color.FromArgb(240, 235, 220);
-            btnSonrakiAySag.ForeColor = clrAccent;
+            btnSonrakiAySag.ForeColor = Theme.MonthlyInk;
             btnSonrakiAySag.Cursor = Cursors.Hand;
             btnSonrakiAySag.Click += (s, e) => AyDegistir(1);
             rightPanel.Controls.Add(btnSonrakiAySag);
@@ -612,8 +607,8 @@ namespace yApp.Forms
 
         private void ApplyTheme()
         {
-            this.BackColor = clrBackground;
-            leftPanel.BackColor = clrBackground;
+            this.BackColor = Theme.Background;
+            leftPanel.BackColor = Theme.Background;
             rightPanel.BackColor = Color.FromArgb(255, 252, 240);
         }
     }
