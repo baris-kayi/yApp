@@ -23,7 +23,7 @@ namespace yApp.Forms
         private RoundedButton btnSave;
 
         private Color secilenRenk = Color.FromArgb(99, 102, 241);
-        private List<int> secilenGunler = new List<int>();
+        private CalendarPanel takvim;
         private string yearMonth;
         private MonthlyTaskItem duzenlenecekGorev = null;
 
@@ -66,18 +66,10 @@ namespace yApp.Forms
                     }
                 }
 
-                secilenGunler = new List<int>(duzenlenecekGorev.Days);
-                foreach (Control ctrl in pnlCalendar.Controls)
-                {
-                    if (ctrl is Panel gunKare && gunKare.Tag is int gun
-                        && secilenGunler.Contains(gun))
-                    {
-                        gunKare.BackColor = secilenRenk;
-                        foreach (Control c in gunKare.Controls)
-                            if (c is Label lbl)
-                                lbl.ForeColor = Color.White;
-                    }
-                }
+                takvim.SelectedDays.Clear();
+                takvim.SelectedDays.AddRange(duzenlenecekGorev.Days);
+                takvim.SelectedBackColor = secilenRenk;
+                takvim.Build();
             }
         }
 
@@ -202,6 +194,13 @@ namespace yApp.Forms
                     daire.Invalidate();
                     secilenRenkPanel = daire;
                     secilenRenk = renkler[idx];
+
+                    // Seçili günler yeni rengi hemen göstersin
+                    if (takvim != null)
+                    {
+                        takvim.SelectedBackColor = secilenRenk;
+                        takvim.Build();
+                    }
                 };
 
                 if (i == 0)
@@ -267,101 +266,31 @@ namespace yApp.Forms
         {
             pnlCalendar.Controls.Clear();
 
-            DateTime bugun = DateTime.Today;
             int yil = int.Parse(yearMonth.Split('-')[0]);
             int ay = int.Parse(yearMonth.Split('-')[1]);
-            DateTime ayinIlkGunu = new DateTime(yil, ay, 1);
-            int ayinGunSayisi = DateTime.DaysInMonth(yil, ay);
-
-            int ilkGunIndex = (int)ayinIlkGunu.DayOfWeek;
-            ilkGunIndex = ilkGunIndex == 0 ? 6 : ilkGunIndex - 1;
-
-            string[] gunBasliklari = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
             int kareBoyutu = 46;
-            int baslangicX = 15;
 
-            // Gün başlıkları
-            for (int i = 0; i < 7; i++)
-            {
-                Label lbl = new Label();
-                lbl.Text = gunBasliklari[i];
-                lbl.Font = new Font("Segoe UI", 8, FontStyle.Bold);
-                lbl.ForeColor = Theme.MonthlyHeader;
-                lbl.Size = new Size(kareBoyutu, 20);
-                lbl.Location = new Point(baslangicX + i * kareBoyutu, 0);
-                lbl.TextAlign = ContentAlignment.MiddleCenter;
-                pnlCalendar.Controls.Add(lbl);
-            }
-
-            // Günler
-            for (int gun = 1; gun <= ayinGunSayisi; gun++)
-            {
-                int toplamIndex = ilkGunIndex + gun - 1;
-                int satir = toplamIndex / 7;
-                int sutun = toplamIndex % 7;
-                bool bugunMu = gun == bugun.Day
-                    && yil == bugun.Year && ay == bugun.Month;
-
-                Panel gunKare = new Panel();
-                gunKare.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
-                gunKare.Location = new Point(
-                    baslangicX + sutun * kareBoyutu + 2,
-                    25 + satir * kareBoyutu);
-                gunKare.BackColor = bugunMu
-                    ? Theme.MonthlyHeader
-                    : Color.FromArgb(232, 228, 218);
-                gunKare.Cursor = Cursors.Hand;
-                gunKare.Tag = gun;
-
-                Label lblGunNo = new Label();
-                lblGunNo.Text = gun.ToString();
-                lblGunNo.Font = new Font("Segoe UI", 9,
-                    bugunMu ? FontStyle.Bold : FontStyle.Regular);
-                lblGunNo.ForeColor = bugunMu ? Color.White : Theme.MonthlyInk;
-                lblGunNo.Size = gunKare.Size;
-                lblGunNo.TextAlign = ContentAlignment.MiddleCenter;
-                lblGunNo.Tag = gun;
-                gunKare.Controls.Add(lblGunNo);
-
-                gunKare.Click += GunKare_Click;
-                lblGunNo.Click += GunKare_Click;
-
-                pnlCalendar.Controls.Add(gunKare);
-            }
-        }
-
-        private void GunKare_Click(object sender, EventArgs e)
-        {
-            Panel gunKare = sender is Label
-                ? ((Label)sender).Parent as Panel
-                : sender as Panel;
-
-            if (gunKare == null || !(gunKare.Tag is int)) return;
-
-            int gun = (int)gunKare.Tag;
-            int yil = int.Parse(yearMonth.Split('-')[0]);
-            int ay = int.Parse(yearMonth.Split('-')[1]);
-            bool bugunMu = gun == DateTime.Today.Day
-                && yil == DateTime.Today.Year
-                && ay == DateTime.Today.Month;
-
-            if (secilenGunler.Contains(gun))
-            {
-                secilenGunler.Remove(gun);
-                gunKare.BackColor = bugunMu
-                    ? Theme.MonthlyHeader : Color.FromArgb(232, 228, 218);
-                foreach (Control ctrl in gunKare.Controls)
-                    if (ctrl is Label lbl)
-                        lbl.ForeColor = bugunMu ? Color.White : Theme.MonthlyInk;
-            }
-            else
-            {
-                secilenGunler.Add(gun);
-                gunKare.BackColor = secilenRenk;
-                foreach (Control ctrl in gunKare.Controls)
-                    if (ctrl is Label lbl)
-                        lbl.ForeColor = Color.White;
-            }
+            takvim = new CalendarPanel();
+            takvim.Location = new Point(15, 0);
+            takvim.BackColor = Theme.Background;
+            takvim.Month = new DateTime(yil, ay, 1);
+            takvim.CellSize = kareBoyutu;
+            takvim.CellPadding = 4;
+            takvim.DayGridTop = 25;
+            takvim.DayHeaders = new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+            takvim.HeaderHeight = 20;
+            takvim.HeaderFont = new Font("Segoe UI", 8, FontStyle.Bold);
+            takvim.HeaderForeColor = Theme.MonthlyHeader;
+            takvim.DayFont = new Font("Segoe UI", 9);
+            takvim.DayBackColor = Color.FromArgb(232, 228, 218);
+            takvim.DayForeColor = Theme.MonthlyInk;
+            takvim.TodayBackColor = Theme.MonthlyHeader;
+            takvim.SelectedBackColor = secilenRenk;
+            takvim.SelectionMode = CalendarSelection.Multiple;
+            takvim.Build();
+            takvim.Size = new Size(7 * kareBoyutu,
+                takvim.DayGridTop + takvim.RowCount * kareBoyutu);
+            pnlCalendar.Controls.Add(takvim);
         }
 
         private void BtnSave_Click(object sender, EventArgs e)
@@ -373,7 +302,7 @@ namespace yApp.Forms
                 return;
             }
 
-            if (secilenGunler.Count == 0)
+            if (takvim.SelectedDays.Count == 0)
             {
                 MessageBox.Show("Please select at least one day.", "Warning",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -383,7 +312,7 @@ namespace yApp.Forms
             MonthlyTaskItem task = new MonthlyTaskItem();
             task.Title = txtTitle.Text.Trim();
             task.Color = ColorTranslator.ToHtml(secilenRenk);
-            task.Days = secilenGunler;
+            task.Days = new List<int>(takvim.SelectedDays);
             task.YearMonth = yearMonth;
 
             if (duzenlenecekGorev != null)

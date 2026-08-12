@@ -24,7 +24,6 @@ namespace yApp.Forms
         private RoundedButton btnSave;
 
         private DateTime secilenTarih = DateTime.Today;
-        private Panel secilenGunKare = null;
         private bool isUpdating = false;
 
         public AddTaskForm()
@@ -240,17 +239,6 @@ namespace yApp.Forms
         {
             pnlCalendar.Controls.Clear();
 
-            DateTime bugun = DateTime.Today;
-            DateTime ayinIlkGunu = new DateTime(
-                secilenTarih.Year, secilenTarih.Month, 1);
-            int ayinGunSayisi = DateTime.DaysInMonth(
-                secilenTarih.Year, secilenTarih.Month);
-
-            int ilkGunIndex = (int)ayinIlkGunu.DayOfWeek;
-            ilkGunIndex = ilkGunIndex == 0 ? 6 : ilkGunIndex - 1;
-
-            string[] gunBasliklari = { "Mo", "Tu", "We",
-                "Th", "Fr", "Sa", "Su" };
             int kareBoyutu = 34;
             int baslangicX = 5;
 
@@ -265,13 +253,7 @@ namespace yApp.Forms
             btnOncekiAy.BackColor = Theme.Background;
             btnOncekiAy.ForeColor = Theme.Accent;
             btnOncekiAy.Cursor = Cursors.Hand;
-            btnOncekiAy.Click += (s, e) =>
-            {
-                secilenTarih = new DateTime(
-                    secilenTarih.Year, secilenTarih.Month, 1)
-                    .AddMonths(-1);
-                BuildCalendar();
-            };
+            btnOncekiAy.Click += (s, e) => AyDegistir(-1);
             pnlCalendar.Controls.Add(btnOncekiAy);
 
             // Ay başlığı
@@ -296,129 +278,63 @@ namespace yApp.Forms
             btnSonrakiAy.BackColor = Theme.Background;
             btnSonrakiAy.ForeColor = Theme.Accent;
             btnSonrakiAy.Cursor = Cursors.Hand;
-            btnSonrakiAy.Click += (s, e) =>
-            {
-                secilenTarih = new DateTime(
-                    secilenTarih.Year, secilenTarih.Month, 1)
-                    .AddMonths(1);
-                BuildCalendar();
-            };
+            btnSonrakiAy.Click += (s, e) => AyDegistir(1);
             pnlCalendar.Controls.Add(btnSonrakiAy);
 
-            // Gün başlıkları
-            for (int i = 0; i < 7; i++)
-            {
-                Label lbl = new Label();
-                lbl.Text = gunBasliklari[i];
-                lbl.Font = new Font("Segoe UI", 7, FontStyle.Bold);
-                lbl.ForeColor = Theme.SubText;
-                lbl.Size = new Size(kareBoyutu, 18);
-                lbl.Location = new Point(baslangicX + i * kareBoyutu, 28);
-                lbl.TextAlign = ContentAlignment.MiddleCenter;
-                pnlCalendar.Controls.Add(lbl);
-            }
-
-            // Günler
-            for (int gun = 1; gun <= ayinGunSayisi; gun++)
-            {
-                int toplamIndex = ilkGunIndex + gun - 1;
-                int satir = toplamIndex / 7;
-                int sutun = toplamIndex % 7;
-
-                bool bugunMu = gun == bugun.Day
-                    && secilenTarih.Month == bugun.Month
-                    && secilenTarih.Year == bugun.Year;
-
-                // Takvim her zaman secilenTarih'in ayını çizdiği için gün numarası yeterli.
-                bool secilenMi = gun == secilenTarih.Day;
-
-                Panel gunKare = new Panel();
-                gunKare.Size = new Size(kareBoyutu - 3, kareBoyutu - 3);
-                gunKare.Location = new Point(
-                    baslangicX + sutun * kareBoyutu + 1,
-                    48 + satir * kareBoyutu);
-                gunKare.Cursor = Cursors.Hand;
-                gunKare.Tag = gun;
-                gunKare.BackColor = secilenMi
-                    ? Theme.Header
-                    : bugunMu
-                        ? Theme.Accent
-                        : Color.FromArgb(215, 222, 213);
-
-                Label lblGunNo = new Label();
-                lblGunNo.Text = gun.ToString();
-                lblGunNo.Font = new Font("Segoe UI", 8,
-                    bugunMu || secilenMi
-                        ? FontStyle.Bold : FontStyle.Regular);
-                lblGunNo.ForeColor = bugunMu || secilenMi
-                    ? Color.White : Theme.Text;
-                lblGunNo.Size = gunKare.Size;
-                lblGunNo.TextAlign = ContentAlignment.MiddleCenter;
-                lblGunNo.Tag = gun;
-                gunKare.Controls.Add(lblGunNo);
-
-                gunKare.Click += GunKare_Click;
-                lblGunNo.Click += GunKare_Click;
-
-                if (secilenMi)
-                    secilenGunKare = gunKare;
-
-                pnlCalendar.Controls.Add(gunKare);
-            }
+            // Gün ızgarası
+            CalendarPanel takvim = new CalendarPanel();
+            takvim.Location = new Point(baslangicX, 28);
+            takvim.BackColor = Theme.Background;
+            takvim.Month = secilenTarih;
+            takvim.CellSize = kareBoyutu;
+            takvim.CellPadding = 3;
+            takvim.DayGridTop = 20;
+            takvim.DayHeaders = new[] { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" };
+            takvim.HeaderHeight = 18;
+            takvim.HeaderFont = new Font("Segoe UI", 7, FontStyle.Bold);
+            takvim.HeaderForeColor = Theme.SubText;
+            takvim.DayFont = new Font("Segoe UI", 8);
+            takvim.DayBackColor = Color.FromArgb(215, 222, 213);
+            takvim.DayForeColor = Theme.Text;
+            takvim.TodayBackColor = Theme.Accent;
+            takvim.SelectedBackColor = Theme.Header;
+            takvim.SelectionMode = CalendarSelection.Single;
+            takvim.SelectedDays.Add(secilenTarih.Day);
+            takvim.SelectionChanged += Takvim_SelectionChanged;
+            takvim.Build();
+            takvim.Size = new Size(7 * kareBoyutu,
+                takvim.DayGridTop + takvim.RowCount * kareBoyutu);
+            pnlCalendar.Controls.Add(takvim);
 
             // Panel yüksekliğini dinamik ayarla
-            int toplamSatir = ((ilkGunIndex + ayinGunSayisi - 1) / 7) + 1;
-            pnlCalendar.Height = 48 + toplamSatir * kareBoyutu + 10;
+            pnlCalendar.Height = 28 + takvim.Height + 10;
 
             // Ay değiştirildiğinde etiket takvimle aynı tarihi göstermeli.
+            SecilenGunuYaz();
+        }
+
+        private void AyDegistir(int fark)
+        {
+            secilenTarih = new DateTime(
+                secilenTarih.Year, secilenTarih.Month, 1).AddMonths(fark);
+            BuildCalendar();
+        }
+
+        private void Takvim_SelectionChanged(object sender, EventArgs e)
+        {
+            CalendarPanel takvim = (CalendarPanel)sender;
+            if (takvim.SelectedDays.Count == 0) return;
+
+            secilenTarih = new DateTime(secilenTarih.Year,
+                secilenTarih.Month, takvim.SelectedDays[0]);
+            SecilenGunuYaz();
+        }
+
+        private void SecilenGunuYaz()
+        {
             if (lblSecilenGun != null)
                 lblSecilenGun.Text = secilenTarih.ToString(
                     "dd MMM yyyy", new CultureInfo("en-US"));
-        }
-
-        private void GunKare_Click(object sender, EventArgs e)
-        {
-            Panel gunKare = sender is Label
-                ? ((Label)sender).Parent as Panel
-                : sender as Panel;
-
-            if (gunKare == null || !(gunKare.Tag is int)) return;
-
-            int gun = (int)gunKare.Tag;
-
-            if (secilenGunKare != null)
-            {
-                bool eskiBugunMu = (int)secilenGunKare.Tag == DateTime.Today.Day
-                    && secilenTarih.Month == DateTime.Today.Month
-                    && secilenTarih.Year == DateTime.Today.Year;
-
-                secilenGunKare.BackColor = eskiBugunMu
-                    ? Theme.Accent
-                    : Color.FromArgb(215, 222, 213);
-
-                foreach (Control ctrl in secilenGunKare.Controls)
-                    if (ctrl is Label lbl)
-                    {
-                        lbl.ForeColor = eskiBugunMu ? Color.White : Theme.Text;
-                        lbl.Font = new Font("Segoe UI", 8,
-                            eskiBugunMu ? FontStyle.Bold : FontStyle.Regular);
-                    }
-            }
-
-            gunKare.BackColor = Theme.Header;
-            foreach (Control ctrl in gunKare.Controls)
-                if (ctrl is Label lbl)
-                {
-                    lbl.ForeColor = Color.White;
-                    lbl.Font = new Font("Segoe UI", 8, FontStyle.Bold);
-                }
-
-            secilenGunKare = gunKare;
-            secilenTarih = new DateTime(
-                secilenTarih.Year, secilenTarih.Month, gun);
-
-            lblSecilenGun.Text = secilenTarih.ToString(
-                "dd MMM yyyy", new CultureInfo("en-US"));
         }
 
         private void ChkIsRecurring_CheckedChanged(object sender, EventArgs e)

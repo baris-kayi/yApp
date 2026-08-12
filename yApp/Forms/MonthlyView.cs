@@ -177,83 +177,61 @@ namespace yApp.Forms
             btnSonrakiAy.Click += (s, e) => AyDegistir(1);
             takvimCard.Controls.Add(btnSonrakiAy);
 
-            for (int i = 0; i < 7; i++)
-            {
-                Label lblGun = new Label();
-                lblGun.Text = gunBasliklari[i];
-                lblGun.Font = new Font("Segoe UI", 8, FontStyle.Bold);
-                lblGun.ForeColor = Color.FromArgb(120, 133, 116);
-                lblGun.Size = new Size(kareBoyutu, 20);
-                lblGun.Location = new Point(baslangicX + i * kareBoyutu, baslangicY);
-                lblGun.TextAlign = ContentAlignment.MiddleCenter;
-                takvimCard.Controls.Add(lblGun);
-            }
-
             // ── AYLIK GÖREVLER ───────────────────────
             var gorevler = MonthlyTaskService.GetMonthlyTasks(yearMonth);
 
-            // ── TAKVİM GÜNLERİ ───────────────────────
-            DateTime ayinIlkGunu = new DateTime(gosterilen.Year, gosterilen.Month, 1);
-            int ilkGunIndex = (int)ayinIlkGunu.DayOfWeek;
-            ilkGunIndex = ilkGunIndex == 0 ? 6 : ilkGunIndex - 1;
-            int ayinGunSayisi = DateTime.DaysInMonth(gosterilen.Year, gosterilen.Month);
-            int gunY = baslangicY + 28;
+            // ── TAKVİM IZGARASI ──────────────────────
+            CalendarPanel takvim = new CalendarPanel();
+            takvim.Location = new Point(baslangicX, baslangicY);
+            takvim.BackColor = Color.FromArgb(245, 242, 235);
+            takvim.Month = gosterilen;
+            takvim.CellSize = kareBoyutu;
+            takvim.CellPadding = 4;
+            takvim.DayGridTop = 30;
+            takvim.DayHeaders = gunBasliklari;
+            takvim.HeaderHeight = 20;
+            takvim.HeaderFont = new Font("Segoe UI", 8, FontStyle.Bold);
+            takvim.HeaderForeColor = Theme.MonthlySubText;
+            takvim.DayFont = new Font("Segoe UI", 10);
+            takvim.DayLabelHeight = 24;
+            takvim.DayBackColor = Color.FromArgb(232, 228, 218);
+            takvim.DayForeColor = Theme.MonthlyInk;
+            takvim.TodayBackColor = Color.FromArgb(121, 134, 116);
+            takvim.SelectionMode = CalendarSelection.None;
 
-            for (int gun = 1; gun <= ayinGunSayisi; gun++)
+            // Her günün altına o güne düşen görevlerin renkli noktaları
+            takvim.DayCellCreated += (s, e) =>
             {
-                int toplamIndex = ilkGunIndex + gun - 1;
-                int satir = toplamIndex / 7;
-                int sutun = toplamIndex % 7;
-                bool bugunMu = gun == DateTime.Today.Day
-                    && gosterilen.Month == DateTime.Today.Month
-                    && gosterilen.Year == DateTime.Today.Year;
-
-                Panel gunKare = new Panel();
-                gunKare.Size = new Size(kareBoyutu - 4, kareBoyutu - 4);
-                gunKare.Location = new Point(
-                    baslangicX + sutun * kareBoyutu + 2,
-                    gunY + satir * kareBoyutu + 2);
-                gunKare.BackColor = bugunMu
-                    ? Color.FromArgb(121, 134, 116)
-                    : Color.FromArgb(232, 228, 218);
-                gunKare.Cursor = Cursors.Hand;
-
-                Label lblGunNo = new Label();
-                lblGunNo.Text = gun.ToString();
-                lblGunNo.Font = new Font("Segoe UI", 10,
-                    bugunMu ? FontStyle.Bold : FontStyle.Regular);
-                lblGunNo.ForeColor = bugunMu ? Color.White : Color.FromArgb(72, 83, 68);
-                lblGunNo.Size = new Size(kareBoyutu - 4, 24);
-                lblGunNo.Location = new Point(0, 2);
-                lblGunNo.TextAlign = ContentAlignment.MiddleCenter;
-                gunKare.Controls.Add(lblGunNo);
-
-                // Renkli noktalar
                 int noktaX = 4;
-                int noktaY = gunKare.Height - 12;
+                int noktaY = e.Cell.Height - 12;
 
                 foreach (var gorev in gorevler)
                 {
-                    if (gorev.Days.Contains(gun))
+                    if (!gorev.Days.Contains(e.Day)) continue;
+
+                    Panel nokta = new Panel();
+                    nokta.Size = new Size(8, 8);
+                    nokta.Location = new Point(noktaX, noktaY);
+                    nokta.BackColor = ColorTranslator.FromHtml(gorev.Color);
+                    using (GraphicsPath noktaPath = new GraphicsPath())
                     {
-                        Panel nokta = new Panel();
-                        nokta.Size = new Size(8, 8);
-                        nokta.Location = new Point(noktaX, noktaY);
-                        nokta.BackColor = ColorTranslator.FromHtml(gorev.Color);
-                        System.Drawing.Drawing2D.GraphicsPath noktaPath =
-                            new System.Drawing.Drawing2D.GraphicsPath();
                         noktaPath.AddEllipse(0, 0, 8, 8);
                         nokta.Region = new Region(noktaPath);
-                        gunKare.Controls.Add(nokta);
-                        noktaX += 11;
                     }
+                    e.Cell.Controls.Add(nokta);
+                    noktaX += 11;
                 }
+            };
 
-                takvimCard.Controls.Add(gunKare);
-            }
+            takvim.Build();
+            takvim.Size = new Size(7 * kareBoyutu,
+                takvim.DayGridTop + takvim.RowCount * kareBoyutu);
+            takvimCard.Controls.Add(takvim);
+
+            int toplamSatir = takvim.RowCount;
+            int gunY = baslangicY + 28;
 
             // ── TAKVİM ALTI ──────────────────────────
-            int toplamSatir = ((ilkGunIndex + ayinGunSayisi - 1) / 7) + 1;
             int takvimAlti = gunY + toplamSatir * kareBoyutu + 15;
 
             // Ayırıcı çizği
