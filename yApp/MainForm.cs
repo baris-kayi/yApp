@@ -368,11 +368,16 @@ namespace yApp.Forms
             btnToggle.Cursor = Cursors.Hand;
             btnToggle.Click += (s, e) =>
             {
-                if (gorev.IsCompleted)
-                    TaskService.UncompleteTask(gorev.Id, gun);
-                else
-                    TaskService.CompleteTask(gorev.Id, gun);
-                BuildWeekView();
+                bool tamam = DatabaseUi.Try(this, "The task could not be updated.",
+                    () =>
+                    {
+                        if (gorev.IsCompleted)
+                            TaskService.UncompleteTask(gorev.Id, gun);
+                        else
+                            TaskService.CompleteTask(gorev.Id, gun);
+                    });
+
+                if (tamam) BuildWeekView();
             };
             kart.Controls.Add(btnToggle);
 
@@ -394,9 +399,10 @@ namespace yApp.Forms
                     "Confirm",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
-                if (sonuc == DialogResult.Yes)
+                if (sonuc == DialogResult.Yes
+                    && DatabaseUi.Try(this, "The task could not be deleted.",
+                        () => TaskService.DeleteTask(gorev.Id)))
                 {
-                    TaskService.DeleteTask(gorev.Id);
                     BuildWeekView();
                 }
             };

@@ -315,15 +315,20 @@ namespace yApp.Forms
             task.Days = new List<int>(takvim.SelectedDays);
             task.YearMonth = yearMonth;
 
+            bool kaydedildi;
             if (duzenlenecekGorev != null)
             {
                 task.Id = duzenlenecekGorev.Id;
-                MonthlyTaskService.UpdateMonthlyTask(task);
+                kaydedildi = DatabaseUi.Try(this, "The plan could not be saved.",
+                    () => MonthlyTaskService.UpdateMonthlyTask(task));
             }
             else
             {
-                MonthlyTaskService.AddMonthlyTask(task);
+                kaydedildi = DatabaseUi.Try(this, "The plan could not be saved.",
+                    () => MonthlyTaskService.AddMonthlyTask(task));
             }
+
+            if (!kaydedildi) return;
 
             this.DialogResult = DialogResult.OK;
             this.Close();

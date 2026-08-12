@@ -12,6 +12,16 @@ namespace yApp.Services
         // Görev ekle
         public static void AddTask(yappItem task)
         {
+            AddTasks(new List<yappItem> { task });
+        }
+
+        // Birden çok görevi tek işlemde ekler.
+        // Tekrarlayan görev her gün için ayrı satır ürettiğinden, ortada
+        // bir hata olursa yarısı kayıtlı kalmasın diye transaction kullanılıyor.
+        public static void AddTasks(List<yappItem> tasks)
+        {
+            if (tasks == null || tasks.Count == 0) return;
+
             DatabaseManager.Execute(conn =>
             {
                 string query = @"
@@ -22,16 +32,24 @@ namespace yApp.Services
                         (@Title, @Description, 0, @CreatedDate, @DueDate,
                          @TaskType, @IsRecurring, @RecurringPattern, NULL)";
 
-                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteTransaction tran = conn.BeginTransaction())
                 {
-                    cmd.Parameters.AddWithValue("@Title", task.Title);
-                    cmd.Parameters.AddWithValue("@Description", task.Description ?? "");
-                    cmd.Parameters.AddWithValue("@CreatedDate", task.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss"));
-                    cmd.Parameters.AddWithValue("@DueDate", task.DueDate.HasValue ? task.DueDate.Value.ToString("yyyy-MM-dd") : "");
-                    cmd.Parameters.AddWithValue("@TaskType", task.TaskType);
-                    cmd.Parameters.AddWithValue("@IsRecurring", task.IsRecurring ? 1 : 0);
-                    cmd.Parameters.AddWithValue("@RecurringPattern", task.RecurringPattern ?? "");
-                    cmd.ExecuteNonQuery();
+                    foreach (yappItem task in tasks)
+                    {
+                        using (SQLiteCommand cmd = new SQLiteCommand(query, conn, tran))
+                        {
+                            cmd.Parameters.AddWithValue("@Title", task.Title);
+                            cmd.Parameters.AddWithValue("@Description", task.Description ?? "");
+                            cmd.Parameters.AddWithValue("@CreatedDate", task.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss"));
+                            cmd.Parameters.AddWithValue("@DueDate", task.DueDate.HasValue ? task.DueDate.Value.ToString("yyyy-MM-dd") : "");
+                            cmd.Parameters.AddWithValue("@TaskType", task.TaskType);
+                            cmd.Parameters.AddWithValue("@IsRecurring", task.IsRecurring ? 1 : 0);
+                            cmd.Parameters.AddWithValue("@RecurringPattern", task.RecurringPattern ?? "");
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+
+                    tran.Commit();
                 }
             });
         }

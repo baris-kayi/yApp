@@ -493,8 +493,9 @@ namespace yApp.Forms
             cmbDurum.BackColor = Color.White;
             cmbDurum.SelectedIndexChanged += (s, e) =>
             {
-                LibraryService.UpdateBookStatus(
-                    kitap.Id, cmbDurum.SelectedItem.ToString());
+                DatabaseUi.Try(this, "The change could not be saved.",
+                    () => LibraryService.UpdateBookStatus(
+                        kitap.Id, cmbDurum.SelectedItem.ToString()));
             };
             kart.Controls.Add(cmbDurum);
 
@@ -509,9 +510,10 @@ namespace yApp.Forms
             cmbPuan.SelectedIndex = kitap.Rating;
             cmbPuan.SelectedIndexChanged += (s, e) =>
             {
-                LibraryService.UpdateBookRating(
-                    kitap.Id, cmbPuan.SelectedIndex);
-                lblYildiz.Text = YildizOlustur(cmbPuan.SelectedIndex);
+                if (DatabaseUi.Try(this, "The rating could not be saved.",
+                        () => LibraryService.UpdateBookRating(
+                            kitap.Id, cmbPuan.SelectedIndex)))
+                    lblYildiz.Text = YildizOlustur(cmbPuan.SelectedIndex);
             };
             kart.Controls.Add(cmbPuan);
 
@@ -532,9 +534,10 @@ namespace yApp.Forms
                     "Delete this book?", "Confirm",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
-                if (sonuc == DialogResult.Yes)
+                if (sonuc == DialogResult.Yes
+                    && DatabaseUi.Try(this, "The book could not be deleted.",
+                        () => LibraryService.DeleteBook(kitap.Id)))
                 {
-                    LibraryService.DeleteBook(kitap.Id);
                     IcerikYukle();
                 }
             };
@@ -636,8 +639,9 @@ namespace yApp.Forms
             cmbDurum.BackColor = Color.White;
             cmbDurum.SelectedIndexChanged += (s, e) =>
             {
-                LibraryService.UpdateMovieStatus(
-                    film.Id, cmbDurum.SelectedItem.ToString());
+                DatabaseUi.Try(this, "The change could not be saved.",
+                    () => LibraryService.UpdateMovieStatus(
+                        film.Id, cmbDurum.SelectedItem.ToString()));
             };
             kart.Controls.Add(cmbDurum);
 
@@ -652,9 +656,10 @@ namespace yApp.Forms
             cmbPuan.SelectedIndex = film.Rating;
             cmbPuan.SelectedIndexChanged += (s, e) =>
             {
-                LibraryService.UpdateMovieRating(
-                    film.Id, cmbPuan.SelectedIndex);
-                lblYildiz.Text = YildizOlustur(cmbPuan.SelectedIndex);
+                if (DatabaseUi.Try(this, "The rating could not be saved.",
+                        () => LibraryService.UpdateMovieRating(
+                            film.Id, cmbPuan.SelectedIndex)))
+                    lblYildiz.Text = YildizOlustur(cmbPuan.SelectedIndex);
             };
             kart.Controls.Add(cmbPuan);
 
@@ -675,9 +680,10 @@ namespace yApp.Forms
                     "Delete this entry?", "Confirm",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
-                if (sonuc == DialogResult.Yes)
+                if (sonuc == DialogResult.Yes
+                    && DatabaseUi.Try(this, "The entry could not be deleted.",
+                        () => LibraryService.DeleteMovie(film.Id)))
                 {
-                    LibraryService.DeleteMovie(film.Id);
                     IcerikYukle();
                 }
             };

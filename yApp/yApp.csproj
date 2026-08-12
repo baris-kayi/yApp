@@ -73,6 +73,7 @@
     <Compile Include="Database\DatabaseException.cs" />
     <Compile Include="Database\DatabaseManager.cs" />
     <Compile Include="Helpers\AppPaths.cs" />
+    <Compile Include="Helpers\DatabaseUi.cs" />
     <Compile Include="Helpers\CalendarPanel.cs">
       <SubType>Component</SubType>
     </Compile>

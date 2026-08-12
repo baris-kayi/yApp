@@ -192,7 +192,9 @@ namespace yApp.Forms
             kitap.Rating = cmbRating.SelectedIndex;
             kitap.Year = yil;
 
-            LibraryService.AddBook(kitap);
+            if (!DatabaseUi.Try(this, "The book could not be saved.",
+                    () => LibraryService.AddBook(kitap)))
+                return;
 
             this.DialogResult = DialogResult.OK;
             this.Close();

@@ -149,9 +149,11 @@ namespace yApp.Forms
                 return;
             }
 
-            LibraryService.SaveProfile(
-                txtFirstName.Text.Trim(),
-                txtLastName.Text.Trim());
+            if (!DatabaseUi.Try(this, "Your profile could not be saved.",
+                    () => LibraryService.SaveProfile(
+                        txtFirstName.Text.Trim(),
+                        txtLastName.Text.Trim())))
+                return;
 
             this.DialogResult = DialogResult.OK;
             this.Close();

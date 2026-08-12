@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using yApp.Helpers;
+using yApp.Database;
 using yApp.Services;
 using static yApp.Services.MonthlyTaskService;
 
@@ -40,8 +41,20 @@ namespace yApp.Forms
             BuildUI();
             ApplyTheme();
 
-            // Form kapanırken son düzenlemeler kaybolmasın.
-            this.FormClosing += (s, e) => HedefleriKaydet();
+            // Form kapanırken son düzenlemeler kaybolmasın. Kaydedilemezse
+            // kullanıcıyı formda kilitlemeden kararı ona bırakıyoruz.
+            this.FormClosing += (s, e) =>
+            {
+                if (HedefleriKaydet(sessiz: true)) return;
+
+                DialogResult cevap = MessageBox.Show(this,
+                    "Your monthly goals could not be saved.\n\n"
+                    + "Close anyway? Unsaved changes will be lost.",
+                    "Confirm",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+                if (cevap == DialogResult.No) e.Cancel = true;
+            };
         }
 
         // Sol ve sağ panel her zaman aynı ayı göstermeli — tek giriş noktası.
@@ -307,9 +320,10 @@ namespace yApp.Forms
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Question);
 
-                    if (sonuc == DialogResult.Yes)
+                    if (sonuc == DialogResult.Yes
+                        && DatabaseUi.Try(this, "The plan could not be deleted.",
+                            () => MonthlyTaskService.DeleteMonthlyTask(gorevKopyasi.Id)))
                     {
-                        MonthlyTaskService.DeleteMonthlyTask(gorevKopyasi.Id);
                         leftPanel.Controls.Clear();
                         BuildLeftPanel();
                     }
@@ -566,10 +580,12 @@ namespace yApp.Forms
             txtHedef.Leave += (s, e) => HedefleriKaydet();
         }
 
-        private void HedefleriKaydet()
+        // sessiz: form kapanırken kullanılıyor — orada hata mesajı yerine
+        // "yine de kapatılsın mı?" sorusu soruluyor, iki pencere üst üste gelmesin.
+        private bool HedefleriKaydet(bool sessiz = false)
         {
             if (string.IsNullOrEmpty(aktifYearMonth) || hedefSatirlari.Count == 0)
-                return;
+                return true;
 
             List<GoalService.GoalItem> hedefler = new List<GoalService.GoalItem>();
             foreach (HedefSatiri satir in hedefSatirlari)
@@ -580,7 +596,21 @@ namespace yApp.Forms
                 hedefler.Add(item);
             }
 
-            GoalService.SaveGoals(aktifYearMonth, hedefler);
+            if (sessiz)
+            {
+                try
+                {
+                    GoalService.SaveGoals(aktifYearMonth, hedefler);
+                    return true;
+                }
+                catch (DatabaseException)
+                {
+                    return false;
+                }
+            }
+
+            return DatabaseUi.Try(this, "Your monthly goals could not be saved.",
+                () => GoalService.SaveGoals(aktifYearMonth, hedefler));
         }
 
         private void ApplyTheme()

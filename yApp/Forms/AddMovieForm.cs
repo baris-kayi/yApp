@@ -188,7 +188,9 @@ namespace yApp.Forms
             film.Rating = cmbRating.SelectedIndex;
             film.Year = yil;
 
-            LibraryService.AddMovie(film);
+            if (!DatabaseUi.Try(this, "The entry could not be saved.",
+                    () => LibraryService.AddMovie(film)))
+                return;
 
             this.DialogResult = DialogResult.OK;
             this.Close();

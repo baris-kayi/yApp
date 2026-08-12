@@ -389,6 +389,8 @@ namespace yApp.Forms
                 return;
             }
 
+            List<yappItem> eklenecekler = new List<yappItem>();
+
             if (chkIsRecurring.Checked)
             {
                 List<string> gunler = new List<string>();
@@ -417,7 +419,7 @@ namespace yApp.Forms
                     task.IsRecurring = true;
                     task.RecurringPattern = gun;
                     task.CreatedDate = PazartesiGunuBul(gun);
-                    TaskService.AddTask(task);
+                    eklenecekler.Add(task);
                 }
             }
             else
@@ -429,8 +431,13 @@ namespace yApp.Forms
                 task.IsRecurring = false;
                 task.RecurringPattern = "";
                 task.CreatedDate = secilenTarih;
-                TaskService.AddTask(task);
+                eklenecekler.Add(task);
             }
+
+            // Kayıt başarısızsa form açık kalsın, yazılanlar kaybolmasın.
+            if (!DatabaseUi.Try(this, "The task could not be saved.",
+                    () => TaskService.AddTasks(eklenecekler)))
+                return;
 
             this.DialogResult = DialogResult.OK;
             this.Close();
