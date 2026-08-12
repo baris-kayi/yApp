@@ -315,7 +315,7 @@ namespace yApp.Forms
             int ilkGunIndex = (int)ayinIlkGunu.DayOfWeek;
             ilkGunIndex = ilkGunIndex == 0 ? 6 : ilkGunIndex - 1;
 
-            string[] gunBasliklari = { "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz" };
+            string[] gunBasliklari = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
             int kareBoyutu = 46;
             int baslangicX = 15;
 
@@ -407,14 +407,14 @@ namespace yApp.Forms
         {
             if (string.IsNullOrWhiteSpace(txtTitle.Text))
             {
-                MessageBox.Show("Lütfen görev tanımı girin.", "Uyarı",
+                MessageBox.Show("Please enter a task description.", "Warning",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (secilenGunler.Count == 0)
             {
-                MessageBox.Show("Lütfen en az bir gün seçin.", "Uyarı",
+                MessageBox.Show("Please select at least one day.", "Warning",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }

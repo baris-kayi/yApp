@@ -28,11 +28,38 @@ namespace yApp.Forms
 
         private DateTime gosterilenAy = DateTime.Today;
 
+        // Sağ paneldeki hedef satırları. Kaydederken kontrolleri koordinata
+        // göre aramak yerine doğrudan bu listeden okunur.
+        private class HedefSatiri
+        {
+            public TextBox Metin;
+            public CheckBox Tamamlandi;
+        }
+
+        private List<HedefSatiri> hedefSatirlari = new List<HedefSatiri>();
+        private string aktifYearMonth;
+
         public MonthlyView()
         {
             InitializeComponent();
             BuildUI();
             ApplyTheme();
+
+            // Form kapanırken son düzenlemeler kaybolmasın.
+            this.FormClosing += (s, e) => HedefleriKaydet();
+        }
+
+        // Sol ve sağ panel her zaman aynı ayı göstermeli — tek giriş noktası.
+        private void AyDegistir(int fark)
+        {
+            HedefleriKaydet();
+            gosterilenAy = gosterilenAy.AddMonths(fark);
+
+            leftPanel.Controls.Clear();
+            BuildLeftPanel();
+
+            rightPanel.Controls.Clear();
+            BuildRightPanel();
         }
 
         private void BuildUI()
@@ -138,12 +165,7 @@ namespace yApp.Forms
             btnOncekiAy.BackColor = Color.FromArgb(200, 195, 180);
             btnOncekiAy.ForeColor = Color.FromArgb(72, 83, 68);
             btnOncekiAy.Cursor = Cursors.Hand;
-            btnOncekiAy.Click += (s, e) =>
-            {
-                gosterilenAy = gosterilenAy.AddMonths(-1);
-                leftPanel.Controls.Clear();
-                BuildLeftPanel();
-            };
+            btnOncekiAy.Click += (s, e) => AyDegistir(-1);
             takvimCard.Controls.Add(btnOncekiAy);
 
             // Sağ ok butonu — sonraki ay
@@ -157,12 +179,7 @@ namespace yApp.Forms
             btnSonrakiAy.BackColor = Color.FromArgb(200, 195, 180);
             btnSonrakiAy.ForeColor = Color.FromArgb(72, 83, 68);
             btnSonrakiAy.Cursor = Cursors.Hand;
-            btnSonrakiAy.Click += (s, e) =>
-            {
-                gosterilenAy = gosterilenAy.AddMonths(1);
-                leftPanel.Controls.Clear();
-                BuildLeftPanel();
-            };
+            btnSonrakiAy.Click += (s, e) => AyDegistir(1);
             takvimCard.Controls.Add(btnSonrakiAy);
 
             for (int i = 0; i < 7; i++)
@@ -312,8 +329,8 @@ namespace yApp.Forms
                 btnSil.Click += (s, e) =>
                 {
                     DialogResult sonuc = MessageBox.Show(
-                        "\"" + gorevKopyasi.Title + "\" görevini silmek istiyor musun?",
-                        "Görevi Sil",
+                        "Delete \"" + gorevKopyasi.Title + "\"?",
+                        "Confirm",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Question);
 
@@ -326,7 +343,7 @@ namespace yApp.Forms
                 };
 
                 ToolStripMenuItem btnDuzenle = new ToolStripMenuItem();
-                btnDuzenle.Text = "✏ Düzenle";
+                btnDuzenle.Text = "✏ Edit";
                 btnDuzenle.Click += (s, e) =>
                 {
                     using (MonthlyTaskForm form = new MonthlyTaskForm(yearMonth, gorevKopyasi))
@@ -412,17 +429,7 @@ namespace yApp.Forms
             btnOncekiAySag.BackColor = Color.FromArgb(240, 235, 220);
             btnOncekiAySag.ForeColor = clrAccent;
             btnOncekiAySag.Cursor = Cursors.Hand;
-            btnOncekiAySag.Click += (s, e) =>
-            {
-                gosterilenAy = gosterilenAy.AddMonths(-1);
-                // Sol paneli yenile
-                //leftPanel.Controls.Clear();
-                //BuildLeftPanel();
-
-                // Sağ paneli yenile
-                rightPanel.Controls.Clear();
-                BuildRightPanel();
-            };
+            btnOncekiAySag.Click += (s, e) => AyDegistir(-1);
             rightPanel.Controls.Add(btnOncekiAySag);
 
             // Sağ ok butonu
@@ -436,17 +443,7 @@ namespace yApp.Forms
             btnSonrakiAySag.BackColor = Color.FromArgb(240, 235, 220);
             btnSonrakiAySag.ForeColor = clrAccent;
             btnSonrakiAySag.Cursor = Cursors.Hand;
-            btnSonrakiAySag.Click += (s, e) =>
-            {
-                gosterilenAy = gosterilenAy.AddMonths(1);
-                //// Sol paneli yenile
-                //leftPanel.Controls.Clear();
-                //BuildLeftPanel();
-
-                // Sağ paneli yenile
-                rightPanel.Controls.Clear();
-                BuildRightPanel();
-            };
+            btnSonrakiAySag.Click += (s, e) => AyDegistir(1);
             rightPanel.Controls.Add(btnSonrakiAySag);
 
             // ── KAYDIRILAN ALAN ──────────────────────
@@ -468,21 +465,10 @@ namespace yApp.Forms
             scrollPanel.Controls.Add(icPanel);
 
             // Kaydedilmiş hedefleri yükle
-            string kayitDosyasi = System.IO.Path.Combine(
-                Application.StartupPath,
-                "hedefler_" + gosterilenAy.ToString("yyyy_MM") + ".json");
-
-            List<string[]> kayitliHedefler = new List<string[]>();
-            if (System.IO.File.Exists(kayitDosyasi))
-            {
-                string[] satirlar = System.IO.File.ReadAllLines(kayitDosyasi);
-                foreach (string satir in satirlar)
-                {
-                    string[] parca = satir.Split('|');
-                    if (parca.Length == 2)
-                        kayitliHedefler.Add(parca);
-                }
-            }
+            aktifYearMonth = gosterilenAy.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+            List<GoalService.GoalItem> kayitliHedefler =
+                GoalService.GetGoals(aktifYearMonth);
+            hedefSatirlari.Clear();
 
             // 15 satır başlangıç
             int satirSayisi = Math.Max(15, kayitliHedefler.Count + 1);
@@ -490,16 +476,16 @@ namespace yApp.Forms
 
             for (int i = 0; i < satirSayisi; i++)
             {
-                string metin = i < kayitliHedefler.Count ? kayitliHedefler[i][0] : "";
-                bool tamamlandi = i < kayitliHedefler.Count && kayitliHedefler[i][1] == "1";
-                SatirEkle(icPanel, i, metin, tamamlandi, satirYuksekligi, kayitDosyasi);
+                string metin = i < kayitliHedefler.Count ? kayitliHedefler[i].Title : "";
+                bool tamamlandi = i < kayitliHedefler.Count && kayitliHedefler[i].IsCompleted;
+                SatirEkle(icPanel, i, metin, tamamlandi, satirYuksekligi);
             }
 
             // İç panel yüksekliğini ayarla
             icPanel.Height = satirSayisi * satirYuksekligi + 10;
         }
 
-        private void SatirEkle(Panel icPanel, int index, string metin, bool tamamlandi, int satirYuksekligi, string kayitDosyasi)
+        private void SatirEkle(Panel icPanel, int index, string metin, bool tamamlandi, int satirYuksekligi)
         {
             int satirY = index * satirYuksekligi;
 
@@ -556,6 +542,11 @@ namespace yApp.Forms
             chkTamamla.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             icPanel.Controls.Add(chkTamamla);
 
+            HedefSatiri satir = new HedefSatiri();
+            satir.Metin = txtHedef;
+            satir.Tamamlandi = chkTamamla;
+            hedefSatirlari.Add(satir);
+
             // Tik işaretlenince
             chkTamamla.CheckedChanged += (s, e) =>
             {
@@ -575,19 +566,17 @@ namespace yApp.Forms
                     txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Regular);
                 }
 
-                KaydetHedefler(icPanel, kayitDosyasi, satirYuksekligi);
+                HedefleriKaydet();
             };
 
             // Son satıra yazılınca yeni satır ekle
             txtHedef.TextChanged += (s, e) =>
             {
                 // Bu son satır mı?
-                int mevcutSatir = icPanel.Height / satirYuksekligi;
-                if (index == mevcutSatir - 1 && !string.IsNullOrEmpty(txtHedef.Text))
+                if (index == hedefSatirlari.Count - 1
+                    && !string.IsNullOrEmpty(txtHedef.Text))
                 {
-                    // Yeni satır ekle
-                    int yeniIndex = mevcutSatir;
-                    SatirEkle(icPanel, yeniIndex, "", false, satirYuksekligi, kayitDosyasi);
+                    SatirEkle(icPanel, index + 1, "", false, satirYuksekligi);
                     icPanel.Height += satirYuksekligi;
 
                     // ScrollPanel'i yeni yüksekliği tanıması için yenile
@@ -598,48 +587,27 @@ namespace yApp.Forms
                         scrollPanel.Invalidate();
                     }
                 }
-                KaydetHedefler(icPanel, kayitDosyasi, satirYuksekligi);
             };
+
+            // Kayıt her tuş vuruşunda değil, satırdan çıkılınca yapılır.
+            txtHedef.Leave += (s, e) => HedefleriKaydet();
         }
 
-        private void KaydetHedefler(Panel icPanel, string kayitDosyasi, int satirYuksekligi)
+        private void HedefleriKaydet()
         {
-            List<string> satirlar = new List<string>();
+            if (string.IsNullOrEmpty(aktifYearMonth) || hedefSatirlari.Count == 0)
+                return;
 
-            int satirSayisi = icPanel.Height / satirYuksekligi;
-            for (int i = 0; i < satirSayisi; i++)
+            List<GoalService.GoalItem> hedefler = new List<GoalService.GoalItem>();
+            foreach (HedefSatiri satir in hedefSatirlari)
             {
-                TextBox txt = null;
-                CheckBox chk = null;
-
-                foreach (Control ctrl in icPanel.Controls)
-                {
-                    if (ctrl is TextBox t && ctrl.Location.Y >= i * satirYuksekligi
-                        && ctrl.Location.Y < (i + 1) * satirYuksekligi)
-                        txt = t;
-
-                    if (ctrl is CheckBox c && ctrl.Location.Y >= i * satirYuksekligi
-                        && ctrl.Location.Y < (i + 1) * satirYuksekligi)
-                        chk = c;
-                }
-
-                if (txt != null && chk != null)
-                    satirlar.Add(txt.Text + "|" + (chk.Checked ? "1" : "0"));
+                GoalService.GoalItem item = new GoalService.GoalItem();
+                item.Title = satir.Metin.Text;
+                item.IsCompleted = satir.Tamamlandi.Checked;
+                hedefler.Add(item);
             }
 
-            // Sadece 15'in üzerindeki BOŞ satırları kayıt listesinden çıkar
-            while (satirlar.Count > 15)
-            {
-                string sonSatir = satirlar[satirlar.Count - 1];
-                string sonMetin = sonSatir.Split('|')[0];
-
-                if (string.IsNullOrWhiteSpace(sonMetin))
-                    satirlar.RemoveAt(satirlar.Count - 1);
-                else
-                    break;
-            }
-
-            System.IO.File.WriteAllLines(kayitDosyasi, satirlar);
+            GoalService.SaveGoals(aktifYearMonth, hedefler);
         }
 
         private void ApplyTheme()

@@ -399,14 +399,17 @@ namespace yApp.Forms
             else
                 FilmleriYukle();
 
-            // İstatistikleri güncelle
-            var kitaplar = LibraryService.GetBooks(secilenYil);
-            var filmler = LibraryService.GetMovies(secilenYil);
+            // İstatistikler sadece bitirilenleri sayar —
+            // "okumak istediklerim" listesi bu sayıya girmemeli.
+            int okunanKitap = LibraryService.GetBooks(secilenYil)
+                .Count(k => k.Status == "Completed");
+            int izlenenFilm = LibraryService.GetMovies(secilenYil)
+                .Count(f => f.Status == "Completed");
 
             if (lblKitapSayisi != null)
-                lblKitapSayisi.Text = kitaplar.Count + " Books";
+                lblKitapSayisi.Text = okunanKitap + " Books";
             if (lblFilmSayisi != null)
-                lblFilmSayisi.Text = filmler.Count + " Movies & Shows";
+                lblFilmSayisi.Text = izlenenFilm + " Movies & Shows";
         }
 
         private void KitaplariYukle()

@@ -365,8 +365,8 @@ namespace yApp.Forms
                     && secilenTarih.Month == bugun.Month
                     && secilenTarih.Year == bugun.Year;
 
-                bool secilenMi = gun == secilenTarih.Day
-                    && secilenTarih.Month == secilenTarih.Month;
+                // Takvim her zaman secilenTarih'in ayını çizdiği için gün numarası yeterli.
+                bool secilenMi = gun == secilenTarih.Day;
 
                 Panel gunKare = new Panel();
                 gunKare.Size = new Size(kareBoyutu - 3, kareBoyutu - 3);
@@ -405,6 +405,11 @@ namespace yApp.Forms
             // Panel yüksekliğini dinamik ayarla
             int toplamSatir = ((ilkGunIndex + ayinGunSayisi - 1) / 7) + 1;
             pnlCalendar.Height = 48 + toplamSatir * kareBoyutu + 10;
+
+            // Ay değiştirildiğinde etiket takvimle aynı tarihi göstermeli.
+            if (lblSecilenGun != null)
+                lblSecilenGun.Text = secilenTarih.ToString(
+                    "dd MMM yyyy", new CultureInfo("en-US"));
         }
 
         private void GunKare_Click(object sender, EventArgs e)

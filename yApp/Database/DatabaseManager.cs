@@ -1,100 +1,255 @@
-﻿using System;
+using System;
 using System.Data.SQLite;
+using System.Globalization;
 using System.IO;
-using System.Windows.Forms;
+using yApp.Helpers;
 
 namespace yApp.Database
 {
     internal class DatabaseManager
     {
-        private static string _dbPath = Path.Combine(
-            Application.StartupPath, "taskflow.db");
-
         public static SQLiteConnection GetConnection()
         {
-            return new SQLiteConnection($"Data Source={_dbPath};Version=3;");
+            return new SQLiteConnection(
+                $"Data Source={AppPaths.DatabasePath};Version=3;");
         }
 
         public static void InitializeDatabase()
         {
+            // Bağlantı açmak boş bir dosya oluşturduğu için taşıma önce yapılmalı.
+            EskiVeritabaniniTasi();
+
             using (SQLiteConnection conn = GetConnection())
             {
                 conn.Open();
+                TablolariOlustur(conn);
+                TamamlanmaKayitlariniTasi(conn);
+                EskiHedefDosyalariniTasi(conn);
+            }
+        }
 
-                string createTable = @"
-                    CREATE TABLE IF NOT EXISTS Tasks (
-                        Id               INTEGER PRIMARY KEY AUTOINCREMENT,
-                        Title            TEXT NOT NULL,
-                        Description      TEXT,
-                        IsCompleted      INTEGER DEFAULT 0,
-                        CreatedDate      TEXT NOT NULL,
-                        DueDate          TEXT,
-                        TaskType         TEXT NOT NULL,
-                        IsRecurring      INTEGER DEFAULT 0,
-                        RecurringPattern TEXT,
-                        CompletedDate    TEXT
-                    );";
+        // ── TABLOLAR ─────────────────────────────────────────────
 
-                string createBooks = @"
-                    CREATE TABLE IF NOT EXISTS Books (
-                        Id      INTEGER PRIMARY KEY AUTOINCREMENT,
-                        Title   TEXT NOT NULL,
-                        Author  TEXT,
-                        Status  TEXT NOT NULL,
-                        Rating  INTEGER DEFAULT 0,
-                        Year    INTEGER NOT NULL
-                    );";
+        private static void TablolariOlustur(SQLiteConnection conn)
+        {
+            // Şema sürümü / taşıma bayrakları
+            Calistir(conn, @"
+                CREATE TABLE IF NOT EXISTS SchemaInfo (
+                    Key   TEXT PRIMARY KEY,
+                    Value TEXT
+                );");
 
-                using (SQLiteCommand cmd3 = new SQLiteCommand(createBooks, conn))
+            Calistir(conn, @"
+                CREATE TABLE IF NOT EXISTS Tasks (
+                    Id               INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Title            TEXT NOT NULL,
+                    Description      TEXT,
+                    IsCompleted      INTEGER DEFAULT 0,
+                    CreatedDate      TEXT NOT NULL,
+                    DueDate          TEXT,
+                    TaskType         TEXT NOT NULL,
+                    IsRecurring      INTEGER DEFAULT 0,
+                    RecurringPattern TEXT,
+                    CompletedDate    TEXT
+                );");
+
+            // Bir görevin HANGİ GÜN tamamlandığını tutar.
+            // Tekrarlayan görevler tek satır olduğu için tamamlanma bilgisi
+            // Tasks.IsCompleted'te tutulamaz — her hafta bağımsız olmalı.
+            Calistir(conn, @"
+                CREATE TABLE IF NOT EXISTS TaskCompletions (
+                    Id     INTEGER PRIMARY KEY AUTOINCREMENT,
+                    TaskId INTEGER NOT NULL,
+                    Date   TEXT NOT NULL,
+                    UNIQUE (TaskId, Date)
+                );");
+
+            Calistir(conn, @"
+                CREATE TABLE IF NOT EXISTS MonthlyTasks (
+                    Id        INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Title     TEXT NOT NULL,
+                    Color     TEXT NOT NULL,
+                    Days      TEXT NOT NULL,
+                    YearMonth TEXT NOT NULL
+                );");
+
+            // Aylık hedefler — önceden hedefler_YYYY_MM.json dosyalarındaydı.
+            Calistir(conn, @"
+                CREATE TABLE IF NOT EXISTS Goals (
+                    Id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                    YearMonth   TEXT NOT NULL,
+                    Sira        INTEGER NOT NULL,
+                    Title       TEXT,
+                    IsCompleted INTEGER DEFAULT 0
+                );");
+
+            Calistir(conn, @"
+                CREATE TABLE IF NOT EXISTS Books (
+                    Id     INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Title  TEXT NOT NULL,
+                    Author TEXT,
+                    Status TEXT NOT NULL,
+                    Rating INTEGER DEFAULT 0,
+                    Year   INTEGER NOT NULL
+                );");
+
+            Calistir(conn, @"
+                CREATE TABLE IF NOT EXISTS Movies (
+                    Id     INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Title  TEXT NOT NULL,
+                    Type   TEXT NOT NULL,
+                    Status TEXT NOT NULL,
+                    Rating INTEGER DEFAULT 0,
+                    Year   INTEGER NOT NULL
+                );");
+
+            Calistir(conn, @"
+                CREATE TABLE IF NOT EXISTS Profile (
+                    Id        INTEGER PRIMARY KEY AUTOINCREMENT,
+                    FirstName TEXT,
+                    LastName  TEXT
+                );");
+        }
+
+        // ── TAŞIMA İŞLEMLERİ ─────────────────────────────────────
+
+        // taskflow.db uygulama klasöründen %AppData%\yApp altına kopyalanır.
+        // Eskisi yedek olarak yerinde bırakılır.
+        private static void EskiVeritabaniniTasi()
+        {
+            try
+            {
+                string yeni = AppPaths.DatabasePath;
+                if (File.Exists(yeni)) return;
+
+                string eski = Path.Combine(AppPaths.LegacyFolder, "taskflow.db");
+                if (File.Exists(eski))
+                    File.Copy(eski, yeni);
+            }
+            catch (Exception ex)
+            {
+                // Taşıma başarısızsa uygulama boş veritabanıyla açılır.
+                System.Diagnostics.Debug.WriteLine(
+                    "Veritabanı taşınamadı: " + ex.Message);
+            }
+        }
+
+        // Eski IsCompleted sütunundaki tamamlanma bilgisini TaskCompletions'a aktarır.
+        private static void TamamlanmaKayitlariniTasi(SQLiteConnection conn)
+        {
+            if (AyarOku(conn, "CompletionsMigrated") == "1") return;
+
+            // Tekrarlamayan görev, gösterildiği gün olan CreatedDate'te tamamlanmış sayılır.
+            Calistir(conn, @"
+                INSERT OR IGNORE INTO TaskCompletions (TaskId, Date)
+                SELECT Id, DATE(CreatedDate) FROM Tasks
+                WHERE IsCompleted = 1 AND IsRecurring = 0;");
+
+            // Tekrarlayan görevde elimizdeki tek bilgi CompletedDate.
+            Calistir(conn, @"
+                INSERT OR IGNORE INTO TaskCompletions (TaskId, Date)
+                SELECT Id, DATE(CompletedDate) FROM Tasks
+                WHERE IsCompleted = 1 AND IsRecurring = 1
+                  AND CompletedDate IS NOT NULL AND CompletedDate <> '';");
+
+            AyarYaz(conn, "CompletionsMigrated", "1");
+        }
+
+        // hedefler_YYYY_MM.json dosyalarını Goals tablosuna aktarır.
+        private static void EskiHedefDosyalariniTasi(SQLiteConnection conn)
+        {
+            if (AyarOku(conn, "GoalsMigrated") == "1") return;
+
+            try
+            {
+                string klasor = AppPaths.LegacyFolder;
+                if (Directory.Exists(klasor))
                 {
-                    cmd3.ExecuteNonQuery();
+                    foreach (string dosya in Directory.GetFiles(klasor, "hedefler_*.json"))
+                        HedefDosyasiniAktar(conn, dosya);
                 }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    "Hedefler taşınamadı: " + ex.Message);
+            }
 
-                string createMovies = @"
-                    CREATE TABLE IF NOT EXISTS Movies (
-                        Id      INTEGER PRIMARY KEY AUTOINCREMENT,
-                        Title   TEXT NOT NULL,
-                        Type    TEXT NOT NULL,
-                        Status  TEXT NOT NULL,
-                        Rating  INTEGER DEFAULT 0,
-                        Year    INTEGER NOT NULL
-                    );";
+            AyarYaz(conn, "GoalsMigrated", "1");
+        }
 
-                using (SQLiteCommand cmd4 = new SQLiteCommand(createMovies, conn))
+        private static void HedefDosyasiniAktar(SQLiteConnection conn, string dosya)
+        {
+            // hedefler_2026_06.json → 2026-06
+            string ad = Path.GetFileNameWithoutExtension(dosya);
+            string tarihParcasi = ad.Replace("hedefler_", "").Replace("_", "-");
+
+            DateTime ay;
+            if (!DateTime.TryParseExact(tarihParcasi + "-01", "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out ay))
+                return;
+
+            string yearMonth = ay.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+
+            // O ay için zaten kayıt varsa üzerine yazma.
+            using (SQLiteCommand cmd = new SQLiteCommand(
+                "SELECT COUNT(*) FROM Goals WHERE YearMonth = @YearMonth", conn))
+            {
+                cmd.Parameters.AddWithValue("@YearMonth", yearMonth);
+                if (Convert.ToInt32(cmd.ExecuteScalar()) > 0) return;
+            }
+
+            int sira = 0;
+            foreach (string satir in File.ReadAllLines(dosya))
+            {
+                // Format: "metin|0" — metnin kendisi '|' içerebileceği için sondan ayrılır.
+                int ayrac = satir.LastIndexOf('|');
+                if (ayrac < 0) continue;
+
+                string metin = satir.Substring(0, ayrac);
+                bool tamamlandi = satir.Substring(ayrac + 1).Trim() == "1";
+
+                using (SQLiteCommand cmd = new SQLiteCommand(@"
+                    INSERT INTO Goals (YearMonth, Sira, Title, IsCompleted)
+                    VALUES (@YearMonth, @Sira, @Title, @IsCompleted)", conn))
                 {
-                    cmd4.ExecuteNonQuery();
-                }
-
-                string createProfile = @"
-                    CREATE TABLE IF NOT EXISTS Profile (
-                        Id          INTEGER PRIMARY KEY AUTOINCREMENT,
-                        FirstName   TEXT,
-                        LastName    TEXT
-                    );";
-
-                using (SQLiteCommand cmd5 = new SQLiteCommand(createProfile, conn))
-                {
-                    cmd5.ExecuteNonQuery();
-                }
-
-                using (SQLiteCommand cmd = new SQLiteCommand(createTable, conn))
-                {
-                    string createMonthlyTasks = @"
-                        CREATE TABLE IF NOT EXISTS MonthlyTasks (
-                        Id          INTEGER PRIMARY KEY AUTOINCREMENT,
-                        Title       TEXT NOT NULL,
-                        Color       TEXT NOT NULL,
-                        Days        TEXT NOT NULL,
-                        YearMonth   TEXT NOT NULL
-                    );";
-
-                    using (SQLiteCommand cmd2 = new SQLiteCommand(createMonthlyTasks, conn))
-                    {
-                        cmd2.ExecuteNonQuery();
-                    }
-
+                    cmd.Parameters.AddWithValue("@YearMonth", yearMonth);
+                    cmd.Parameters.AddWithValue("@Sira", sira);
+                    cmd.Parameters.AddWithValue("@Title", metin);
+                    cmd.Parameters.AddWithValue("@IsCompleted", tamamlandi ? 1 : 0);
                     cmd.ExecuteNonQuery();
                 }
+                sira++;
+            }
+        }
+
+        // ── YARDIMCILAR ──────────────────────────────────────────
+
+        private static void Calistir(SQLiteConnection conn, string sql)
+        {
+            using (SQLiteCommand cmd = new SQLiteCommand(sql, conn))
+                cmd.ExecuteNonQuery();
+        }
+
+        private static string AyarOku(SQLiteConnection conn, string key)
+        {
+            using (SQLiteCommand cmd = new SQLiteCommand(
+                "SELECT Value FROM SchemaInfo WHERE Key = @Key", conn))
+            {
+                cmd.Parameters.AddWithValue("@Key", key);
+                object sonuc = cmd.ExecuteScalar();
+                return sonuc == null ? null : sonuc.ToString();
+            }
+        }
+
+        private static void AyarYaz(SQLiteConnection conn, string key, string value)
+        {
+            using (SQLiteCommand cmd = new SQLiteCommand(
+                "INSERT OR REPLACE INTO SchemaInfo (Key, Value) VALUES (@Key, @Value)", conn))
+            {
+                cmd.Parameters.AddWithValue("@Key", key);
+                cmd.Parameters.AddWithValue("@Value", value);
+                cmd.ExecuteNonQuery();
             }
         }
     }

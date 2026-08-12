@@ -56,6 +56,12 @@ namespace yApp.Forms
                     lblSaat.Text = DateTime.Now.ToString("HH:mm:ss");
             };
             saatTimer.Start();
+
+            this.FormClosed += (s, e) =>
+            {
+                saatTimer.Stop();
+                saatTimer.Dispose();
+            };
         }
 
         private void BuildUI()
@@ -171,7 +177,7 @@ namespace yApp.Forms
             // Hoşgeldin yazısı
             lblHosgeldin = new Label();
             lblHosgeldin.Name = "lblHosgeldin";
-            lblHosgeldin.Text = "İyi günler!";
+            lblHosgeldin.Text = "Good day!";
             lblHosgeldin.Font = new Font("Georgia", 11, FontStyle.Italic);
             lblHosgeldin.ForeColor = Color.White;
             lblHosgeldin.AutoSize = true;
@@ -251,7 +257,7 @@ namespace yApp.Forms
                 // Tarih
                 Label lblTarih = new Label();
                 lblTarih.Text = gun.ToString("dd MMM",
-                    new CultureInfo("tr-TR"));
+                    new CultureInfo("en-US"));
                 lblTarih.Font = new Font("Georgia", 13, FontStyle.Bold);
                 lblTarih.ForeColor = bugunMu
                     ? Color.White
@@ -288,7 +294,7 @@ namespace yApp.Forms
 
                 foreach (yappItem gorev in gorevler)
                 {
-                    Panel gorevKart = CreateDayTaskCard(gorev, kolonGenisligi - 20);
+                    Panel gorevKart = CreateDayTaskCard(gorev, gun, kolonGenisligi - 20);
                     gorevKart.Location = new Point(5, gorevY);
                     gorevlerPanel.Controls.Add(gorevKart);
                     gorevY += gorevKart.Height + 6;
@@ -296,7 +302,9 @@ namespace yApp.Forms
             }
         }
 
-        private Panel CreateDayTaskCard(yappItem gorev, int genislik)
+        // gun: kartın gösterildiği gün. Tekrarlayan görevlerde tamamlanma
+        // kaydı göreve değil, göreve + güne bağlı olduğu için gerekli.
+        private Panel CreateDayTaskCard(yappItem gorev, DateTime gun, int genislik)
         {
             Color cardBg = gorev.IsCompleted
                 ? Color.FromArgb(245, 245, 248)
@@ -368,9 +376,9 @@ namespace yApp.Forms
             btnToggle.Click += (s, e) =>
             {
                 if (gorev.IsCompleted)
-                    TaskService.UncompleteTask(gorev.Id);
+                    TaskService.UncompleteTask(gorev.Id, gun);
                 else
-                    TaskService.CompleteTask(gorev.Id);
+                    TaskService.CompleteTask(gorev.Id, gun);
                 BuildWeekView();
             };
             kart.Controls.Add(btnToggle);
@@ -389,8 +397,8 @@ namespace yApp.Forms
             btnSil.Click += (s, e) =>
             {
                 DialogResult sonuc = MessageBox.Show(
-                    "Bu görevi silmek istediğine emin misin?",
-                    "Görevi Sil",
+                    "Delete this task?",
+                    "Confirm",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
                 if (sonuc == DialogResult.Yes)
@@ -437,9 +445,9 @@ namespace yApp.Forms
             string isim = profil[0].Trim();
 
             if (string.IsNullOrEmpty(isim))
-                lblHosgeldin.Text = "İyi günler!";
+                lblHosgeldin.Text = "Good day!";
             else
-                lblHosgeldin.Text = "İyi günler, " + isim + "!";
+                lblHosgeldin.Text = "Good day, " + isim + "!";
         }
 
         private void BtnAdd_Click(object sender, EventArgs e)

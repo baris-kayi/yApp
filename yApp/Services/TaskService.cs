@@ -1,8 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Globalization;
 using System.Data.SQLite;
 using yApp.Database;
 using yApp.Models;
@@ -11,7 +9,6 @@ namespace yApp.Services
 {
     internal class TaskService
     {
-
         // Görev ekle
         public static void AddTask(yappItem task)
         {
@@ -19,10 +16,10 @@ namespace yApp.Services
             {
                 conn.Open();
                 string query = @"
-                    INSERT INTO Tasks 
-                        (Title, Description, IsCompleted, CreatedDate, DueDate, 
+                    INSERT INTO Tasks
+                        (Title, Description, IsCompleted, CreatedDate, DueDate,
                          TaskType, IsRecurring, RecurringPattern, CompletedDate)
-                    VALUES 
+                    VALUES
                         (@Title, @Description, 0, @CreatedDate, @DueDate,
                          @TaskType, @IsRecurring, @RecurringPattern, NULL)";
 
@@ -40,50 +37,9 @@ namespace yApp.Services
             }
         }
 
-        // Görevleri getir (türe göre: Daily, Weekly, Monthly)
-        public static List<yappItem> GetTasks(string taskType)
-        {
-            List<yappItem> tasks = new List<yappItem>();
-
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
-            {
-                conn.Open();
-                string query = "SELECT * FROM Tasks WHERE TaskType = @TaskType ORDER BY CreatedDate DESC";
-
-                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
-                {
-                    cmd.Parameters.AddWithValue("@TaskType", taskType);
-
-                    using (SQLiteDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            yappItem item = new yappItem();
-                            item.Id = Convert.ToInt32(reader["Id"]);
-                            item.Title = reader["Title"].ToString();
-                            item.Description = reader["Description"].ToString();
-                            item.IsCompleted = Convert.ToInt32(reader["IsCompleted"]) == 1;
-                            item.CreatedDate = DateTime.Parse(reader["CreatedDate"].ToString());
-                            item.TaskType = reader["TaskType"].ToString();
-                            item.IsRecurring = Convert.ToInt32(reader["IsRecurring"]) == 1;
-                            item.RecurringPattern = reader["RecurringPattern"].ToString();
-
-                            string dueDate = reader["DueDate"].ToString();
-                            if (!string.IsNullOrEmpty(dueDate))
-                                item.DueDate = DateTime.Parse(dueDate);
-
-                            string completedDate = reader["CompletedDate"].ToString();
-                            if (!string.IsNullOrEmpty(completedDate))
-                                item.CompletedDate = DateTime.Parse(completedDate);
-
-                            tasks.Add(item);
-                        }
-                    }
-                }
-            }
-            return tasks;
-        }
-
+        // Belirli bir güne ait görevleri getir.
+        // IsCompleted, o güne ait TaskCompletions kaydından okunur — böylece
+        // tekrarlayan bir görev her hafta bağımsız olarak tamamlanabilir.
         public static List<yappItem> GetTasksByDay(DateTime gun)
         {
             List<yappItem> gorevler = new List<yappItem>();
@@ -92,112 +48,140 @@ namespace yApp.Services
             {
                 conn.Open();
 
-                //// O güne ait normal görevler
-                //string query = @"
-                //SELECT * FROM Tasks 
-                //WHERE DATE(CreatedDate) = @Gun
-                //ORDER BY CreatedDate ASC";
-
                 string query = @"
-                    SELECT * FROM Tasks 
-                    WHERE DATE(CreatedDate) = @Gun
-                    AND IsRecurring = 0
-    
-                    UNION ALL
-    
-                    SELECT * FROM Tasks
-                    WHERE IsRecurring = 1
-                    AND RecurringPattern = @GunAdi
-                    ORDER BY CreatedDate ASC";
+                    SELECT t.*,
+                           (SELECT COUNT(*) FROM TaskCompletions c
+                            WHERE c.TaskId = t.Id AND c.Date = @Gun) AS TamamlandiMi
+                    FROM Tasks t
+                    WHERE (t.IsRecurring = 0 AND DATE(t.CreatedDate) = @Gun)
+                       OR (t.IsRecurring = 1 AND t.RecurringPattern = @GunAdi)
+                    ORDER BY t.CreatedDate ASC";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
                 {
-                    cmd.Parameters.AddWithValue("@Gun", gun.ToString("yyyy-MM-dd"));
-
-                    // Günün İngilizce adını bul
-                    string[] gunAdlari = { "Sunday", "Monday", "Tuesday",
-                        "Wednesday", "Thursday", "Friday", "Saturday" };
-                    string gunAdi = gunAdlari[(int)gun.DayOfWeek];
-                    cmd.Parameters.AddWithValue("@GunAdi", gunAdi);
+                    cmd.Parameters.AddWithValue("@Gun", GunAnahtari(gun));
+                    cmd.Parameters.AddWithValue("@GunAdi", GunAdi(gun));
 
                     using (SQLiteDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
-                        {
-                            yappItem item = new yappItem();
-                            item.Id = Convert.ToInt32(reader["Id"]);
-                            item.Title = reader["Title"].ToString();
-                            item.Description = reader["Description"].ToString();
-                            item.IsCompleted = Convert.ToInt32(reader["IsCompleted"]) == 1;
-                            item.CreatedDate = DateTime.Parse(reader["CreatedDate"].ToString());
-                            item.TaskType = reader["TaskType"].ToString();
-                            item.IsRecurring = Convert.ToInt32(reader["IsRecurring"]) == 1;
-                            item.RecurringPattern = reader["RecurringPattern"].ToString();
-
-                            string dueDate = reader["DueDate"].ToString();
-                            if (!string.IsNullOrEmpty(dueDate))
-                                item.DueDate = DateTime.Parse(dueDate);
-
-                            string completedDate = reader["CompletedDate"].ToString();
-                            if (!string.IsNullOrEmpty(completedDate))
-                                item.CompletedDate = DateTime.Parse(completedDate);
-
-                            gorevler.Add(item);
-                        }
+                            gorevler.Add(Oku(reader));
                     }
                 }
             }
             return gorevler;
         }
 
-        // Görevi tamamlandı olarak işaretle
-        public static void CompleteTask(int taskId)
+        // Görevi o gün için tamamlandı olarak işaretle
+        public static void CompleteTask(int taskId, DateTime gun)
         {
             using (SQLiteConnection conn = DatabaseManager.GetConnection())
             {
                 conn.Open();
-                string query = "UPDATE Tasks SET IsCompleted = 1, CompletedDate = @Date WHERE Id = @Id";
+                string query = @"
+                    INSERT OR IGNORE INTO TaskCompletions (TaskId, Date)
+                    VALUES (@Id, @Gun)";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
                 {
-                    cmd.Parameters.AddWithValue("@Date", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
                     cmd.Parameters.AddWithValue("@Id", taskId);
+                    cmd.Parameters.AddWithValue("@Gun", GunAnahtari(gun));
                     cmd.ExecuteNonQuery();
                 }
             }
         }
 
-        // Görevi sil
+        // Görevin o güne ait tamamlanma kaydını geri al
+        public static void UncompleteTask(int taskId, DateTime gun)
+        {
+            using (SQLiteConnection conn = DatabaseManager.GetConnection())
+            {
+                conn.Open();
+                string query = "DELETE FROM TaskCompletions WHERE TaskId = @Id AND Date = @Gun";
+
+                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Id", taskId);
+                    cmd.Parameters.AddWithValue("@Gun", GunAnahtari(gun));
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        // Görevi ve ona ait tüm tamamlanma kayıtlarını sil
         public static void DeleteTask(int taskId)
         {
             using (SQLiteConnection conn = DatabaseManager.GetConnection())
             {
                 conn.Open();
-                string query = "DELETE FROM Tasks WHERE Id = @Id";
 
-                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteTransaction tran = conn.BeginTransaction())
                 {
-                    cmd.Parameters.AddWithValue("@Id", taskId);
-                    cmd.ExecuteNonQuery();
+                    using (SQLiteCommand cmd = new SQLiteCommand(
+                        "DELETE FROM TaskCompletions WHERE TaskId = @Id", conn, tran))
+                    {
+                        cmd.Parameters.AddWithValue("@Id", taskId);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    using (SQLiteCommand cmd = new SQLiteCommand(
+                        "DELETE FROM Tasks WHERE Id = @Id", conn, tran))
+                    {
+                        cmd.Parameters.AddWithValue("@Id", taskId);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    tran.Commit();
                 }
             }
         }
 
-        // Görevi tamamlanmadı olarak geri al
-        public static void UncompleteTask(int taskId)
+        // ── YARDIMCILAR ──────────────────────────────────────────
+
+        private static yappItem Oku(SQLiteDataReader reader)
         {
-            using (SQLiteConnection conn = DatabaseManager.GetConnection())
-            {
-                conn.Open();
-                string query = "UPDATE Tasks SET IsCompleted = 0, CompletedDate = NULL WHERE Id = @Id";
-
-                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
-                {
-                    cmd.Parameters.AddWithValue("@Id", taskId);
-                    cmd.ExecuteNonQuery();
-                }
-            }
+            yappItem item = new yappItem();
+            item.Id = Convert.ToInt32(reader["Id"]);
+            item.Title = reader["Title"].ToString();
+            item.Description = reader["Description"].ToString();
+            item.IsCompleted = Convert.ToInt32(reader["TamamlandiMi"]) > 0;
+            item.CreatedDate = TarihOku(reader["CreatedDate"]) ?? DateTime.Today;
+            item.TaskType = reader["TaskType"].ToString();
+            item.IsRecurring = Convert.ToInt32(reader["IsRecurring"]) == 1;
+            item.RecurringPattern = reader["RecurringPattern"].ToString();
+            item.DueDate = TarihOku(reader["DueDate"]);
+            item.CompletedDate = TarihOku(reader["CompletedDate"]);
+            return item;
         }
 
+        // Tarihler veritabanına her zaman değişmez (invariant) biçimde yazılır,
+        // bu yüzden okurken de makinenin bölge ayarına bakılmamalı.
+        private static DateTime? TarihOku(object deger)
+        {
+            if (deger == null || deger == DBNull.Value) return null;
+
+            string metin = deger.ToString();
+            if (string.IsNullOrWhiteSpace(metin)) return null;
+
+            DateTime tarih;
+            if (DateTime.TryParse(metin, CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out tarih))
+                return tarih;
+
+            return null;
+        }
+
+        private static string GunAnahtari(DateTime gun)
+        {
+            return gun.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        private static string GunAdi(DateTime gun)
+        {
+            // Tekrar deseni İngilizce gün adıyla saklanıyor (Monday, Tuesday, ...)
+            string[] gunAdlari = { "Sunday", "Monday", "Tuesday",
+                "Wednesday", "Thursday", "Friday", "Saturday" };
+            return gunAdlari[(int)gun.DayOfWeek];
+        }
     }
 }
