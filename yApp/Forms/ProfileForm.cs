@@ -17,7 +17,7 @@ namespace yApp.Forms
     public partial class ProfileForm : Form
     {
         private Color clrBackground = Color.FromArgb(235, 240, 233);
-        private Color clrHeader = Color.FromArgb(211, 120, 80);
+        private Color clrHeader = Color.FromArgb(254, 112, 2);
         private Color clrAccent = Color.FromArgb(108, 120, 104);
         private Color clrText = Color.FromArgb(60, 50, 45);
         private Color clrSubText = Color.FromArgb(120, 120, 110);
@@ -264,7 +264,7 @@ namespace yApp.Forms
             lblKitapSayisi.Text = "0 Books";
             lblKitapSayisi.Font = new Font("Georgia", 10, FontStyle.Bold);
             lblKitapSayisi.ForeColor = clrText;
-            lblKitapSayisi.Location = new Point(50, 8);
+            lblKitapSayisi.Location = new Point(65, 8);
             lblKitapSayisi.AutoSize = true;
             kitapKart.Controls.Add(lblKitapSayisi);
 
@@ -272,7 +272,7 @@ namespace yApp.Forms
             lblKitapAlt.Text = "Read this year";
             lblKitapAlt.Font = new Font("Segoe UI", 8);
             lblKitapAlt.ForeColor = clrSubText;
-            lblKitapAlt.Location = new Point(50, 28);
+            lblKitapAlt.Location = new Point(65, 28);
             lblKitapAlt.AutoSize = true;
             kitapKart.Controls.Add(lblKitapAlt);
 
@@ -294,7 +294,7 @@ namespace yApp.Forms
             lblFilmSayisi.Text = "0 Movies & Shows";
             lblFilmSayisi.Font = new Font("Georgia", 10, FontStyle.Bold);
             lblFilmSayisi.ForeColor = clrText;
-            lblFilmSayisi.Location = new Point(50, 8);
+            lblFilmSayisi.Location = new Point(65, 8);
             lblFilmSayisi.AutoSize = true;
             filmKart.Controls.Add(lblFilmSayisi);
 
@@ -302,7 +302,7 @@ namespace yApp.Forms
             lblFilmAlt.Text = "Watched this year";
             lblFilmAlt.Font = new Font("Segoe UI", 8);
             lblFilmAlt.ForeColor = clrSubText;
-            lblFilmAlt.Location = new Point(50, 28);
+            lblFilmAlt.Location = new Point(65, 28);
             lblFilmAlt.AutoSize = true;
             filmKart.Controls.Add(lblFilmAlt);
         }
@@ -364,7 +364,7 @@ namespace yApp.Forms
                 ? "+ Add Book" : "+ Add Movie";
             btnEkle.Font = new Font("Trebuchet MS", 9, FontStyle.Bold);
             btnEkle.Size = new Size(120, 34);
-            btnEkle.Location = new Point(565, 8);
+            btnEkle.Location = new Point(560, 8);
             btnEkle.FlatStyle = FlatStyle.Flat;
             btnEkle.FlatAppearance.BorderSize = 0;
             btnEkle.BackColor = clrHeader;
@@ -605,7 +605,7 @@ namespace yApp.Forms
             lblBaslik.Text = film.Title;
             lblBaslik.Font = new Font("Georgia", 11, FontStyle.Bold);
             lblBaslik.ForeColor = clrText;
-            lblBaslik.Location = new Point(45, 8);
+            lblBaslik.Location = new Point(50, 8);
             lblBaslik.Size = new Size(320, 22);
             kart.Controls.Add(lblBaslik);
 
@@ -614,7 +614,7 @@ namespace yApp.Forms
             lblTur.Text = film.Type;
             lblTur.Font = new Font("Calibri", 9);
             lblTur.ForeColor = clrSubText;
-            lblTur.Location = new Point(45, 32);
+            lblTur.Location = new Point(50, 32);
             lblTur.AutoSize = true;
             kart.Controls.Add(lblTur);
 
@@ -623,7 +623,7 @@ namespace yApp.Forms
             lblYildiz.Text = YildizOlustur(film.Rating);
             lblYildiz.Font = new Font("Segoe UI", 10);
             lblYildiz.ForeColor = Color.FromArgb(234, 179, 8);
-            lblYildiz.Location = new Point(45, 52);
+            lblYildiz.Location = new Point(50, 52);
             lblYildiz.AutoSize = true;
             kart.Controls.Add(lblYildiz);
 

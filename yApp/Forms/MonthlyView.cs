@@ -38,7 +38,7 @@ namespace yApp.Forms
         private void BuildUI()
         {
             this.SuspendLayout();
-            this.Text = "yApp — Aylık Görünüm";
+            this.Text = "yApp — Monthly View";
             this.Size = new Size(1100, 720);
             this.MinimumSize = new Size(1100, 720);
             this.StartPosition = FormStartPosition.CenterScreen;
@@ -79,7 +79,7 @@ namespace yApp.Forms
             leftPanel.Controls.Clear();
             DateTime bugun = DateTime.Today;
             DateTime gosterilen = new DateTime(gosterilenAy.Year, gosterilenAy.Month, 1);
-            CultureInfo trCulture = new CultureInfo("tr-TR");
+            CultureInfo trCulture = new CultureInfo("en-US");
             string yearMonth = gosterilen.ToString("yyyy-MM");
 
             // ── SOL PANEL ARKA PLANI ─────────────────
@@ -122,7 +122,7 @@ namespace yApp.Forms
             takvimCard.Controls.Add(lblAy);
 
             // ── GÜN BAŞLIKLARI ───────────────────────
-            string[] gunBasliklari = { "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz" };
+            string[] gunBasliklari = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
             int kareBoyutu = 70;
             int baslangicX = 5;
             int baslangicY = 40;
@@ -164,8 +164,6 @@ namespace yApp.Forms
                 BuildLeftPanel();
             };
             takvimCard.Controls.Add(btnSonrakiAy);
-
-
 
             for (int i = 0; i < 7; i++)
             {
@@ -259,7 +257,7 @@ namespace yApp.Forms
 
             // ── GÖREV EKLE BUTONU ────────────────────
             Button btnGorevEkle = new Button();
-            btnGorevEkle.Text = "+ Görev Ekle";
+            btnGorevEkle.Text = "+ Add Task";
             btnGorevEkle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
             btnGorevEkle.Size = new Size(130, 34);
             btnGorevEkle.Location = new Point(15, takvimAlti + 30);
@@ -309,7 +307,7 @@ namespace yApp.Forms
                 ContextMenuStrip menu = new ContextMenuStrip();
 
                 ToolStripMenuItem btnSil = new ToolStripMenuItem();
-                btnSil.Text = "🗑 Sil";
+                btnSil.Text = "🗑 Delete";
                 btnSil.ForeColor = Color.FromArgb(239, 68, 68);
                 btnSil.Click += (s, e) =>
                 {
@@ -380,9 +378,7 @@ namespace yApp.Forms
 
             // Başlık
             Label lblBaslik = new Label();
-            lblBaslik.Text = "Aylık Hedefler / Planlar";
-            //lblBaslik.Font = new Font("Papyrus", 14, FontStyle.Bold);
-            //lblBaslik.Font = new Font("Ink Free", 18, FontStyle.Bold);
+            lblBaslik.Text = "Monthly Goals / Plans";
             lblBaslik.Font = new Font("Segoe Script", 16, FontStyle.Bold);
             lblBaslik.ForeColor = clrAccent;
             lblBaslik.Location = new Point(150, 15);
@@ -392,7 +388,7 @@ namespace yApp.Forms
             // Alt başlık
             Label lblAltBaslik = new Label();
             lblAltBaslik.Text = gosterilenAy.ToString("MMMM yyyy",
-                new System.Globalization.CultureInfo("tr-TR")).ToUpper();
+                new System.Globalization.CultureInfo("en-US")).ToUpper();
             lblAltBaslik.Font = new Font("Palatino Linotype", 10, FontStyle.Bold | FontStyle.Italic);
             lblAltBaslik.ForeColor = Color.FromArgb(45, 52, 54); // Mürekkep rengi tonu
             lblAltBaslik.Location = new Point(260, 48);
@@ -422,6 +418,7 @@ namespace yApp.Forms
                 // Sol paneli yenile
                 //leftPanel.Controls.Clear();
                 //BuildLeftPanel();
+
                 // Sağ paneli yenile
                 rightPanel.Controls.Clear();
                 BuildRightPanel();
@@ -445,6 +442,7 @@ namespace yApp.Forms
                 //// Sol paneli yenile
                 //leftPanel.Controls.Clear();
                 //BuildLeftPanel();
+
                 // Sağ paneli yenile
                 rightPanel.Controls.Clear();
                 BuildRightPanel();
@@ -599,10 +597,7 @@ namespace yApp.Forms
                         scrollPanel.AutoScrollMinSize = new Size(0, icPanel.Height);
                         scrollPanel.Invalidate();
                     }
-
-                    
                 }
-
                 KaydetHedefler(icPanel, kayitDosyasi, satirYuksekligi);
             };
         }
@@ -646,10 +641,6 @@ namespace yApp.Forms
 
             System.IO.File.WriteAllLines(kayitDosyasi, satirlar);
         }
-
-
-
-
 
         private void ApplyTheme()
         {

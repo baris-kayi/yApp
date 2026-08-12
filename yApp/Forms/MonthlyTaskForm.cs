@@ -89,7 +89,7 @@ namespace yApp.Forms
         private void BuildUI()
         {
             this.SuspendLayout();
-            this.Text = "Aylık Görev Ekle";
+            this.Text = "Add Monthly Plans";
             this.Size = new Size(440, 640);
             this.MinimumSize = new Size(440, 640);
             this.StartPosition = FormStartPosition.CenterParent;
@@ -106,7 +106,7 @@ namespace yApp.Forms
             this.Controls.Add(headerPanel);
 
             Label lblHeader = new Label();
-            lblHeader.Text = "Aylık Planlar";
+            lblHeader.Text = "Monthly Plans";
             lblHeader.Font = new Font("Segoe UI", 15, FontStyle.Bold);
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
@@ -115,7 +115,7 @@ namespace yApp.Forms
 
             // ── GÖREV TANIMI ─────────────────────────
             Label lblTitleSmall = new Label();
-            lblTitleSmall.Text = "GÖREV TANIMI";
+            lblTitleSmall.Text = "TASK DESCRIPTION";
             lblTitleSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
             lblTitleSmall.ForeColor = clrSubText;
             lblTitleSmall.Location = new Point(25, 80);
@@ -140,7 +140,7 @@ namespace yApp.Forms
 
             // ── RENK SEÇİMİ ──────────────────────────
             Label lblRenk = new Label();
-            lblRenk.Text = "RENK SEÇ";
+            lblRenk.Text = "SELECT COLOR";
             lblRenk.Font = new Font("Segoe UI", 7, FontStyle.Bold);
             lblRenk.ForeColor = clrSubText;
             lblRenk.Location = new Point(25, 148);
@@ -217,7 +217,7 @@ namespace yApp.Forms
 
             // ── TAKVİM ───────────────────────────────
             Label lblTakvim = new Label();
-            lblTakvim.Text = "GÜNLERİ SEÇ";
+            lblTakvim.Text = "SELECT DAYS";
             lblTakvim.Font = new Font("Segoe UI", 7, FontStyle.Bold);
             lblTakvim.ForeColor = clrSubText;
             lblTakvim.Location = new Point(25, 225);
@@ -234,7 +234,7 @@ namespace yApp.Forms
 
             // ── VAZGEÇ BUTONU ─────────────────────────
             Button btnVazgec = new Button();
-            btnVazgec.Text = "Vazgeç";
+            btnVazgec.Text = "Cancel";
             btnVazgec.Font = new Font("Segoe UI", 10);
             btnVazgec.Size = new Size(100, 38);
             btnVazgec.Location = new Point(20, 540);
@@ -256,7 +256,7 @@ namespace yApp.Forms
 
             // ── KAYDET BUTONU ─────────────────────────
             btnSave = new Button();
-            btnSave.Text = "Kaydet";
+            btnSave.Text = "Save";
             btnSave.Font = new Font("Segoe UI", 10, FontStyle.Bold);
             btnSave.Size = new Size(130, 42);
             btnSave.Location = new Point(280, 540);

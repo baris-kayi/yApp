@@ -13,7 +13,7 @@ namespace yApp.Forms
     {
         private Color clrBackground = Color.FromArgb(235, 240, 233);
         private Color clrAccent = Color.FromArgb(108, 120, 104);
-        private Color clrHeader = Color.FromArgb(211, 120, 80);
+        private Color clrHeader = Color.FromArgb(254, 112, 2); //254, 112, 2
         private Color clrText = Color.FromArgb(60, 50, 45);
         private Color clrSubText = Color.FromArgb(120, 120, 110);
         private Color clrBorder = Color.FromArgb(200, 195, 180);
@@ -24,7 +24,7 @@ namespace yApp.Forms
         private CheckedListBox clbRecurringDays;
         private Label lblRecurringDays;
         private Panel pnlCalendar;
-        private Panel pnlRecurring;
+        //private Panel pnlRecurring;
         private Label lblSecilenGun;
         private Button btnSave;
 

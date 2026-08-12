@@ -11,6 +11,7 @@ using System.Windows.Forms;
 using yApp.Models;
 using yApp.Services;
 
+
 namespace yApp.Forms
 {
     public partial class MainForm : Form
@@ -18,7 +19,7 @@ namespace yApp.Forms
         // Tema renkleri
         // Ana renkler — istediğin rengi buradan değiştir
         private Color clrBackground = Color.FromArgb(235, 240, 233);  
-        private Color clrHeader = Color.FromArgb(211, 120, 80);
+        private Color clrHeader = Color.FromArgb(254, 112, 2);
         private Color clrAccent = Color.FromArgb(59, 130, 246);
         private Color clrYesil = Color.FromArgb(108, 120, 104);
         private Color clrText = Color.FromArgb(60, 50, 45); //40, 40, 50
@@ -31,6 +32,7 @@ namespace yApp.Forms
         private Panel headerContainer; 
         private Label lblSaat;
         private Timer saatTimer;
+        private Label lblHosgeldin;
 
         public MainForm()
         {
@@ -74,8 +76,8 @@ namespace yApp.Forms
 
             // ── HEADER ŞERİDİ (daraltılmış, sağa dayalı) ──
             headerPanel = new Panel();
-            headerPanel.Size = new Size(700, 80);
-            headerPanel.Location = new Point(550, 5);
+            headerPanel.Size = new Size(800, 80);
+            headerPanel.Location = new Point(455, 5);
             headerPanel.BackColor = clrHeader;
             headerContainer.Controls.Add(headerPanel);
 
@@ -115,7 +117,7 @@ namespace yApp.Forms
             lblSaat.Font = new Font("Segoe UI", 16, FontStyle.Bold);
             lblSaat.ForeColor = Color.White;
             lblSaat.AutoSize = true;
-            lblSaat.Location = new Point(15, 18);
+            //lblSaat.Location = new Point(15, 18);
             headerPanel.Controls.Add(lblSaat);
 
             // ── AY BUTONU ────────────────────────────
@@ -129,7 +131,7 @@ namespace yApp.Forms
             btnMonth.FlatStyle = FlatStyle.Flat;
             btnMonth.FlatAppearance.BorderSize = 2;
             btnMonth.FlatAppearance.BorderColor = Color.White;
-            btnMonth.BackColor = Color.FromArgb(252, 125, 2);//Transparent;
+            btnMonth.BackColor = Color.FromArgb(108, 120, 104);//Transparent;
             btnMonth.ForeColor = Color.White;
             btnMonth.Cursor = Cursors.Hand;
             btnMonth.Click += BtnMonth_Click;
@@ -144,7 +146,7 @@ namespace yApp.Forms
             btnAdd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.FlatAppearance.BorderSize = 0;
-            btnAdd.BackColor = Color.FromArgb(28, 138, 254); //59, 130, 246
+            btnAdd.BackColor = Color.FromArgb(108, 120, 104); //59, 130, 246
             btnAdd.ForeColor = Color.White;
             btnAdd.Cursor = Cursors.Hand;
             btnAdd.Click += BtnAdd_Click;
@@ -161,17 +163,29 @@ namespace yApp.Forms
             btnProfil.FlatAppearance.BorderSize = 3;
             btnProfil.FlatAppearance.BorderColor = Color.FromArgb(252, 125, 2); 
             btnProfil.BackColor = Color.Transparent;
-            btnProfil.ForeColor = Color.FromArgb(252, 125, 2); 
+            btnProfil.ForeColor = Color.FromArgb(252, 125, 2); // 252, 120, 2
             btnProfil.Cursor = Cursors.Hand;
             btnProfil.Click += BtnProfil_Click;
             headerContainer.Controls.Add(btnProfil);
 
-            // Butonların konumlarını form göründükten sonra ayarla
+            // Hoşgeldin yazısı
+            lblHosgeldin = new Label();
+            lblHosgeldin.Name = "lblHosgeldin";
+            lblHosgeldin.Text = "İyi günler!";
+            lblHosgeldin.Font = new Font("Georgia", 11, FontStyle.Italic);
+            lblHosgeldin.ForeColor = Color.White;
+            lblHosgeldin.AutoSize = true;
+            lblHosgeldin.Location = new Point(10, 20);  
+            headerPanel.Controls.Add(lblHosgeldin);  
+
+            // Butonların konumlarını form göründükten sonra ayarla  
             this.Shown += (s, e) =>
             {
                 btnProfil.Location = new Point(140, 24); //headerPanel.Width - 55
                 btnAdd.Location = new Point(headerPanel.Width - 150, 15);
                 btnMonth.Location = new Point(headerPanel.Width - 300, 15);
+                lblSaat.Location = new Point(headerPanel.Width - 415, 18);
+                HosgeldinGuncelle();
             };
         }      
 
@@ -219,7 +233,7 @@ namespace yApp.Forms
                 baslikPanel.Dock = DockStyle.Top;
                 baslikPanel.Height = 60;
                 baslikPanel.BackColor = bugunMu
-                    ? Color.FromArgb(28, 138, 254) //clrYesil  //59, 130, 246
+                    ? Color.FromArgb(108, 120, 104) //clrYesil  //59, 130, 246
                     : Color.FromArgb(148, 163, 184); //108, 120, 104
                 gunPanel.Controls.Add(baslikPanel);
 
@@ -413,7 +427,19 @@ namespace yApp.Forms
             using (ProfileForm form = new ProfileForm())
             {
                 form.ShowDialog();
+                HosgeldinGuncelle();
             }
+        }
+
+        private void HosgeldinGuncelle()
+        {
+            string[] profil = LibraryService.GetProfile();
+            string isim = profil[0].Trim();
+
+            if (string.IsNullOrEmpty(isim))
+                lblHosgeldin.Text = "İyi günler!";
+            else
+                lblHosgeldin.Text = "İyi günler, " + isim + "!";
         }
 
         private void BtnAdd_Click(object sender, EventArgs e)
