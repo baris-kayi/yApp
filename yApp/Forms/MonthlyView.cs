@@ -35,6 +35,12 @@ namespace yApp.Forms
         private List<HedefSatiri> hedefSatirlari = new List<HedefSatiri>();
         private string aktifYearMonth;
 
+        // Ayın verisi panelleri kurmadan önce tek blokta okunur: iki ayrı
+        // hata penceresi çıkmaz ve hedefler okunamadıysa satırlar hiç
+        // kurulmaz — böylece boş satırlar kayıtlı hedeflerin üzerine yazmaz.
+        private List<MonthlyTaskItem> aylikGorevler = new List<MonthlyTaskItem>();
+        private List<GoalService.GoalItem> aylikHedefler;   // null: okunamadı
+
         public MonthlyView()
         {
             InitializeComponent();
@@ -57,11 +63,32 @@ namespace yApp.Forms
             };
         }
 
+        // Gösterilen ayın görevlerini ve hedeflerini okur. Paneller çizilmeden
+        // önce çağrılır; okuma başarısızsa hata bir kez gösterilir.
+        private void VeriYukle()
+        {
+            string yearMonth = gosterilenAy.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+
+            List<MonthlyTaskItem> gorevler = null;
+            List<GoalService.GoalItem> hedefler = null;
+
+            bool okundu = DatabaseUi.Try(this, "This month could not be loaded.",
+                () =>
+                {
+                    gorevler = MonthlyTaskService.GetMonthlyTasks(yearMonth);
+                    hedefler = GoalService.GetGoals(yearMonth);
+                });
+
+            aylikGorevler = gorevler ?? new List<MonthlyTaskItem>();
+            aylikHedefler = okundu ? hedefler : null;
+        }
+
         // Sol ve sağ panel her zaman aynı ayı göstermeli — tek giriş noktası.
         private void AyDegistir(int fark)
         {
             HedefleriKaydet();
             gosterilenAy = gosterilenAy.AddMonths(fark);
+            VeriYukle();
 
             leftPanel.Controls.Clear();
             BuildLeftPanel();
@@ -104,6 +131,7 @@ namespace yApp.Forms
 
             this.ResumeLayout();
 
+            VeriYukle();
             BuildLeftPanel();
             BuildRightPanel();
         }
@@ -115,7 +143,7 @@ namespace yApp.Forms
             DateTime bugun = DateTime.Today;
             DateTime gosterilen = new DateTime(gosterilenAy.Year, gosterilenAy.Month, 1);
             CultureInfo trCulture = new CultureInfo("en-US");
-            string yearMonth = gosterilen.ToString("yyyy-MM");
+            string yearMonth = gosterilen.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 
             // ── SOL PANEL ARKA PLANI ─────────────────
             //leftPanel.BackColor = Color.FromArgb(108, 120, 104);
@@ -191,7 +219,7 @@ namespace yApp.Forms
             takvimCard.Controls.Add(btnSonrakiAy);
 
             // ── AYLIK GÖREVLER ───────────────────────
-            var gorevler = MonthlyTaskService.GetMonthlyTasks(yearMonth);
+            var gorevler = aylikGorevler;
 
             // ── TAKVİM IZGARASI ──────────────────────
             CalendarPanel takvim = new CalendarPanel();
@@ -453,9 +481,25 @@ namespace yApp.Forms
 
             // Kaydedilmiş hedefleri yükle
             aktifYearMonth = gosterilenAy.ToString("yyyy-MM", CultureInfo.InvariantCulture);
-            List<GoalService.GoalItem> kayitliHedefler =
-                GoalService.GetGoals(aktifYearMonth);
             hedefSatirlari.Clear();
+
+            // Hedefler okunamadıysa satır kurulmuyor. Kurulsaydı boş satırlar
+            // odak değişiminde kaydedilip kayıtlı hedeflerin üzerine yazardı.
+            if (aylikHedefler == null)
+            {
+                Label lblOkunamadi = new Label();
+                lblOkunamadi.Text = "Your monthly goals could not be loaded.\r\n"
+                    + "Nothing was changed — close this window and try again.";
+                lblOkunamadi.Font = new Font("Segoe UI", 10);
+                lblOkunamadi.ForeColor = Theme.MonthlySubText;
+                lblOkunamadi.Location = new Point(20, 20);
+                lblOkunamadi.AutoSize = true;
+                icPanel.Controls.Add(lblOkunamadi);
+                icPanel.Height = 80;
+                return;
+            }
+
+            List<GoalService.GoalItem> kayitliHedefler = aylikHedefler;
 
             // 15 satır başlangıç
             int satirSayisi = Math.Max(15, kayitliHedefler.Count + 1);

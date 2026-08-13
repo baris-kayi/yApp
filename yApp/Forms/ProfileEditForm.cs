@@ -135,7 +135,14 @@ namespace yApp.Forms
 
         private void MevcutProfilYukle()
         {
-            string[] profil = LibraryService.GetProfile();
+            // Kayıtlı profil okunamazsa alanlar boş kalır ama form açılır;
+            // önceden hata yapıcıdan yukarı gidiyor ve pencere hiç görünmüyordu.
+            string[] profil = null;
+            DatabaseUi.Try(this, "Your saved profile could not be loaded.",
+                () => profil = LibraryService.GetProfile());
+
+            if (profil == null) return;
+
             txtFirstName.Text = profil[0];
             txtLastName.Text = profil[1];
         }

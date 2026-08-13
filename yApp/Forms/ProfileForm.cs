@@ -388,17 +388,39 @@ namespace yApp.Forms
             if (icerikPanel == null) return;
             icerikPanel.Controls.Clear();
 
+            // Kitaplar ve filmler tek blokta okunur; hem sekme içeriği hem de
+            // istatistikler aynı listelerden beslenir. Önceden kitaplar iki kez
+            // okunuyor, okuma hatası da yakalanmıyordu.
+            List<BookItem> kitaplar = null;
+            List<MovieItem> filmler = null;
+
+            bool okundu = DatabaseUi.Try(this, "Your library could not be loaded.",
+                () =>
+                {
+                    kitaplar = LibraryService.GetBooks(secilenYil);
+                    filmler = LibraryService.GetMovies(secilenYil);
+                });
+
+            if (!okundu)
+            {
+                // "Henüz kitap yok" yazmak yanıltıcı olurdu — kayıtlar yerinde.
+                icerikPanel.Controls.Add(OrtaMesaj(
+                    "Your library could not be loaded.\nNothing was changed — try again.", 180));
+
+                if (lblKitapSayisi != null) lblKitapSayisi.Text = "— Books";
+                if (lblFilmSayisi != null) lblFilmSayisi.Text = "— Movies & Shows";
+                return;
+            }
+
             if (aktifSekme == "Books")
-                KitaplariYukle();
+                KitaplariYukle(kitaplar);
             else
-                FilmleriYukle();
+                FilmleriYukle(filmler);
 
             // İstatistikler sadece bitirilenleri sayar —
             // "okumak istediklerim" listesi bu sayıya girmemeli.
-            int okunanKitap = LibraryService.GetBooks(secilenYil)
-                .Count(k => k.Status == "Completed");
-            int izlenenFilm = LibraryService.GetMovies(secilenYil)
-                .Count(f => f.Status == "Completed");
+            int okunanKitap = kitaplar.Count(k => k.Status == "Completed");
+            int izlenenFilm = filmler.Count(f => f.Status == "Completed");
 
             if (lblKitapSayisi != null)
                 lblKitapSayisi.Text = okunanKitap + " Books";
@@ -406,20 +428,24 @@ namespace yApp.Forms
                 lblFilmSayisi.Text = izlenenFilm + " Movies & Shows";
         }
 
-        private void KitaplariYukle()
+        // İçerik panelinin ortasında duran bilgi yazısı.
+        private Label OrtaMesaj(string metin, int solKenar)
         {
-            List<BookItem> kitaplar = LibraryService.GetBooks(secilenYil);
+            Label lbl = new Label();
+            lbl.Text = metin;
+            lbl.Font = new Font("Segoe UI", 11);
+            lbl.ForeColor = Theme.SubText;
+            lbl.Location = new Point(solKenar, 150);
+            lbl.AutoSize = true;
+            return lbl;
+        }
 
+        private void KitaplariYukle(List<BookItem> kitaplar)
+        {
             if (kitaplar.Count == 0)
             {
-                Label lblBos = new Label();
-                lblBos.Text = "No books added yet.\nClick '+ Add Book' to get started!";
-                lblBos.Font = new Font("Segoe UI", 11);
-                lblBos.ForeColor = Theme.SubText;
-                lblBos.Location = new Point(200, 150);
-                lblBos.AutoSize = true;
-                lblBos.TextAlign = ContentAlignment.MiddleCenter;
-                icerikPanel.Controls.Add(lblBos);
+                icerikPanel.Controls.Add(OrtaMesaj(
+                    "No books added yet.\nClick '+ Add Book' to get started!", 200));
                 return;
             }
 
@@ -546,19 +572,12 @@ namespace yApp.Forms
             return kart;
         }
 
-        private void FilmleriYukle()
+        private void FilmleriYukle(List<MovieItem> filmler)
         {
-            List<MovieItem> filmler = LibraryService.GetMovies(secilenYil);
-
             if (filmler.Count == 0)
             {
-                Label lblBos = new Label();
-                lblBos.Text = "No movies or shows added yet.\nClick '+ Add Movie' to get started!";
-                lblBos.Font = new Font("Segoe UI", 11);
-                lblBos.ForeColor = Theme.SubText;
-                lblBos.Location = new Point(180, 150);
-                lblBos.AutoSize = true;
-                icerikPanel.Controls.Add(lblBos);
+                icerikPanel.Controls.Add(OrtaMesaj(
+                    "No movies or shows added yet.\nClick '+ Add Movie' to get started!", 180));
                 return;
             }
 
@@ -713,10 +732,14 @@ namespace yApp.Forms
 
         private void ProfilYukle()
         {
-            string[] profil = LibraryService.GetProfile();
+            // Ad okunamazsa varsayılan başlık kalır, form yine açılır.
+            string[] profil = null;
+            DatabaseUi.Try(this, "Your profile could not be loaded.",
+                () => profil = LibraryService.GetProfile());
+
             if (lblIsim != null)
             {
-                string isim = profil[0] + " " + profil[1];
+                string isim = profil == null ? "" : profil[0] + " " + profil[1];
                 lblIsim.Text = isim.Trim() == "" ? "Your Name" : isim.Trim();
             }
         }

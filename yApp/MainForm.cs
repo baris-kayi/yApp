@@ -202,6 +202,23 @@ namespace yApp.Forms
 
             int kolonGenisligi = (contentPanel.Width - 30) / 7;
 
+            // Yedi günün görevleri tek blokta okunur. Gün gün okunsaydı
+            // veritabanı okunamadığında kullanıcı yedi ayrı hata penceresiyle
+            // karşılaşırdı; ayrıca hatada hafta boş ama düzgün çizilir.
+            List<yappItem>[] gunlukGorevler = new List<yappItem>[7];
+            bool gorevlerOkundu = DatabaseUi.Try(this, "Your tasks could not be loaded.",
+                () =>
+                {
+                    for (int g = 0; g < 7; g++)
+                        gunlukGorevler[g] = TaskService.GetTasksByDay(haftaBaslangic.AddDays(g));
+                });
+
+            if (!gorevlerOkundu)
+            {
+                for (int g = 0; g < 7; g++)
+                    gunlukGorevler[g] = new List<yappItem>();
+            }
+
             for (int i = 0; i < 7; i++)
             {
                 DateTime gun = haftaBaslangic.AddDays(i);
@@ -282,7 +299,7 @@ namespace yApp.Forms
                 gunPanel.Controls.Add(gorevlerPanel);
 
                 // Görevleri yükle
-                List<yappItem> gorevler = TaskService.GetTasksByDay(gun);
+                List<yappItem> gorevler = gunlukGorevler[i];
                 int gorevY = 8;
 
                 foreach (yappItem gorev in gorevler)
@@ -440,8 +457,12 @@ namespace yApp.Forms
 
         private void HosgeldinGuncelle()
         {
-            string[] profil = LibraryService.GetProfile();
-            string isim = profil[0].Trim();
+            // Profil okunamazsa selamlama isimsiz kalır, pencere yine açılır.
+            string[] profil = null;
+            DatabaseUi.Try(this, "Your profile could not be loaded.",
+                () => profil = LibraryService.GetProfile());
+
+            string isim = profil == null ? "" : profil[0].Trim();
 
             if (string.IsNullOrEmpty(isim))
                 lblHosgeldin.Text = "Good day!";
