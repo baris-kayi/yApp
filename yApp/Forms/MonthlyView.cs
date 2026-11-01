@@ -83,6 +83,29 @@ namespace yApp.Forms
             aylikHedefler = okundu ? hedefler : null;
         }
 
+        // Sol paneli, aylık görevleri yeniden okuyarak çizer.
+        //
+        // Plan eklendikten/silindikten sonra yalnızca BuildLeftPanel
+        // çağrılıyordu; panel elindeki eski listeyle çizildiği için yeni plan
+        // görünmüyor, silinen plan ekranda kalıyordu.
+        //
+        // Hedeflere dokunulmaz: onlar sağ panelde açık duran satırlardan
+        // besleniyor, buradan yeniden okumak kullanıcının yazdığını geri alırdı.
+        private void SolPaneliYenile()
+        {
+            List<MonthlyTaskItem> gorevler = null;
+
+            DatabaseUi.Try(this, "This month's plans could not be loaded.",
+                () => gorevler = MonthlyTaskService.GetMonthlyTasks(
+                    gosterilenAy.ToString("yyyy-MM", CultureInfo.InvariantCulture)));
+
+            // Okuma başarısızsa eldeki liste korunur: hata kullanıcıya zaten
+            // gösterildi, paneli boşaltmak durumu daha da belirsiz yapardı.
+            if (gorevler != null) aylikGorevler = gorevler;
+
+            BuildLeftPanel();
+        }
+
         // Sol ve sağ panel her zaman aynı ayı göstermeli — tek giriş noktası.
         private void AyDegistir(int fark)
         {
@@ -90,7 +113,6 @@ namespace yApp.Forms
             gosterilenAy = gosterilenAy.AddMonths(fark);
             VeriYukle();
 
-            leftPanel.Controls.Clear();
             BuildLeftPanel();
 
             rightPanel.Controls.Clear();
@@ -303,8 +325,7 @@ namespace yApp.Forms
                 {
                     if (form.ShowDialog() == DialogResult.OK)
                     {
-                        leftPanel.Controls.Clear();
-                        BuildLeftPanel();
+                        SolPaneliYenile();
                     }
                 }
             };
@@ -352,8 +373,7 @@ namespace yApp.Forms
                         && DatabaseUi.Try(this, "The plan could not be deleted.",
                             () => MonthlyTaskService.DeleteMonthlyTask(gorevKopyasi.Id)))
                     {
-                        leftPanel.Controls.Clear();
-                        BuildLeftPanel();
+                        SolPaneliYenile();
                     }
                 };
 
@@ -365,8 +385,7 @@ namespace yApp.Forms
                     {
                         if (form.ShowDialog() == DialogResult.OK)
                         {
-                            leftPanel.Controls.Clear();
-                            BuildLeftPanel();
+                            SolPaneliYenile();
                         }
                     }
                 };
