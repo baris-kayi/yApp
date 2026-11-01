@@ -230,7 +230,6 @@ namespace yApp.Forms
 
             // Gün kolonları gezinme çubuğunun altından başlar.
             int kolonUst = 52;
-            BuildWeekNav(haftaBaslangic, enUs);
 
             // Yedi günün görevleri tek blokta okunur. Gün gün okunsaydı
             // veritabanı okunamadığında kullanıcı yedi ayrı hata penceresiyle
@@ -249,10 +248,29 @@ namespace yApp.Forms
                     gunlukGorevler[g] = new List<yappItem>();
             }
 
+            // Haftanın ilerlemesi okunan listeden sayılıyor; ek sorgu yok.
+            // Tekrarlayan görev haftada kaç güne düşüyorsa o kadar sayılır:
+            // ölçülen şey o haftanın iş yükü.
+            int haftaToplam = 0;
+            int haftaBiten = 0;
+            for (int g = 0; g < 7; g++)
+            {
+                haftaToplam += gunlukGorevler[g].Count;
+                foreach (yappItem gorev in gunlukGorevler[g])
+                    if (gorev.IsCompleted) haftaBiten++;
+            }
+
+            BuildWeekNav(haftaBaslangic, enUs, haftaBiten, haftaToplam);
+
             for (int i = 0; i < 7; i++)
             {
                 DateTime gun = haftaBaslangic.AddDays(i);
                 bool bugunMu = gun.Date == bugun.Date;
+
+                int gunToplam = gunlukGorevler[i].Count;
+                int gunBiten = 0;
+                foreach (yappItem g in gunlukGorevler[i])
+                    if (g.IsCompleted) gunBiten++;
 
                 // ── GÜN KOLONU ──────────────────────────
                 Panel gunPanel = new Panel();
@@ -320,6 +338,22 @@ namespace yApp.Forms
                     baslikPanel.Controls.Add(lblBugun);
                 }
 
+                // Günün sayacı. Görev yoksa yazılmıyor: boş kolonda "0/0"
+                // gürültüden başka bir şey değil.
+                if (gunToplam > 0)
+                {
+                    Label lblSayac = new Label();
+                    lblSayac.Text = gunBiten + "/" + gunToplam;
+                    lblSayac.Font = new Font("Segoe UI", 8, FontStyle.Bold);
+                    lblSayac.ForeColor = bugunMu
+                        ? Color.White
+                        : Theme.DayHeaderText;
+                    lblSayac.Size = new Size(60, 16);
+                    lblSayac.Location = new Point(gunPanel.Width - 66, 36);
+                    lblSayac.TextAlign = ContentAlignment.MiddleRight;
+                    baslikPanel.Controls.Add(lblSayac);
+                }
+
                 // ── GÖREVLER PANELİ ──────────────────────
                 Panel gorevlerPanel = new Panel();
                 gorevlerPanel.Location = new Point(0, 65);
@@ -347,7 +381,8 @@ namespace yApp.Forms
         // Görev takvimden herhangi bir güne eklenebiliyordu ama görünüm her
         // zaman içinde bulunulan haftayı çiziyordu: başka bir haftaya eklenen
         // göreve ulaşmanın yolu yoktu.
-        private void BuildWeekNav(DateTime haftaBaslangic, CultureInfo kultur)
+        private void BuildWeekNav(DateTime haftaBaslangic, CultureInfo kultur,
+            int biten, int toplam)
         {
             Panel navPanel = new Panel();
             navPanel.Location = new Point(10, 8);
@@ -376,6 +411,8 @@ namespace yApp.Forms
                 grupX + 38 + etiketGenisligi + 6, navPanel);
             btnSonraki.Click += (s, e) => HaftaDegistir(1);
 
+            IlerlemeGoster(navPanel, biten, toplam);
+
             // "This Week" yalnızca başka bir haftaya bakılırken anlamlı.
             if (haftaBaslangic == HaftaBasi(DateTime.Today)) return;
 
@@ -395,6 +432,48 @@ namespace yApp.Forms
                 BuildWeekView();
             };
             navPanel.Controls.Add(btnBuHafta);
+        }
+
+        // Haftanın sağ ucundaki ilerleme çubuğu. TaskCompletions gün gün
+        // tamamlanmayı zaten tutuyordu ama hiçbir yerde gösterilmiyordu.
+        private void IlerlemeGoster(Panel navPanel, int biten, int toplam)
+        {
+            // Görev yoksa gösterilecek bir ilerleme de yok.
+            if (toplam == 0) return;
+
+            int genislik = 160;
+            int x = navPanel.Width - genislik;
+
+            Label lblSayi = new Label();
+            lblSayi.Text = biten + " of " + toplam + " done";
+            lblSayi.Font = new Font("Segoe UI", 8);
+            lblSayi.ForeColor = Theme.SubText;
+            lblSayi.Size = new Size(genislik, 14);
+            lblSayi.Location = new Point(x, 3);
+            lblSayi.TextAlign = ContentAlignment.MiddleRight;
+            navPanel.Controls.Add(lblSayi);
+
+            Panel yuva = new Panel();
+            yuva.Size = new Size(genislik, 6);
+            yuva.Location = new Point(x, 21);
+            yuva.BackColor = Theme.Card;
+            navPanel.Controls.Add(yuva);
+
+            // Bir görev bile bitmişse çubuk görünsün diye en az 2 piksel.
+            int dolu = biten == 0
+                ? 0
+                : Math.Max(2, genislik * biten / toplam);
+
+            if (dolu > 0)
+            {
+                Panel doluParca = new Panel();
+                doluParca.Size = new Size(dolu, 6);
+                doluParca.Location = new Point(0, 0);
+                doluParca.BackColor = biten == toplam
+                    ? Theme.Accent
+                    : Theme.TaskAccent;
+                yuva.Controls.Add(doluParca);
+            }
         }
 
         private Button HaftaOkButonu(string yazi, int x, Panel sahip)
