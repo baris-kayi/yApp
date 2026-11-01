@@ -27,6 +27,9 @@ namespace yApp.Forms
         private Timer saatTimer;
         private Label lblHosgeldin;
 
+        // Haftalık görünümde gösterilen haftanın pazartesisi.
+        private DateTime gosterilenHaftaBasi = HaftaBasi(DateTime.Today);
+
         public MainForm()
         {
             InitializeComponent();
@@ -193,14 +196,17 @@ namespace yApp.Forms
             contentPanel.Controls.Clear();
 
             DateTime bugun = DateTime.Today;
-            int fark = (int)bugun.DayOfWeek - (int)DayOfWeek.Monday;
-            if (fark < 0) fark += 7;
-            DateTime haftaBaslangic = bugun.AddDays(-fark);
+            DateTime haftaBaslangic = gosterilenHaftaBasi;
+            CultureInfo enUs = new CultureInfo("en-US");
 
             string[] gunIsimleri = { "Monday", "Tuesday", "Wednesday",
                 "Thursday", "Friday", "Saturday", "Sunday" };
 
             int kolonGenisligi = (contentPanel.Width - 30) / 7;
+
+            // Gün kolonları gezinme çubuğunun altından başlar.
+            int kolonUst = 52;
+            BuildWeekNav(haftaBaslangic, enUs);
 
             // Yedi günün görevleri tek blokta okunur. Gün gün okunsaydı
             // veritabanı okunamadığında kullanıcı yedi ayrı hata penceresiyle
@@ -226,8 +232,9 @@ namespace yApp.Forms
 
                 // ── GÜN KOLONU ──────────────────────────
                 Panel gunPanel = new Panel();
-                gunPanel.Location = new Point(i * kolonGenisligi + 10, 10);
-                gunPanel.Size = new Size(kolonGenisligi - 5, contentPanel.Height - 30);
+                gunPanel.Location = new Point(i * kolonGenisligi + 10, kolonUst);
+                gunPanel.Size = new Size(kolonGenisligi - 5,
+                    contentPanel.Height - kolonUst - 20);
                 gunPanel.BackColor = bugunMu
                     ? Color.FromArgb(240, 248, 255) //59, 130, 246
                     : Color.White;
@@ -266,8 +273,7 @@ namespace yApp.Forms
 
                 // Tarih
                 Label lblTarih = new Label();
-                lblTarih.Text = gun.ToString("dd MMM",
-                    new CultureInfo("en-US"));
+                lblTarih.Text = gun.ToString("dd MMM", enUs);
                 lblTarih.Font = new Font("Georgia", 13, FontStyle.Bold);
                 lblTarih.ForeColor = bugunMu
                     ? Color.White
@@ -310,6 +316,91 @@ namespace yApp.Forms
                     gorevY += gorevKart.Height + 6;
                 }
             }
+        }
+
+        // Hafta gezinme çubuğu — gün kolonlarının üstünde durur.
+        //
+        // Görev takvimden herhangi bir güne eklenebiliyordu ama görünüm her
+        // zaman içinde bulunulan haftayı çiziyordu: başka bir haftaya eklenen
+        // göreve ulaşmanın yolu yoktu.
+        private void BuildWeekNav(DateTime haftaBaslangic, CultureInfo kultur)
+        {
+            Panel navPanel = new Panel();
+            navPanel.Location = new Point(10, 8);
+            navPanel.Size = new Size(contentPanel.Width - 30, 36);
+            navPanel.BackColor = Theme.Background;
+            contentPanel.Controls.Add(navPanel);
+
+            int etiketGenisligi = 210;
+            int grupGenisligi = 32 + 6 + etiketGenisligi + 6 + 32;
+            int grupX = (navPanel.Width - grupGenisligi) / 2;
+
+            Button btnOnceki = HaftaOkButonu("‹", grupX, navPanel);
+            btnOnceki.Click += (s, e) => HaftaDegistir(-1);
+
+            Label lblHafta = new Label();
+            lblHafta.Text = haftaBaslangic.ToString("dd MMM", kultur) + "  –  "
+                + haftaBaslangic.AddDays(6).ToString("dd MMM yyyy", kultur);
+            lblHafta.Font = new Font("Georgia", 13, FontStyle.Bold);
+            lblHafta.ForeColor = Theme.Text;
+            lblHafta.Size = new Size(etiketGenisligi, 30);
+            lblHafta.Location = new Point(grupX + 38, 3);
+            lblHafta.TextAlign = ContentAlignment.MiddleCenter;
+            navPanel.Controls.Add(lblHafta);
+
+            Button btnSonraki = HaftaOkButonu("›",
+                grupX + 38 + etiketGenisligi + 6, navPanel);
+            btnSonraki.Click += (s, e) => HaftaDegistir(1);
+
+            // "This Week" yalnızca başka bir haftaya bakılırken anlamlı.
+            if (haftaBaslangic == HaftaBasi(DateTime.Today)) return;
+
+            Button btnBuHafta = new Button();
+            btnBuHafta.Text = "This Week";
+            btnBuHafta.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnBuHafta.Size = new Size(100, 30);
+            btnBuHafta.Location = new Point(grupX + grupGenisligi + 14, 3);
+            btnBuHafta.FlatStyle = FlatStyle.Flat;
+            btnBuHafta.FlatAppearance.BorderSize = 0;
+            btnBuHafta.BackColor = Theme.Accent;
+            btnBuHafta.ForeColor = Color.White;
+            btnBuHafta.Cursor = Cursors.Hand;
+            btnBuHafta.Click += (s, e) =>
+            {
+                gosterilenHaftaBasi = HaftaBasi(DateTime.Today);
+                BuildWeekView();
+            };
+            navPanel.Controls.Add(btnBuHafta);
+        }
+
+        private Button HaftaOkButonu(string yazi, int x, Panel sahip)
+        {
+            Button btn = new Button();
+            btn.Text = yazi;
+            btn.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            btn.Size = new Size(32, 30);
+            btn.Location = new Point(x, 3);
+            btn.FlatStyle = FlatStyle.Flat;
+            btn.FlatAppearance.BorderSize = 0;
+            btn.BackColor = Theme.Card;
+            btn.ForeColor = Theme.Accent;
+            btn.Cursor = Cursors.Hand;
+            sahip.Controls.Add(btn);
+            return btn;
+        }
+
+        // Verilen günün içinde bulunduğu haftanın pazartesisi.
+        private static DateTime HaftaBasi(DateTime gun)
+        {
+            int fark = (int)gun.DayOfWeek - (int)DayOfWeek.Monday;
+            if (fark < 0) fark += 7;
+            return gun.Date.AddDays(-fark);
+        }
+
+        private void HaftaDegistir(int fark)
+        {
+            gosterilenHaftaBasi = gosterilenHaftaBasi.AddDays(fark * 7);
+            BuildWeekView();
         }
 
         // gun: kartın gösterildiği gün. Tekrarlayan görevlerde tamamlanma
@@ -472,7 +563,13 @@ namespace yApp.Forms
 
         private void BtnAdd_Click(object sender, EventArgs e)
         {
-            using (AddTaskForm form = new AddTaskForm())
+            // Takvim bakılan haftadan bir gün açsın; başka bir haftadayken
+            // görev eklemek için önce o haftaya dönmek gerekmesin.
+            DateTime acilisGunu = gosterilenHaftaBasi == HaftaBasi(DateTime.Today)
+                ? DateTime.Today
+                : gosterilenHaftaBasi;
+
+            using (AddTaskForm form = new AddTaskForm(acilisGunu))
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {
