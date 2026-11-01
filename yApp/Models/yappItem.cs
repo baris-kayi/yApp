@@ -19,5 +19,10 @@ namespace yApp.Models
         public bool IsRecurring { get; set; }
         public string RecurringPattern { get; set; }
         public DateTime? CompletedDate { get; set; }
+
+        // Tekrarlayan görevin geçerli olduğu aralık. StartDate'ten önce
+        // görev yoktur; EndDate boşsa süresizdir.
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
     }
 }

@@ -503,7 +503,11 @@ namespace yApp.Forms
             btnSil.Click += (s, e) =>
             {
                 DialogResult sonuc = MessageBox.Show(
-                    "Delete this task?",
+                    gorev.IsRecurring
+                        ? "Delete this repeating task?"
+                          + "\n\nIt will be removed from every day "
+                          + "it repeats on."
+                        : "Delete this task?",
                     "Confirm",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);

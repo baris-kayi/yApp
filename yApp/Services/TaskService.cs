@@ -27,10 +27,12 @@ namespace yApp.Services
                 string query = @"
                     INSERT INTO Tasks
                         (Title, Description, IsCompleted, CreatedDate, DueDate,
-                         TaskType, IsRecurring, RecurringPattern, CompletedDate)
+                         TaskType, IsRecurring, RecurringPattern, CompletedDate,
+                         StartDate, EndDate)
                     VALUES
                         (@Title, @Description, 0, @CreatedDate, @DueDate,
-                         @TaskType, @IsRecurring, @RecurringPattern, NULL)";
+                         @TaskType, @IsRecurring, @RecurringPattern, NULL,
+                         @StartDate, @EndDate)";
 
                 using (SQLiteTransaction tran = conn.BeginTransaction())
                 {
@@ -45,6 +47,8 @@ namespace yApp.Services
                             cmd.Parameters.AddWithValue("@TaskType", task.TaskType);
                             cmd.Parameters.AddWithValue("@IsRecurring", task.IsRecurring ? 1 : 0);
                             cmd.Parameters.AddWithValue("@RecurringPattern", task.RecurringPattern ?? "");
+                            cmd.Parameters.AddWithValue("@StartDate", GunMetni(task.StartDate));
+                            cmd.Parameters.AddWithValue("@EndDate", GunMetni(task.EndDate));
                             cmd.ExecuteNonQuery();
                         }
                     }
@@ -56,7 +60,9 @@ namespace yApp.Services
 
         // Belirli bir güne ait görevleri getir.
         // Tekrarlamayan görev planlandığı günde (DueDate), tekrarlayan görev
-        // hafta gününe göre (RecurringPattern) listelenir.
+        // hafta gününe göre (RecurringPattern) listelenir. Tekrar deseni tek
+        // satırda virgülle ayrılmış durduğu için gün adı listede aranır;
+        // StartDate/EndDate de görevi kendi aralığıyla sınırlar.
         // IsCompleted, o güne ait TaskCompletions kaydından okunur — böylece
         // tekrarlayan bir görev her hafta bağımsız olarak tamamlanabilir.
         public static List<yappItem> GetTasksByDay(DateTime gun)
@@ -71,7 +77,13 @@ namespace yApp.Services
                             WHERE c.TaskId = t.Id AND c.Date = @Gun) AS TamamlandiMi
                     FROM Tasks t
                     WHERE (t.IsRecurring = 0 AND DATE(t.DueDate) = @Gun)
-                       OR (t.IsRecurring = 1 AND t.RecurringPattern = @GunAdi)
+                       OR (t.IsRecurring = 1
+                           AND (',' || t.RecurringPattern || ',')
+                               LIKE ('%,' || @GunAdi || ',%')
+                           AND (t.StartDate IS NULL OR t.StartDate = ''
+                                OR t.StartDate <= @Gun)
+                           AND (t.EndDate IS NULL OR t.EndDate = ''
+                                OR t.EndDate >= @Gun))
                     ORDER BY t.CreatedDate ASC";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
@@ -164,6 +176,8 @@ namespace yApp.Services
             item.RecurringPattern = reader["RecurringPattern"].ToString();
             item.DueDate = TarihOku(reader["DueDate"]);
             item.CompletedDate = TarihOku(reader["CompletedDate"]);
+            item.StartDate = TarihOku(reader["StartDate"]);
+            item.EndDate = TarihOku(reader["EndDate"]);
             return item;
         }
 
@@ -182,6 +196,13 @@ namespace yApp.Services
                 return tarih;
 
             return null;
+        }
+
+        // Boş tarih veritabanında boş metin olarak durur; DueDate ve
+        // StartDate/EndDate karşılaştırmaları bu biçime dayanıyor.
+        private static string GunMetni(DateTime? gun)
+        {
+            return gun.HasValue ? GunAnahtari(gun.Value) : "";
         }
 
         private static string GunAnahtari(DateTime gun)

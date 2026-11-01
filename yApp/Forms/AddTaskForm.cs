@@ -21,6 +21,9 @@ namespace yApp.Forms
         private Panel pnlCalendar;
         //private Panel pnlRecurring;
         private Label lblSecilenGun;
+        private Label lblTakvim;
+        private CheckBox chkBitis;
+        private DateTimePicker dtpBitis;
         private RoundedButton btnSave;
 
         private DateTime secilenTarih = DateTime.Today;
@@ -168,7 +171,7 @@ namespace yApp.Forms
             this.Controls.Add(sagPanel);
 
             // Seçilen gün göstergesi
-            Label lblTakvim = new Label();
+            lblTakvim = new Label();
             lblTakvim.Text = "SELECT DATE";
             lblTakvim.Font = new Font("Segoe UI", 7, FontStyle.Bold);
             lblTakvim.ForeColor = Theme.SubText;
@@ -193,6 +196,33 @@ namespace yApp.Forms
             sagPanel.Controls.Add(pnlCalendar);
 
             BuildCalendar();
+
+            // ── BİTİŞ GÜNÜ (yalnızca tekrarlayan görevde) ──
+            // Takvimde seçilen gün tekrarlayan görevde başlangıç sayılıyor.
+            // Bitiş isteğe bağlı; boş bırakılırsa görev süresiz tekrarlar.
+            chkBitis = new CheckBox();
+            chkBitis.Text = "Ends on";
+            chkBitis.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            chkBitis.ForeColor = Theme.Text;
+            chkBitis.BackColor = Theme.Background;
+            chkBitis.Location = new Point(5, 325);
+            chkBitis.Size = new Size(85, 24);
+            chkBitis.Visible = false;
+            chkBitis.CheckedChanged += (s, e) => dtpBitis.Enabled = chkBitis.Checked;
+            sagPanel.Controls.Add(chkBitis);
+
+            dtpBitis = new DateTimePicker();
+            dtpBitis.Font = new Font("Segoe UI", 9);
+            // Short biçim sistem yereline göre yazıyor; arayüzün geri kalanı
+            // İngilizce olduğu için yerelden bağımsız bir biçim kullanılıyor.
+            dtpBitis.Format = DateTimePickerFormat.Custom;
+            dtpBitis.CustomFormat = "dd.MM.yyyy";
+            dtpBitis.Location = new Point(95, 325);
+            dtpBitis.Size = new Size(170, 24);
+            dtpBitis.Value = DateTime.Today.AddMonths(3);
+            dtpBitis.Enabled = false;
+            dtpBitis.Visible = false;
+            sagPanel.Controls.Add(dtpBitis);
 
             // ── AYIRICI ──────────────────────────────
             Panel ayirici = new Panel();
@@ -342,6 +372,11 @@ namespace yApp.Forms
             bool isChecked = chkIsRecurring.Checked;
             lblRecurringDays.Visible = isChecked;
             clbRecurringDays.Visible = isChecked;
+
+            // Takvimdeki gün tekrarlayan görevde başlangıç günü oluyor.
+            lblTakvim.Text = isChecked ? "STARTS ON" : "SELECT DATE";
+            chkBitis.Visible = isChecked;
+            dtpBitis.Visible = isChecked;
         }
 
         private void ClbRecurringDays_ItemCheck(object sender, ItemCheckEventArgs e)
@@ -389,6 +424,14 @@ namespace yApp.Forms
                 return;
             }
 
+            if (chkIsRecurring.Checked && chkBitis.Checked
+                && dtpBitis.Value.Date < secilenTarih)
+            {
+                MessageBox.Show("The end date cannot be before the start date.",
+                    "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             List<yappItem> eklenecekler = new List<yappItem>();
 
             if (chkIsRecurring.Checked)
@@ -410,18 +453,22 @@ namespace yApp.Forms
                         "Thursday", "Friday", "Saturday", "Sunday"
                     };
 
-                foreach (string gun in gunler)
-                {
-                    yappItem task = new yappItem();
-                    task.Title = txtTitle.Text.Trim();
-                    task.Description = txtDescription.Text.Trim();
-                    task.TaskType = "Weekly";
-                    task.IsRecurring = true;
-                    task.RecurringPattern = gun;
-                    task.CreatedDate = DateTime.Now;
-                    task.DueDate = null;   // hafta gününe bağlı, tek bir günü yok
-                    eklenecekler.Add(task);
-                }
+                // Tekrarlayan görev tek satır; günler virgülle ayrılıyor.
+                // Önceden her gün için ayrı kayıt yazılıyordu: "Every Day"
+                // yedi görev üretiyor, birini silmek diğer altısını bırakıyordu.
+                yappItem task = new yappItem();
+                task.Title = txtTitle.Text.Trim();
+                task.Description = txtDescription.Text.Trim();
+                task.TaskType = "Weekly";
+                task.IsRecurring = true;
+                task.RecurringPattern = string.Join(",", gunler);
+                task.CreatedDate = DateTime.Now;
+                task.DueDate = null;   // hafta gününe bağlı, tek bir günü yok
+                task.StartDate = secilenTarih;
+                task.EndDate = chkBitis.Checked
+                    ? (DateTime?)dtpBitis.Value.Date
+                    : null;
+                eklenecekler.Add(task);
             }
             else
             {

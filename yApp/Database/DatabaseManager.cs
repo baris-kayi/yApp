@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Globalization;
 using System.IO;
@@ -102,6 +103,8 @@ namespace yApp.Database
                 TablolariOlustur(conn);
                 TamamlanmaKayitlariniTasi(conn);
                 PlanlananTarihiTasi(conn);
+                TekrarAraligiSutunlariniEkle(conn);
+                TekrarlayanGorevleriBirlestir(conn);
                 EskiHedefDosyalariniTasi(conn);
             });
         }
@@ -121,6 +124,11 @@ namespace yApp.Database
             // DueDate:     görevin planlandığı gün (yyyy-MM-dd). Tekrarlayan
             //              görevlerde boştur — onlar RecurringPattern ile
             //              hafta gününe bağlanır.
+            // RecurringPattern: tekrarlayan görevin hafta günleri, virgülle
+            //              ayrılmış ("Monday,Thursday") — MonthlyTasks.Days
+            //              ile aynı biçim.
+            // StartDate /  tekrarlayan görevin geçerli olduğu aralık;
+            // EndDate:     EndDate boşsa süresizdir.
             Calistir(conn, @"
                 CREATE TABLE IF NOT EXISTS Tasks (
                     Id               INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -132,7 +140,9 @@ namespace yApp.Database
                     TaskType         TEXT NOT NULL,
                     IsRecurring      INTEGER DEFAULT 0,
                     RecurringPattern TEXT,
-                    CompletedDate    TEXT
+                    CompletedDate    TEXT,
+                    StartDate        TEXT,
+                    EndDate          TEXT
                 );");
 
             // Bir görevin HANGİ GÜN tamamlandığını tutar.
@@ -256,6 +266,197 @@ namespace yApp.Database
             Calistir(conn, "UPDATE Tasks SET DueDate = '' WHERE IsRecurring = 1;");
 
             AyarYaz(conn, "DueDateIsSchedule", "1");
+        }
+
+        // StartDate/EndDate eski veritabanlarına sonradan eklenir;
+        // CREATE TABLE IF NOT EXISTS var olan tabloya sütun eklemez.
+        private static void TekrarAraligiSutunlariniEkle(SQLiteConnection conn)
+        {
+            SutunEkle(conn, "Tasks", "StartDate");
+            SutunEkle(conn, "Tasks", "EndDate");
+        }
+
+        private static void SutunEkle(SQLiteConnection conn, string tablo, string sutun)
+        {
+            if (SutunVarMi(conn, tablo, sutun)) return;
+            Calistir(conn, "ALTER TABLE " + tablo + " ADD COLUMN " + sutun + " TEXT;");
+        }
+
+        private static bool SutunVarMi(SQLiteConnection conn, string tablo, string sutun)
+        {
+            using (SQLiteCommand cmd = new SQLiteCommand(
+                "PRAGMA table_info(" + tablo + ");", conn))
+            using (SQLiteDataReader reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    if (string.Equals(reader["name"].ToString(), sutun,
+                            StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        // Tekrarlayan görev eskiden her hafta günü için ayrı satırdı:
+        // "Every Day" yedi kayıt üretiyor, birini silmek diğer altısını
+        // bırakıyordu. Artık tek satır, günler RecurringPattern'da virgülle
+        // ayrılıyor. Aynı başlık + açıklamaya sahip tekrarlayan satırlar tek
+        // görevin günleri sayılıp birleştirilir.
+        private static void TekrarlayanGorevleriBirlestir(SQLiteConnection conn)
+        {
+            if (AyarOku(conn, "RecurringMerged") == "1") return;
+
+            // Başlangıç günü olmayan görev geçmişteki her haftada görünürdü.
+            // Elimizdeki en eski iz oluşturma tarihi.
+            Calistir(conn, @"
+                UPDATE Tasks SET StartDate = DATE(CreatedDate)
+                WHERE IsRecurring = 1 AND (StartDate IS NULL OR StartDate = '');");
+
+            // Daha eski bir tamamlanma kaydı varsa başlangıcı oraya çek;
+            // yoksa o gün görev görünmez olur ve geçmiş kayıp sanılırdı.
+            Calistir(conn, @"
+                UPDATE Tasks SET StartDate =
+                    (SELECT MIN(c.Date) FROM TaskCompletions c
+                     WHERE c.TaskId = Tasks.Id)
+                WHERE IsRecurring = 1
+                  AND (SELECT MIN(c.Date) FROM TaskCompletions c
+                       WHERE c.TaskId = Tasks.Id) < StartDate;");
+
+            using (SQLiteTransaction tran = conn.BeginTransaction())
+            {
+                foreach (List<int> grup in TekrarGruplari(conn, tran))
+                    GrubuBirlestir(conn, tran, grup);
+
+                tran.Commit();
+            }
+
+            AyarYaz(conn, "RecurringMerged", "1");
+        }
+
+        // Tekrarlayan satırları başlık + açıklamaya göre gruplar.
+        // Tek satırlık gruplar da döner: desenleri yine normalleştirilir.
+        private static List<List<int>> TekrarGruplari(
+            SQLiteConnection conn, SQLiteTransaction tran)
+        {
+            Dictionary<string, List<int>> grupIndeksi =
+                new Dictionary<string, List<int>>();
+            List<List<int>> gruplar = new List<List<int>>();
+
+            using (SQLiteCommand cmd = new SQLiteCommand(@"
+                SELECT Id, Title, IFNULL(Description, '') AS Aciklama
+                FROM Tasks WHERE IsRecurring = 1 ORDER BY Id", conn, tran))
+            using (SQLiteDataReader reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string anahtar = reader["Title"] + "\u0001" + reader["Aciklama"];
+
+                    List<int> grup;
+                    if (!grupIndeksi.TryGetValue(anahtar, out grup))
+                    {
+                        grup = new List<int>();
+                        grupIndeksi[anahtar] = grup;
+                        gruplar.Add(grup);
+                    }
+                    grup.Add(Convert.ToInt32(reader["Id"]));
+                }
+            }
+            return gruplar;
+        }
+
+        // Grubun ilk satırı kalır; günler ve tamamlanma kayıtları ona
+        // toplanıp diğer satırlar silinir.
+        private static void GrubuBirlestir(
+            SQLiteConnection conn, SQLiteTransaction tran, List<int> idler)
+        {
+            int kalan = idler[0];
+            List<string> gunler = new List<string>();
+            string enErken = null;
+
+            foreach (int id in idler)
+            {
+                using (SQLiteCommand cmd = new SQLiteCommand(@"
+                    SELECT IFNULL(RecurringPattern, '') AS Desen,
+                           IFNULL(StartDate, '') AS Baslangic
+                    FROM Tasks WHERE Id = @Id", conn, tran))
+                {
+                    cmd.Parameters.AddWithValue("@Id", id);
+                    using (SQLiteDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (!reader.Read()) continue;
+
+                        foreach (string gun in reader["Desen"].ToString().Split(','))
+                        {
+                            string temiz = gun.Trim();
+                            if (temiz.Length > 0 && !gunler.Contains(temiz))
+                                gunler.Add(temiz);
+                        }
+
+                        string baslangic = reader["Baslangic"].ToString();
+                        if (baslangic.Length > 0 && (enErken == null
+                                || string.CompareOrdinal(baslangic, enErken) < 0))
+                            enErken = baslangic;
+                    }
+                }
+            }
+
+            using (SQLiteCommand cmd = new SQLiteCommand(@"
+                UPDATE Tasks SET RecurringPattern = @Desen, StartDate = @Baslangic
+                WHERE Id = @Id", conn, tran))
+            {
+                cmd.Parameters.AddWithValue("@Desen", HaftaSirasinaDiz(gunler));
+                cmd.Parameters.AddWithValue("@Baslangic", enErken ?? "");
+                cmd.Parameters.AddWithValue("@Id", kalan);
+                cmd.ExecuteNonQuery();
+            }
+
+            for (int i = 1; i < idler.Count; i++)
+            {
+                // Tamamlanma kayıtları kalan satıra geçer. Aynı güne iki kayıt
+                // düşerse UNIQUE kısıtı nedeniyle atlanır; artanı siliyoruz.
+                using (SQLiteCommand cmd = new SQLiteCommand(@"
+                    UPDATE OR IGNORE TaskCompletions SET TaskId = @Kalan
+                    WHERE TaskId = @Eski", conn, tran))
+                {
+                    cmd.Parameters.AddWithValue("@Kalan", kalan);
+                    cmd.Parameters.AddWithValue("@Eski", idler[i]);
+                    cmd.ExecuteNonQuery();
+                }
+
+                using (SQLiteCommand cmd = new SQLiteCommand(
+                    "DELETE FROM TaskCompletions WHERE TaskId = @Eski", conn, tran))
+                {
+                    cmd.Parameters.AddWithValue("@Eski", idler[i]);
+                    cmd.ExecuteNonQuery();
+                }
+
+                using (SQLiteCommand cmd = new SQLiteCommand(
+                    "DELETE FROM Tasks WHERE Id = @Eski", conn, tran))
+                {
+                    cmd.Parameters.AddWithValue("@Eski", idler[i]);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        private static readonly string[] haftaGunleri =
+        {
+            "Monday", "Tuesday", "Wednesday",
+            "Thursday", "Friday", "Saturday", "Sunday"
+        };
+
+        private static string HaftaSirasinaDiz(List<string> gunler)
+        {
+            List<string> sirali = new List<string>();
+            foreach (string gun in haftaGunleri)
+                if (gunler.Contains(gun)) sirali.Add(gun);
+
+            // Tanımadığımız bir değer varsa kaybetmeyelim.
+            foreach (string gun in gunler)
+                if (!sirali.Contains(gun)) sirali.Add(gun);
+
+            return string.Join(",", sirali);
         }
 
         // hedefler_YYYY_MM.json dosyalarını Goals tablosuna aktarır.
