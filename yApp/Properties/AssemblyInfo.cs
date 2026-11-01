@@ -5,6 +5,10 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
+// Testler servis ve veritabani siniflarina dogrudan erisir;
+// hepsi internal oldugu icin ayri derlemeye acilmasi gerekiyor.
+[assembly: InternalsVisibleTo("yApp.Tests")]
+
 [assembly: AssemblyTitle("yApp")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]

@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    yApp eski biçimli (packages.config) bir proje; test projesi SDK biçiminde
+    çünkü depoda nuget.exe yok ve PackageReference hem Visual Studio'da hem
+    "dotnet test" ile geri yükleme gerektirmeden çalışıyor.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>yApp.Tests</AssemblyName>
+    <RootNamespace>yApp.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.6.1" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.6.1" />
+    <!-- Yerel SQLite ara katmanının (SQLite.Interop.dll) test çıktısına
+         kopyalanması için gerekli. -->
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\yApp\yApp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- CalendarPanel bir Panel türevi; ızgara matematiği için gerekli. -->
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+</Project>

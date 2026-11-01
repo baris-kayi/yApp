@@ -32,6 +32,26 @@ msbuild yApp.sln -p:Configuration=Release
 Tek bağımlılık `System.Data.SQLite`; `packages.config` üzerinden NuGet'ten
 gelir. Çıktı: `yApp/bin/Release/yApp.exe`.
 
+## Testler
+
+`yApp.Tests` veri katmanını kapsar: şema taşımaları, görev sorguları,
+yedekleme, hedefler, aylık planlar ve kütüphane. Arayüz test edilmez.
+
+Visual Studio'da **Test Explorer** (Ctrl+R, A) ya da komut satırından:
+
+```
+msbuild yApp.sln -restore -p:Configuration=Debug
+vstest.console yApp.Tests\bin\Debug\net472\yApp.Tests.dll
+```
+
+`dotnet test` **çalışmaz**: .NET SDK eski biçimli `yApp.csproj`'u
+derleyemiyor (`GenerateResource` için x86 .NET Framework görev ana
+makinesi gerekiyor). Derleme Visual Studio'nun MSBuild'iyle yapılmalı.
+
+Her test `YAPP_DATA_DIR` ile kendi geçici klasöründe çalışır; gerçek
+veritabanına dokunulmaz. Ortam değişkeni süreç genelinde olduğu için
+testler bilerek sırayla koşar (`[assembly: DoNotParallelize]`).
+
 ## Veri
 
 Veritabanı `%AppData%\yApp\taskflow.db` dosyasıdır. Uygulama klasöründe
