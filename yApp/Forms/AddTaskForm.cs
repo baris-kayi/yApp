@@ -418,7 +418,8 @@ namespace yApp.Forms
                     task.TaskType = "Weekly";
                     task.IsRecurring = true;
                     task.RecurringPattern = gun;
-                    task.CreatedDate = PazartesiGunuBul(gun);
+                    task.CreatedDate = DateTime.Now;
+                    task.DueDate = null;   // hafta gününe bağlı, tek bir günü yok
                     eklenecekler.Add(task);
                 }
             }
@@ -430,7 +431,8 @@ namespace yApp.Forms
                 task.TaskType = "Daily";
                 task.IsRecurring = false;
                 task.RecurringPattern = "";
-                task.CreatedDate = secilenTarih;
+                task.CreatedDate = DateTime.Now;
+                task.DueDate = secilenTarih;
                 eklenecekler.Add(task);
             }
 
@@ -443,26 +445,5 @@ namespace yApp.Forms
             this.Close();
         }
 
-        private DateTime PazartesiGunuBul(string gunAdi)
-        {
-            Dictionary<string, DayOfWeek> gunler =
-                new Dictionary<string, DayOfWeek>
-            {
-                { "Monday", DayOfWeek.Monday },
-                { "Tuesday", DayOfWeek.Tuesday },
-                { "Wednesday", DayOfWeek.Wednesday },
-                { "Thursday", DayOfWeek.Thursday },
-                { "Friday", DayOfWeek.Friday },
-                { "Saturday", DayOfWeek.Saturday },
-                { "Sunday", DayOfWeek.Sunday }
-            };
-
-            if (!gunler.ContainsKey(gunAdi)) return DateTime.Today;
-
-            DayOfWeek hedefGun = gunler[gunAdi];
-            DateTime tarih = DateTime.Today;
-            int fark = ((int)hedefGun - (int)tarih.DayOfWeek + 7) % 7;
-            return tarih.AddDays(fark);
-        }
     }
 }

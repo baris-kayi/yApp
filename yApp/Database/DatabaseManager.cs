@@ -101,6 +101,7 @@ namespace yApp.Database
             {
                 TablolariOlustur(conn);
                 TamamlanmaKayitlariniTasi(conn);
+                PlanlananTarihiTasi(conn);
                 EskiHedefDosyalariniTasi(conn);
             });
         }
@@ -116,6 +117,10 @@ namespace yApp.Database
                     Value TEXT
                 );");
 
+            // CreatedDate: görevin oluşturulduğu an (yyyy-MM-dd HH:mm:ss).
+            // DueDate:     görevin planlandığı gün (yyyy-MM-dd). Tekrarlayan
+            //              görevlerde boştur — onlar RecurringPattern ile
+            //              hafta gününe bağlanır.
             Calistir(conn, @"
                 CREATE TABLE IF NOT EXISTS Tasks (
                     Id               INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -230,6 +235,27 @@ namespace yApp.Database
                   AND CompletedDate IS NOT NULL AND CompletedDate <> '';");
 
             AyarYaz(conn, "CompletionsMigrated", "1");
+        }
+
+        // CreatedDate eskiden iki iş birden yapıyordu: hem oluşturma zamanıydı
+        // hem de görevin hangi gün gösterileceğini belirliyordu. Planlanan gün
+        // artık DueDate'te tutuluyor; eski satırlar CreatedDate'ten doldurulur.
+        private static void PlanlananTarihiTasi(SQLiteConnection conn)
+        {
+            if (AyarOku(conn, "DueDateIsSchedule") == "1") return;
+
+            // Tekrarlamayan görev CreatedDate'in gününde gösteriliyordu.
+            // Eski sürümlerden kalan dolu DueDate değerleri de üzerine yazılır;
+            // görevin gerçekte göründüğü gün CreatedDate'ti.
+            Calistir(conn, @"
+                UPDATE Tasks SET DueDate = DATE(CreatedDate)
+                WHERE IsRecurring = 0;");
+
+            // Tekrarlayan görev tek bir güne değil hafta gününe bağlı,
+            // planlanan tarihi yok.
+            Calistir(conn, "UPDATE Tasks SET DueDate = '' WHERE IsRecurring = 1;");
+
+            AyarYaz(conn, "DueDateIsSchedule", "1");
         }
 
         // hedefler_YYYY_MM.json dosyalarını Goals tablosuna aktarır.

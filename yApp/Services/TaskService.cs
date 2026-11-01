@@ -55,6 +55,8 @@ namespace yApp.Services
         }
 
         // Belirli bir güne ait görevleri getir.
+        // Tekrarlamayan görev planlandığı günde (DueDate), tekrarlayan görev
+        // hafta gününe göre (RecurringPattern) listelenir.
         // IsCompleted, o güne ait TaskCompletions kaydından okunur — böylece
         // tekrarlayan bir görev her hafta bağımsız olarak tamamlanabilir.
         public static List<yappItem> GetTasksByDay(DateTime gun)
@@ -68,7 +70,7 @@ namespace yApp.Services
                            (SELECT COUNT(*) FROM TaskCompletions c
                             WHERE c.TaskId = t.Id AND c.Date = @Gun) AS TamamlandiMi
                     FROM Tasks t
-                    WHERE (t.IsRecurring = 0 AND DATE(t.CreatedDate) = @Gun)
+                    WHERE (t.IsRecurring = 0 AND DATE(t.DueDate) = @Gun)
                        OR (t.IsRecurring = 1 AND t.RecurringPattern = @GunAdi)
                     ORDER BY t.CreatedDate ASC";
 

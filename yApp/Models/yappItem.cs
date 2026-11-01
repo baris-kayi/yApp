@@ -12,8 +12,9 @@ namespace yApp.Models
         public string Title { get; set; }
         public string Description { get; set; }
         public bool IsCompleted { get; set; }
-        public DateTime CreatedDate { get; set; }
-        public DateTime? DueDate { get; set; }
+        public DateTime CreatedDate { get; set; }     // görev ne zaman oluşturuldu
+        public DateTime? DueDate { get; set; }        // hangi güne planlandı
+                                                      // (tekrarlayan görevde null)
         public string TaskType { get; set; }
         public bool IsRecurring { get; set; }
         public string RecurringPattern { get; set; }
