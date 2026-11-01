@@ -122,6 +122,7 @@ namespace yApp.Forms
         private void BuildUI()
         {
             this.SuspendLayout();
+            AppIcon.Uygula(this);
             this.Text = "yApp — Monthly View";
             this.Size = new Size(1100, 720);
             this.MinimumSize = new Size(1100, 720);

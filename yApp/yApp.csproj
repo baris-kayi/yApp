@@ -12,6 +12,7 @@
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
+    <ApplicationIcon>yapp.ico</ApplicationIcon>
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
   </PropertyGroup>
@@ -72,6 +73,7 @@
   <ItemGroup>
     <Compile Include="Database\DatabaseException.cs" />
     <Compile Include="Database\DatabaseManager.cs" />
+    <Compile Include="Helpers\AppIcon.cs" />
     <Compile Include="Helpers\AppPaths.cs" />
     <Compile Include="Helpers\DatabaseUi.cs" />
     <Compile Include="Helpers\CalendarPanel.cs">
@@ -130,6 +132,7 @@
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Models\BookItem.cs" />
+    <Compile Include="Models\LibraryStatus.cs" />
     <Compile Include="Models\MovieItem.cs" />
     <Compile Include="Models\yappItem.cs" />
     <Compile Include="Program.cs" />
@@ -174,6 +177,7 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="yapp.ico" />
     <Content Include="yapp.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

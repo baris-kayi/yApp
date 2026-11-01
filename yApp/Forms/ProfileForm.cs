@@ -40,6 +40,7 @@ namespace yApp.Forms
         private void BuildUI()
         {
             this.SuspendLayout();
+            AppIcon.Uygula(this);
             this.Text = "Profile";
             this.Size = new Size(950, 680);
             this.MinimumSize = new Size(950, 680);
@@ -419,8 +420,8 @@ namespace yApp.Forms
 
             // İstatistikler sadece bitirilenleri sayar —
             // "okumak istediklerim" listesi bu sayıya girmemeli.
-            int okunanKitap = kitaplar.Count(k => k.Status == "Completed");
-            int izlenenFilm = filmler.Count(f => f.Status == "Completed");
+            int okunanKitap = kitaplar.Count(k => k.Status == LibraryStatus.Completed);
+            int izlenenFilm = filmler.Count(f => f.Status == LibraryStatus.Completed);
 
             if (lblKitapSayisi != null)
                 lblKitapSayisi.Text = okunanKitap + " Books";
@@ -513,8 +514,7 @@ namespace yApp.Forms
             cmbDurum.Size = new Size(130, 24);
             cmbDurum.Location = new Point(390, 15);
             cmbDurum.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbDurum.Items.AddRange(new object[]
-                { "Want to Read", "Reading", "Completed" });
+            cmbDurum.Items.AddRange(LibraryStatus.Books);
             cmbDurum.SelectedItem = kitap.Status;
             cmbDurum.BackColor = Color.White;
             cmbDurum.SelectedIndexChanged += (s, e) =>
@@ -652,8 +652,7 @@ namespace yApp.Forms
             cmbDurum.Size = new Size(130, 24);
             cmbDurum.Location = new Point(390, 15);
             cmbDurum.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbDurum.Items.AddRange(new object[]
-                { "Want to Watch", "Watching", "Completed" });
+            cmbDurum.Items.AddRange(LibraryStatus.Movies);
             cmbDurum.SelectedItem = film.Status;
             cmbDurum.BackColor = Color.White;
             cmbDurum.SelectedIndexChanged += (s, e) =>

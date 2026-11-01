@@ -32,6 +32,7 @@ namespace yApp.Forms
         private void BuildUI()
         {
             this.SuspendLayout();
+            AppIcon.Uygula(this);
             this.Text = "Add Movie / Show";
             this.Size = new Size(420, 420);
             this.MinimumSize = new Size(420, 420);
@@ -114,8 +115,7 @@ namespace yApp.Forms
             cmbStatus.Size = new Size(170, 28);
             cmbStatus.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbStatus.BackColor = Color.White;
-            cmbStatus.Items.AddRange(new object[]
-                { "Want to Watch", "Watching", "Completed" });
+            cmbStatus.Items.AddRange(LibraryStatus.Movies);
             cmbStatus.SelectedIndex = 0;
             this.Controls.Add(cmbStatus);
 
@@ -168,6 +168,11 @@ namespace yApp.Forms
             btnSave.BackColor = Theme.Header;
             btnSave.Click += BtnSave_Click;
             altPanel.Controls.Add(btnSave);
+
+            // Enter kaydeder, Esc kapatır: hiçbir pencerede klavye
+            // karşılığı yoktu.
+            this.AcceptButton = btnSave;
+            this.CancelButton = btnCancel;
 
             this.ResumeLayout();
         }

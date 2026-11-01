@@ -10,8 +10,8 @@ namespace yApp.Models
     {
         public int Id { get; set; }
         public string Title { get; set; }
-        public string Type { get; set; }   // "Film", "Dizi"
-        public string Status { get; set; } // "Watching", "Completed", "WantToWatch"
+        public string Type { get; set; }     // "Movie", "TV Show"
+        public string Status { get; set; }   // LibraryStatus.Movies
         public int Rating { get; set; }    // 1-5
         public int Year { get; set; }
     }

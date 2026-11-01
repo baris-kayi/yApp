@@ -32,6 +32,7 @@ namespace yApp.Forms
         private void BuildUI()
         {
             this.SuspendLayout();
+            AppIcon.Uygula(this);
             this.Text = "Add Book";
             this.Size = new Size(420, 400);
             this.MinimumSize = new Size(420, 400);
@@ -119,8 +120,7 @@ namespace yApp.Forms
             cmbStatus.Size = new Size(170, 28);
             cmbStatus.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbStatus.BackColor = Color.White;
-            cmbStatus.Items.AddRange(new object[]
-                { "Want to Read", "Reading", "Completed" });
+            cmbStatus.Items.AddRange(LibraryStatus.Books);
             cmbStatus.SelectedIndex = 0;
             this.Controls.Add(cmbStatus);
 
@@ -172,6 +172,11 @@ namespace yApp.Forms
             btnSave.BackColor = Theme.Header;
             btnSave.Click += BtnSave_Click;
             altPanel.Controls.Add(btnSave);
+
+            // Enter kaydeder, Esc kapatır: hiçbir pencerede klavye
+            // karşılığı yoktu.
+            this.AcceptButton = btnSave;
+            this.CancelButton = btnCancel;
 
             this.ResumeLayout();
         }

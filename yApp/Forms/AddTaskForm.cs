@@ -91,6 +91,7 @@ namespace yApp.Forms
         private void BuildUI()
         {
             this.SuspendLayout();
+            AppIcon.Uygula(this);
             this.Text = "Add Task";
             this.Size = new Size(560, 650);
             this.MinimumSize = new Size(560, 650);
@@ -308,6 +309,11 @@ namespace yApp.Forms
             btnSave.BackColor = Theme.Header;
             btnSave.Click += BtnSave_Click;
             altPanel.Controls.Add(btnSave);
+
+            // Enter kaydeder, Esc kapatır: hiçbir pencerede klavye
+            // karşılığı yoktu.
+            this.AcceptButton = btnSave;
+            this.CancelButton = btnCancel;
 
             this.ResumeLayout();
         }

@@ -86,6 +86,7 @@ namespace yApp.Forms
         private void BuildUI()
         {
             this.SuspendLayout();
+            AppIcon.Uygula(this);
             this.Text = "yApp";
             this.Size = new Size(1300, 750);
             this.MinimumSize = new Size(1300, 750);

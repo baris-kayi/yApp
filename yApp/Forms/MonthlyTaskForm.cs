@@ -84,6 +84,7 @@ namespace yApp.Forms
         private void BuildUI()
         {
             this.SuspendLayout();
+            AppIcon.Uygula(this);
             this.Text = "Add Monthly Plans";
             this.Size = new Size(440, 640);
             this.MinimumSize = new Size(440, 640);
@@ -266,6 +267,11 @@ namespace yApp.Forms
             btnSave.BackColor = Theme.MonthlyHeader;
             btnSave.Click += BtnSave_Click;
             this.Controls.Add(btnSave);
+
+            // Enter kaydeder, Esc kapatır: hiçbir pencerede klavye
+            // karşılığı yoktu.
+            this.AcceptButton = btnSave;
+            this.CancelButton = btnVazgec;
 
             this.ResumeLayout();
         }
