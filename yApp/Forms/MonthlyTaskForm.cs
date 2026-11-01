@@ -53,17 +53,25 @@ namespace yApp.Forms
                 txtTitle.Text = duzenlenecekGorev.Title;
 
                 Color mevcutRenk = ColorTranslator.FromHtml(duzenlenecekGorev.Color);
+                // Eski seçili daire yalnızca Tag'i sıfırlanıp yeniden
+                // çizdirilmiyordu: üzerindeki tik duruyor, iki renk birden
+                // seçili görünüyordu.
                 foreach (Control ctrl in pnlColorPicker.Controls)
                 {
-                    if (ctrl is Panel p && p.BackColor == mevcutRenk)
+                    Panel p = ctrl as Panel;
+                    if (p == null || p.BackColor != mevcutRenk) continue;
+
+                    if (secilenRenkPanel != null && secilenRenkPanel != p)
                     {
-                        if (secilenRenkPanel != null)
-                            secilenRenkPanel.Tag = false;
-                        p.Tag = true;
-                        secilenRenkPanel = p;
-                        secilenRenk = mevcutRenk;
-                        p.Invalidate();
+                        secilenRenkPanel.Tag = false;
+                        secilenRenkPanel.Invalidate();
                     }
+
+                    p.Tag = true;
+                    secilenRenkPanel = p;
+                    secilenRenk = mevcutRenk;
+                    p.Invalidate();
+                    break;
                 }
 
                 takvim.SelectedDays.Clear();
