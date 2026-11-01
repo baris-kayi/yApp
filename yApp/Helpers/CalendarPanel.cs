@@ -87,7 +87,7 @@ namespace yApp.Helpers
             HeaderForeColor = Theme.SubText;
             DayFont = new Font("Segoe UI", 8);
             DayLabelHeight = 0;
-            DayBackColor = Color.FromArgb(215, 222, 213);
+            DayBackColor = Theme.CalendarDay;
             DayForeColor = Theme.Text;
             TodayBackColor = Theme.Accent;
             TodayForeColor = Color.White;

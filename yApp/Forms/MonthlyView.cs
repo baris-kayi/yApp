@@ -168,13 +168,12 @@ namespace yApp.Forms
             string yearMonth = gosterilen.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 
             // ── SOL PANEL ARKA PLANI ─────────────────
-            //leftPanel.BackColor = Color.FromArgb(108, 120, 104);
 
             // ── TAKVİM KARTI ─────────────────────────
             Panel takvimCard = new Panel();
             takvimCard.Location = new Point(13, 15);
             //takvimCard.Size = new Size(leftPanel.Width - 20, takvimAlti); //430
-            takvimCard.BackColor = Color.FromArgb(245, 242, 235);
+            takvimCard.BackColor = Theme.MonthlyCard;
             takvimCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             leftPanel.Controls.Add(takvimCard);
 
@@ -193,7 +192,7 @@ namespace yApp.Forms
                 path.CloseAllFigures();
                 takvimCard.Region = new Region(path);
 
-                using (Pen pen = new Pen(Color.FromArgb(200, 195, 180), 1))
+                using (Pen pen = new Pen(Theme.Border, 1))
                     e.Graphics.DrawPath(pen, path);
             };
 
@@ -201,7 +200,7 @@ namespace yApp.Forms
             Label lblAy = new Label();
             lblAy.Text = gosterilen.ToString("MMMM yyyy", trCulture).ToUpper();
             lblAy.Font = new Font("Segoe UI", 13, FontStyle.Bold);
-            lblAy.ForeColor = Color.FromArgb(72, 83, 68);
+            lblAy.ForeColor = Theme.MonthlyInk;
             lblAy.Location = new Point(20, 10);
             lblAy.AutoSize = true;
             takvimCard.Controls.Add(lblAy);
@@ -220,8 +219,8 @@ namespace yApp.Forms
             btnOncekiAy.Location = new Point(420, 12);
             btnOncekiAy.FlatStyle = FlatStyle.Flat;
             btnOncekiAy.FlatAppearance.BorderSize = 0;
-            btnOncekiAy.BackColor = Color.FromArgb(200, 195, 180);
-            btnOncekiAy.ForeColor = Color.FromArgb(72, 83, 68);
+            btnOncekiAy.BackColor = Theme.Border;
+            btnOncekiAy.ForeColor = Theme.MonthlyInk;
             btnOncekiAy.Cursor = Cursors.Hand;
             btnOncekiAy.Click += (s, e) => AyDegistir(-1);
             takvimCard.Controls.Add(btnOncekiAy);
@@ -234,8 +233,8 @@ namespace yApp.Forms
             btnSonrakiAy.Location = new Point(460, 12);
             btnSonrakiAy.FlatStyle = FlatStyle.Flat;
             btnSonrakiAy.FlatAppearance.BorderSize = 0;
-            btnSonrakiAy.BackColor = Color.FromArgb(200, 195, 180);
-            btnSonrakiAy.ForeColor = Color.FromArgb(72, 83, 68);
+            btnSonrakiAy.BackColor = Theme.Border;
+            btnSonrakiAy.ForeColor = Theme.MonthlyInk;
             btnSonrakiAy.Cursor = Cursors.Hand;
             btnSonrakiAy.Click += (s, e) => AyDegistir(1);
             takvimCard.Controls.Add(btnSonrakiAy);
@@ -246,7 +245,7 @@ namespace yApp.Forms
             // ── TAKVİM IZGARASI ──────────────────────
             CalendarPanel takvim = new CalendarPanel();
             takvim.Location = new Point(baslangicX, baslangicY);
-            takvim.BackColor = Color.FromArgb(245, 242, 235);
+            takvim.BackColor = Theme.MonthlyCard;
             takvim.Month = gosterilen;
             takvim.CellSize = kareBoyutu;
             takvim.CellPadding = 4;
@@ -257,9 +256,9 @@ namespace yApp.Forms
             takvim.HeaderForeColor = Theme.MonthlySubText;
             takvim.DayFont = new Font("Segoe UI", 10);
             takvim.DayLabelHeight = 24;
-            takvim.DayBackColor = Color.FromArgb(232, 228, 218);
+            takvim.DayBackColor = Theme.MonthlyDay;
             takvim.DayForeColor = Theme.MonthlyInk;
-            takvim.TodayBackColor = Color.FromArgb(121, 134, 116);
+            takvim.TodayBackColor = Theme.MonthlyToday;
             takvim.SelectionMode = CalendarSelection.None;
 
             // Her günün altına o güne düşen görevlerin renkli noktaları
@@ -301,7 +300,7 @@ namespace yApp.Forms
             Panel cizgi = new Panel();
             cizgi.Location = new Point(15, takvimAlti + 20);
             cizgi.Size = new Size(leftPanel.Width - 60, 1);
-            cizgi.BackColor = Color.FromArgb(200, 195, 180);
+            cizgi.BackColor = Theme.Border;
             leftPanel.Controls.Add(cizgi);
 
             // Takvim kartının yüksekliğini değişken aylara göre dinamik ayarla
@@ -316,7 +315,7 @@ namespace yApp.Forms
             btnGorevEkle.Location = new Point(15, takvimAlti + 30);
             btnGorevEkle.FlatStyle = FlatStyle.Flat;
             btnGorevEkle.FlatAppearance.BorderSize = 0;
-            btnGorevEkle.BackColor = Color.FromArgb(121, 134, 116);
+            btnGorevEkle.BackColor = Theme.MonthlyToday;
             btnGorevEkle.ForeColor = Color.White;
             btnGorevEkle.Cursor = Cursors.Hand;
             btnGorevEkle.Click += (s, e) =>
@@ -351,7 +350,7 @@ namespace yApp.Forms
                 Label lblGorevAdi = new Label();
                 lblGorevAdi.Text = gorev.Title;
                 lblGorevAdi.Font = new Font("Segoe UI", 9);
-                lblGorevAdi.ForeColor = Color.FromArgb(72, 83, 68);
+                lblGorevAdi.ForeColor = Theme.MonthlyInk;
                 lblGorevAdi.Location = new Point(33, aciklamaY);
                 lblGorevAdi.AutoSize = true;
                 lblGorevAdi.Cursor = Cursors.Hand;
@@ -441,7 +440,7 @@ namespace yApp.Forms
             lblAltBaslik.Text = gosterilenAy.ToString("MMMM yyyy",
                 new System.Globalization.CultureInfo("en-US")).ToUpper();
             lblAltBaslik.Font = new Font("Palatino Linotype", 10, FontStyle.Bold | FontStyle.Italic);
-            lblAltBaslik.ForeColor = Color.FromArgb(45, 52, 54); // Mürekkep rengi tonu
+            lblAltBaslik.ForeColor = Theme.NoteSubInk; // Mürekkep rengi tonu
             lblAltBaslik.Location = new Point(260, 48);
             lblAltBaslik.AutoSize = true;
             rightPanel.Controls.Add(lblAltBaslik);
@@ -460,7 +459,7 @@ namespace yApp.Forms
             btnOncekiAySag.Location = new Point(20, 30);
             btnOncekiAySag.FlatStyle = FlatStyle.Flat;
             btnOncekiAySag.FlatAppearance.BorderSize = 0;
-            btnOncekiAySag.BackColor = Color.FromArgb(240, 235, 220);
+            btnOncekiAySag.BackColor = Theme.MonthlyNavButton;
             btnOncekiAySag.ForeColor = Theme.MonthlyInk;
             btnOncekiAySag.Cursor = Cursors.Hand;
             btnOncekiAySag.Click += (s, e) => AyDegistir(-1);
@@ -474,7 +473,7 @@ namespace yApp.Forms
             btnSonrakiAySag.Location = new Point(510, 30);
             btnSonrakiAySag.FlatStyle = FlatStyle.Flat;
             btnSonrakiAySag.FlatAppearance.BorderSize = 0;
-            btnSonrakiAySag.BackColor = Color.FromArgb(240, 235, 220);
+            btnSonrakiAySag.BackColor = Theme.MonthlyNavButton;
             btnSonrakiAySag.ForeColor = Theme.MonthlyInk;
             btnSonrakiAySag.Cursor = Cursors.Hand;
             btnSonrakiAySag.Click += (s, e) => AyDegistir(1);
@@ -486,7 +485,7 @@ namespace yApp.Forms
             scrollPanel.Location = new Point(10, 82);
             scrollPanel.Size = new Size(rightPanel.Width - 20, rightPanel.Height - 92);
             scrollPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            scrollPanel.BackColor = Color.FromArgb(255, 252, 240);
+            scrollPanel.BackColor = Theme.NotePaper;
             scrollPanel.AutoScroll = true;
             rightPanel.Controls.Add(scrollPanel);
 
@@ -494,7 +493,7 @@ namespace yApp.Forms
             Panel icPanel = new Panel();
             icPanel.Location = new Point(0, 0);
             icPanel.Width = scrollPanel.Width - 20;
-            icPanel.BackColor = Color.FromArgb(255, 252, 240);
+            icPanel.BackColor = Theme.NotePaper;
             icPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             scrollPanel.Controls.Add(icPanel);
 
@@ -543,7 +542,7 @@ namespace yApp.Forms
             Panel altCizgi = new Panel();
             altCizgi.Location = new Point(0, satirY + satirYuksekligi - 1);
             altCizgi.Size = new Size(icPanel.Width, 1);
-            altCizgi.BackColor = Color.FromArgb(180, 170, 140);
+            altCizgi.BackColor = Theme.NoteLine;
             altCizgi.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             icPanel.Controls.Add(altCizgi);
 
@@ -551,7 +550,7 @@ namespace yApp.Forms
             Label lblNo = new Label();
             lblNo.Text = (index + 1).ToString();
             lblNo.Font = new Font("Segoe UI", 8);
-            lblNo.ForeColor = Color.FromArgb(180, 170, 140);
+            lblNo.ForeColor = Theme.NoteLine;
             lblNo.Size = new Size(25, satirYuksekligi - 2);
             lblNo.Location = new Point(5, satirY + 2);
             lblNo.TextAlign = ContentAlignment.MiddleCenter;
@@ -563,10 +562,10 @@ namespace yApp.Forms
             txtHedef.Location = new Point(35, satirY + 6);
             txtHedef.Size = new Size(icPanel.Width - 75, 24);
             txtHedef.BorderStyle = BorderStyle.None;
-            txtHedef.BackColor = Color.FromArgb(255, 252, 240);
+            txtHedef.BackColor = Theme.NotePaper;
             txtHedef.ForeColor = tamamlandi
-                ? Color.FromArgb(150, 150, 150)
-                : Color.FromArgb(20, 20, 30);
+                ? Theme.NoteDone
+                : Theme.NoteInk;
             txtHedef.Text = metin;
             txtHedef.ReadOnly = tamamlandi;
             txtHedef.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -576,12 +575,12 @@ namespace yApp.Forms
             if (tamamlandi)
             {
                 txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Strikeout);
-                txtHedef.ForeColor = Color.FromArgb(150, 150, 150);
+                txtHedef.ForeColor = Theme.NoteDone;
             }
             else
             {
                 txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Regular);
-                txtHedef.ForeColor = Color.FromArgb(20, 20, 30);
+                txtHedef.ForeColor = Theme.NoteInk;
             }
 
             // Tik kutucuğu
@@ -602,8 +601,8 @@ namespace yApp.Forms
             {
                 bool isChecked = chkTamamla.Checked;
                 txtHedef.ForeColor = isChecked
-                    ? Color.FromArgb(150, 150, 150)
-                    : Color.FromArgb(20, 20, 30);
+                    ? Theme.NoteDone
+                    : Theme.NoteInk;
                 txtHedef.ReadOnly = isChecked;
 
                 if (isChecked)
@@ -680,7 +679,7 @@ namespace yApp.Forms
         {
             this.BackColor = Theme.Background;
             leftPanel.BackColor = Theme.Background;
-            rightPanel.BackColor = Color.FromArgb(255, 252, 240);
+            rightPanel.BackColor = Theme.NotePaper;
         }
     }
 

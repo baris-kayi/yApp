@@ -282,7 +282,7 @@ namespace yApp.Forms
             Panel altPanel = new Panel();
             altPanel.Location = new Point(0, 565);
             altPanel.Size = new Size(560, 55);
-            altPanel.BackColor = Color.FromArgb(220, 225, 218);
+            altPanel.BackColor = Theme.Card;
             this.Controls.Add(altPanel);
 
             // Cancel butonu
@@ -293,7 +293,7 @@ namespace yApp.Forms
             btnCancel.Location = new Point(15, 11);
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.FlatAppearance.BorderSize = 0;
-            btnCancel.BackColor = Color.FromArgb(220, 225, 218);
+            btnCancel.BackColor = Theme.Card;
             btnCancel.ForeColor = Theme.SubText;
             btnCancel.Cursor = Cursors.Hand;
             btnCancel.Click += (s, e) => this.Close();
@@ -371,7 +371,7 @@ namespace yApp.Forms
             takvim.HeaderFont = new Font("Segoe UI", 7, FontStyle.Bold);
             takvim.HeaderForeColor = Theme.SubText;
             takvim.DayFont = new Font("Segoe UI", 8);
-            takvim.DayBackColor = Color.FromArgb(215, 222, 213);
+            takvim.DayBackColor = Theme.CalendarDay;
             takvim.DayForeColor = Theme.Text;
             takvim.TodayBackColor = Theme.Accent;
             takvim.SelectedBackColor = Theme.Header;

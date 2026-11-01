@@ -68,7 +68,7 @@ namespace yApp.Forms
             solPanel = new Panel();
             solPanel.Location = new Point(0, 55);
             solPanel.Size = new Size(250, 625);
-            solPanel.BackColor = Color.FromArgb(220, 225, 218);
+            solPanel.BackColor = Theme.Card;
             this.Controls.Add(solPanel);
 
             BuildSolPanel();

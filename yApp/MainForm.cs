@@ -156,7 +156,7 @@ namespace yApp.Forms
             btnMonth.FlatStyle = FlatStyle.Flat;
             btnMonth.FlatAppearance.BorderSize = 2;
             btnMonth.FlatAppearance.BorderColor = Color.White;
-            btnMonth.BackColor = Color.FromArgb(108, 120, 104);//Transparent;
+            btnMonth.BackColor = Theme.Accent;
             btnMonth.ForeColor = Color.White;
             btnMonth.Cursor = Cursors.Hand;
             btnMonth.Click += BtnMonth_Click;
@@ -171,7 +171,7 @@ namespace yApp.Forms
             btnAdd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.FlatAppearance.BorderSize = 0;
-            btnAdd.BackColor = Color.FromArgb(108, 120, 104); //59, 130, 246
+            btnAdd.BackColor = Theme.Accent;
             btnAdd.ForeColor = Color.White;
             btnAdd.Cursor = Cursors.Hand;
             btnAdd.Click += BtnAdd_Click;
@@ -186,9 +186,9 @@ namespace yApp.Forms
             btnProfil.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnProfil.FlatStyle = FlatStyle.Flat;
             btnProfil.FlatAppearance.BorderSize = 3;
-            btnProfil.FlatAppearance.BorderColor = Color.FromArgb(252, 125, 2); 
+            btnProfil.FlatAppearance.BorderColor = Theme.Header; 
             btnProfil.BackColor = Color.Transparent;
-            btnProfil.ForeColor = Color.FromArgb(252, 125, 2); // 252, 120, 2
+            btnProfil.ForeColor = Theme.Header;
             btnProfil.Cursor = Cursors.Hand;
             btnProfil.Click += BtnProfil_Click;
             headerContainer.Controls.Add(btnProfil);
@@ -259,7 +259,7 @@ namespace yApp.Forms
                 gunPanel.Size = new Size(kolonGenisligi - 5,
                     contentPanel.Height - kolonUst - 20);
                 gunPanel.BackColor = bugunMu
-                    ? Color.FromArgb(240, 248, 255) //59, 130, 246
+                    ? Theme.TodayColumn
                     : Color.White;
                 gunPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
 
@@ -279,8 +279,8 @@ namespace yApp.Forms
                 baslikPanel.Dock = DockStyle.Top;
                 baslikPanel.Height = 60;
                 baslikPanel.BackColor = bugunMu
-                    ? Color.FromArgb(108, 120, 104) //clrYesil  //59, 130, 246
-                    : Color.FromArgb(148, 163, 184); //108, 120, 104
+                    ? Theme.Accent //clrYesil 
+                    : Theme.DayHeader;
                 gunPanel.Controls.Add(baslikPanel);
 
                 // Gün adı
@@ -289,7 +289,7 @@ namespace yApp.Forms
                 lblGunAdi.Font = new Font("Segoe UI", 10, FontStyle.Bold);
                 lblGunAdi.ForeColor = bugunMu
                     ? Color.White
-                    : Color.FromArgb(100, 100, 120);
+                    : Theme.TaskSubText;
                 lblGunAdi.Location = new Point(8, 8);
                 lblGunAdi.AutoSize = true;
                 baslikPanel.Controls.Add(lblGunAdi);
@@ -300,7 +300,7 @@ namespace yApp.Forms
                 lblTarih.Font = new Font("Georgia", 13, FontStyle.Bold);
                 lblTarih.ForeColor = bugunMu
                     ? Color.White
-                    : Color.FromArgb(60, 60, 80);
+                    : Theme.DayHeaderText;
                 lblTarih.Location = new Point(8, 26);
                 lblTarih.AutoSize = true;
                 baslikPanel.Controls.Add(lblTarih);
@@ -312,7 +312,7 @@ namespace yApp.Forms
                     lblBugun.Text = "TODAY";
                     lblBugun.Font = new Font("Segoe UI", 7, FontStyle.Bold);
                     lblBugun.ForeColor = Color.White;
-                    lblBugun.BackColor = Color.FromArgb(30, 41, 59);
+                    lblBugun.BackColor = Theme.TodayBadge;
                     lblBugun.AutoSize = true;
                     lblBugun.Location = new Point(kolonGenisligi - 70, 8);
                     lblBugun.Padding = new Padding(4, 2, 4, 2);
@@ -431,13 +431,13 @@ namespace yApp.Forms
         private Panel CreateDayTaskCard(yappItem gorev, DateTime gun, int genislik)
         {
             Color cardBg = gorev.IsCompleted
-                ? Color.FromArgb(245, 245, 248)
+                ? Theme.DoneCard
                 : Color.White;
             Color textColor = gorev.IsCompleted
                 ? Theme.TaskSubText
                 : Theme.Text;
             Color accentColor = gorev.IsCompleted
-                ? Color.FromArgb(180, 180, 200)
+                ? Theme.DoneAccent
                 : Theme.TaskAccent;
 
             Panel kart = new Panel();
@@ -458,7 +458,7 @@ namespace yApp.Forms
             solSerit.Size = new Size(4, 75);
             solSerit.Location = new Point(0, 0);
             solSerit.BackColor = gorev.IsCompleted
-                ? Color.FromArgb(180, 180, 200)
+                ? Theme.DoneAccent
                 : Theme.TaskAccent;
             kart.Controls.Add(solSerit);
 

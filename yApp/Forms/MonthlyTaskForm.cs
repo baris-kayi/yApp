@@ -242,7 +242,7 @@ namespace yApp.Forms
             btnVazgec.Location = new Point(20, 540);
             btnVazgec.FlatStyle = FlatStyle.Flat;
             btnVazgec.FlatAppearance.BorderSize = 0;
-            btnVazgec.FlatAppearance.MouseOverBackColor = Color.FromArgb(230, 225, 210);
+            btnVazgec.FlatAppearance.MouseOverBackColor = Theme.CardHover;
             btnVazgec.BackColor = Theme.Background;
             btnVazgec.ForeColor = Theme.MonthlySubText;
             btnVazgec.Cursor = Cursors.Hand;
@@ -290,7 +290,7 @@ namespace yApp.Forms
             takvim.HeaderFont = new Font("Segoe UI", 8, FontStyle.Bold);
             takvim.HeaderForeColor = Theme.MonthlyHeader;
             takvim.DayFont = new Font("Segoe UI", 9);
-            takvim.DayBackColor = Color.FromArgb(232, 228, 218);
+            takvim.DayBackColor = Theme.MonthlyDay;
             takvim.DayForeColor = Theme.MonthlyInk;
             takvim.TodayBackColor = Theme.MonthlyHeader;
             takvim.SelectedBackColor = secilenRenk;

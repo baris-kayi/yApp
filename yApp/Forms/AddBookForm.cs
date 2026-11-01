@@ -148,7 +148,7 @@ namespace yApp.Forms
             Panel altPanel = new Panel();
             altPanel.Location = new Point(0, 315);
             altPanel.Size = new Size(420, 55);
-            altPanel.BackColor = Color.FromArgb(220, 225, 218);
+            altPanel.BackColor = Theme.Card;
             this.Controls.Add(altPanel);
 
             Button btnCancel = new Button();
@@ -158,7 +158,7 @@ namespace yApp.Forms
             btnCancel.Location = new Point(15, 11);
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.FlatAppearance.BorderSize = 0;
-            btnCancel.BackColor = Color.FromArgb(220, 225, 218);
+            btnCancel.BackColor = Theme.Card;
             btnCancel.ForeColor = Theme.SubText;
             btnCancel.Cursor = Cursors.Hand;
             btnCancel.Click += (s, e) => this.Close();
