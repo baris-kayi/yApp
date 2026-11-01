@@ -1,1 +1,64 @@
 # yApp
+
+Haftalık görev takibini, aylık plan takvimini ve kişisel bir kitap/film
+kütüphanesini tek pencerede toplayan masaüstü uygulaması. Windows Forms ile
+yazıldı, verisini yerel bir SQLite dosyasında tutar.
+
+## Ekranlar
+
+**Haftalık görünüm** — haftanın yedi günü yan yana, bugünün kolonu vurgulu.
+Görev eklenir, tamamlanır, düzenlenir ve silinir; başlıktaki oklarla başka
+haftalara gidilir, "This Week" düğmesi bugüne döndürür. Tekrarlayan görev
+seçilen hafta günlerinde, başlangıç tarihinden itibaren ve varsa bitiş
+tarihine kadar görünür.
+
+**Aylık görünüm** — ayın takvimi ve her güne düşen planların renkli
+noktaları; sağ tarafta o aya ait hedef defteri. Hedefler satırdan
+çıkıldığında kendiliğinden kaydedilir.
+
+**Profil** — ad/soyad, yıl bazlı kitap ve film kütüphanesi; her kayıt için
+durum ve yıldız puanı. Üstteki sayaçlar yalnızca bitirilenleri sayar.
+
+## Derleme
+
+Visual Studio 2022 (veya tek başına MSBuild) ve .NET Framework 4.7.2
+yeterli.
+
+```
+nuget restore yApp.sln
+msbuild yApp.sln -p:Configuration=Release
+```
+
+Tek bağımlılık `System.Data.SQLite`; `packages.config` üzerinden NuGet'ten
+gelir. Çıktı: `yApp/bin/Release/yApp.exe`.
+
+## Veri
+
+Veritabanı `%AppData%\yApp\taskflow.db` dosyasıdır. Uygulama klasöründe
+değildir: orası "Clean Solution" ile silinebiliyor ve veriler kayboluyordu.
+
+`YAPP_DATA_DIR` ortam değişkeni verilirse veritabanı o klasörde aranır.
+Testlerde ayrı bir klasöre yönlendirmek için kullanılıyor.
+
+Şema her açılışta `DatabaseManager.InitializeDatabase` içinde kontrol
+edilir. Eski sürümlerden gelen taşımalar `SchemaInfo` tablosundaki
+bayraklarla bir kez çalışır.
+
+**Yedek:** uygulamanın içinde dışa aktarma yok. Yedek almak için
+`%AppData%\yApp\taskflow.db` dosyasını kopyalamak yeterli.
+
+## Kaynak düzeni
+
+```
+yApp/
+  Program.cs       açılış, veritabanı hazırlığı, yakalanmamış hata ağı
+  MainForm.cs      haftalık görünüm
+  Forms/           diğer pencereler
+  Services/        veritabanı işlemleri (görev, aylık plan, hedef, kütüphane)
+  Database/        bağlantı, şema, taşımalar ve hata çevirisi
+  Models/          veri sınıfları
+  Helpers/         tema, takvim ızgarası, yuvarlak buton, yollar, simge
+```
+
+Formlar arayüzü Designer ile değil kodla kurar; `*.Designer.cs` dosyaları
+yalnızca iskelet içerir.
