@@ -33,12 +33,22 @@ namespace yApp.Forms
         // Gece yarısını saatin tıkırtısından yakalamak için.
         private DateTime sonGorulenGun = DateTime.Today;
 
+        // Gezinme çubuğu ve gövde bir kez kuruluyor; arama kutusu her
+        // çizimde yeniden yaratılsaydı yazarken odak kaybolurdu.
+        private Panel navPanel;
+        private Panel bodyPanel;
+        private TextBox txtArama;
+        private string aramaMetni = "";
+
+        // Çubuğun her çizimde yenilenen parçaları.
+        private readonly List<Control> navGecici = new List<Control>();
+
         public MainForm()
         {
             InitializeComponent();
             BuildUI();
             ApplyTheme();
-            BuildWeekView();
+            GorunumuCiz();
             StartClock();
 
         }
@@ -80,7 +90,7 @@ namespace yApp.Forms
             if (buHaftadaydi)
                 gosterilenHaftaBasi = HaftaBasi(sonGorulenGun);
 
-            BuildWeekView();
+            GorunumuCiz();
         }
 
         private void BuildUI()
@@ -133,6 +143,91 @@ namespace yApp.Forms
 
             this.ResumeLayout();
             BuildHeader();
+            BuildContentCerceve();
+        }
+
+        // İçerik alanının kalıcı iskeleti: üstte gezinme çubuğu, altta
+        // her çizimde yenilenen gövde.
+        private void BuildContentCerceve()
+        {
+            navPanel = new Panel();
+            navPanel.Location = new Point(10, 8);
+            navPanel.Size = new Size(contentPanel.Width - 30, 36);
+            navPanel.BackColor = Theme.Background;
+            contentPanel.Controls.Add(navPanel);
+
+            Label lblAra = new Label();
+            lblAra.Text = "FIND";
+            lblAra.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblAra.ForeColor = Theme.SubText;
+            lblAra.Location = new Point(0, 12);
+            lblAra.AutoSize = true;
+            navPanel.Controls.Add(lblAra);
+
+            txtArama = new TextBox();
+            txtArama.Font = new Font("Segoe UI", 10);
+            txtArama.Location = new Point(34, 6);
+            txtArama.Size = new Size(170, 22);
+            txtArama.BorderStyle = BorderStyle.None;
+            txtArama.BackColor = Theme.Background;
+            txtArama.ForeColor = Theme.Text;
+            txtArama.TextChanged += (s, e) =>
+            {
+                aramaMetni = txtArama.Text;
+                GorunumuCiz();
+            };
+            txtArama.KeyDown += (s, e) =>
+            {
+                // Esc aramayı kapatıp haftaya döndürür.
+                if (e.KeyCode != Keys.Escape) return;
+                txtArama.Clear();
+                e.SuppressKeyPress = true;
+            };
+            navPanel.Controls.Add(txtArama);
+
+            Panel aramaCizgi = new Panel();
+            aramaCizgi.Location = new Point(34, 28);
+            aramaCizgi.Size = new Size(170, 1);
+            aramaCizgi.BackColor = Theme.Accent;
+            navPanel.Controls.Add(aramaCizgi);
+
+            bodyPanel = new Panel();
+            bodyPanel.Location = new Point(0, 52);
+            bodyPanel.Size = new Size(contentPanel.Width,
+                contentPanel.Height - 52);
+            bodyPanel.BackColor = Theme.Background;
+            contentPanel.Controls.Add(bodyPanel);
+        }
+
+        // Çubuğun geçici parçalarını kaldırır; arama kutusu kalır.
+        private void NavGeciciTemizle()
+        {
+            foreach (Control ctrl in navGecici)
+            {
+                navPanel.Controls.Remove(ctrl);
+                ctrl.Dispose();
+            }
+            navGecici.Clear();
+        }
+
+        private void NavEkle(Control ctrl)
+        {
+            navPanel.Controls.Add(ctrl);
+            navGecici.Add(ctrl);
+        }
+
+        // Arama kutusu doluysa sonuçlar, boşsa hafta çizilir.
+        private void GorunumuCiz()
+        {
+            NavGeciciTemizle();
+            bodyPanel.Controls.Clear();
+
+            CultureInfo enUs = new CultureInfo("en-US");
+
+            if (string.IsNullOrWhiteSpace(aramaMetni))
+                BuildWeekView(enUs);
+            else
+                BuildAramaSonuclari(enUs);
         }
 
         private void BuildHeader()
@@ -215,21 +310,15 @@ namespace yApp.Forms
             };
         }      
 
-        private void BuildWeekView()
+        private void BuildWeekView(CultureInfo enUs)
         {
-            contentPanel.Controls.Clear();
-
             DateTime bugun = DateTime.Today;
             DateTime haftaBaslangic = gosterilenHaftaBasi;
-            CultureInfo enUs = new CultureInfo("en-US");
 
             string[] gunIsimleri = { "Monday", "Tuesday", "Wednesday",
                 "Thursday", "Friday", "Saturday", "Sunday" };
 
-            int kolonGenisligi = (contentPanel.Width - 30) / 7;
-
-            // Gün kolonları gezinme çubuğunun altından başlar.
-            int kolonUst = 52;
+            int kolonGenisligi = (bodyPanel.Width - 30) / 7;
 
             // Yedi günün görevleri tek blokta okunur. Gün gün okunsaydı
             // veritabanı okunamadığında kullanıcı yedi ayrı hata penceresiyle
@@ -274,9 +363,9 @@ namespace yApp.Forms
 
                 // ── GÜN KOLONU ──────────────────────────
                 Panel gunPanel = new Panel();
-                gunPanel.Location = new Point(i * kolonGenisligi + 10, kolonUst);
+                gunPanel.Location = new Point(i * kolonGenisligi + 10, 0);
                 gunPanel.Size = new Size(kolonGenisligi - 5,
-                    contentPanel.Height - kolonUst - 20);
+                    bodyPanel.Height - 20);
                 gunPanel.BackColor = bugunMu
                     ? Theme.TodayColumn
                     : Color.White;
@@ -291,7 +380,7 @@ namespace yApp.Forms
                             gunPanel.Width - 1, gunPanel.Height);
                 };
 
-                contentPanel.Controls.Add(gunPanel);
+                bodyPanel.Controls.Add(gunPanel);
 
                 // ── GÜN BAŞLIĞI ─────────────────────────
                 Panel baslikPanel = new Panel();
@@ -384,17 +473,11 @@ namespace yApp.Forms
         private void BuildWeekNav(DateTime haftaBaslangic, CultureInfo kultur,
             int biten, int toplam)
         {
-            Panel navPanel = new Panel();
-            navPanel.Location = new Point(10, 8);
-            navPanel.Size = new Size(contentPanel.Width - 30, 36);
-            navPanel.BackColor = Theme.Background;
-            contentPanel.Controls.Add(navPanel);
-
             int etiketGenisligi = 210;
             int grupGenisligi = 32 + 6 + etiketGenisligi + 6 + 32;
             int grupX = (navPanel.Width - grupGenisligi) / 2;
 
-            Button btnOnceki = HaftaOkButonu("‹", grupX, navPanel);
+            Button btnOnceki = HaftaOkButonu("‹", grupX);
             btnOnceki.Click += (s, e) => HaftaDegistir(-1);
 
             Label lblHafta = new Label();
@@ -405,13 +488,13 @@ namespace yApp.Forms
             lblHafta.Size = new Size(etiketGenisligi, 30);
             lblHafta.Location = new Point(grupX + 38, 3);
             lblHafta.TextAlign = ContentAlignment.MiddleCenter;
-            navPanel.Controls.Add(lblHafta);
+            NavEkle(lblHafta);
 
             Button btnSonraki = HaftaOkButonu("›",
-                grupX + 38 + etiketGenisligi + 6, navPanel);
+                grupX + 38 + etiketGenisligi + 6);
             btnSonraki.Click += (s, e) => HaftaDegistir(1);
 
-            IlerlemeGoster(navPanel, biten, toplam);
+            IlerlemeGoster(biten, toplam);
 
             // "This Week" yalnızca başka bir haftaya bakılırken anlamlı.
             if (haftaBaslangic == HaftaBasi(DateTime.Today)) return;
@@ -429,14 +512,14 @@ namespace yApp.Forms
             btnBuHafta.Click += (s, e) =>
             {
                 gosterilenHaftaBasi = HaftaBasi(DateTime.Today);
-                BuildWeekView();
+                GorunumuCiz();
             };
-            navPanel.Controls.Add(btnBuHafta);
+            NavEkle(btnBuHafta);
         }
 
         // Haftanın sağ ucundaki ilerleme çubuğu. TaskCompletions gün gün
         // tamamlanmayı zaten tutuyordu ama hiçbir yerde gösterilmiyordu.
-        private void IlerlemeGoster(Panel navPanel, int biten, int toplam)
+        private void IlerlemeGoster(int biten, int toplam)
         {
             // Görev yoksa gösterilecek bir ilerleme de yok.
             if (toplam == 0) return;
@@ -451,13 +534,13 @@ namespace yApp.Forms
             lblSayi.Size = new Size(genislik, 14);
             lblSayi.Location = new Point(x, 3);
             lblSayi.TextAlign = ContentAlignment.MiddleRight;
-            navPanel.Controls.Add(lblSayi);
+            NavEkle(lblSayi);
 
             Panel yuva = new Panel();
             yuva.Size = new Size(genislik, 6);
             yuva.Location = new Point(x, 21);
             yuva.BackColor = Theme.Card;
-            navPanel.Controls.Add(yuva);
+            NavEkle(yuva);
 
             // Bir görev bile bitmişse çubuk görünsün diye en az 2 piksel.
             int dolu = biten == 0
@@ -476,7 +559,7 @@ namespace yApp.Forms
             }
         }
 
-        private Button HaftaOkButonu(string yazi, int x, Panel sahip)
+        private Button HaftaOkButonu(string yazi, int x)
         {
             Button btn = new Button();
             btn.Text = yazi;
@@ -488,8 +571,168 @@ namespace yApp.Forms
             btn.BackColor = Theme.Card;
             btn.ForeColor = Theme.Accent;
             btn.Cursor = Cursors.Hand;
-            sahip.Controls.Add(btn);
+            NavEkle(btn);
             return btn;
+        }
+
+        // ── ARAMA SONUÇLARI ──────────────────────────────────────
+
+        private void BuildAramaSonuclari(CultureInfo kultur)
+        {
+            string terim = aramaMetni.Trim();
+
+            List<yappItem> sonuclar = null;
+            bool okundu = DatabaseUi.Try(this, "The search could not be run.",
+                () => sonuclar = TaskService.SearchTasks(terim));
+
+            if (!okundu) sonuclar = new List<yappItem>();
+
+            Label lblOzet = new Label();
+            lblOzet.Text = sonuclar.Count == 0
+                ? "Nothing matches \"" + terim + "\""
+                : sonuclar.Count
+                  + (sonuclar.Count == 1 ? " match for \"" : " matches for \"")
+                  + terim + "\"";
+            lblOzet.Font = new Font("Georgia", 12, FontStyle.Bold);
+            lblOzet.ForeColor = Theme.Text;
+            lblOzet.Location = new Point(12, 4);
+            lblOzet.AutoSize = true;
+            bodyPanel.Controls.Add(lblOzet);
+
+            Panel liste = new Panel();
+            liste.Location = new Point(10, 36);
+            liste.Size = new Size(bodyPanel.Width - 20, bodyPanel.Height - 56);
+            liste.AutoScroll = true;
+            liste.BackColor = Theme.Background;
+            bodyPanel.Controls.Add(liste);
+
+            int y = 0;
+            foreach (yappItem gorev in sonuclar)
+            {
+                Panel satir = AramaSatiri(gorev, kultur, liste.Width - 30);
+                satir.Location = new Point(0, y);
+                liste.Controls.Add(satir);
+                y += satir.Height + 6;
+            }
+        }
+
+        private Panel AramaSatiri(yappItem gorev, CultureInfo kultur, int genislik)
+        {
+            Panel kart = new Panel();
+            kart.Size = new Size(genislik, 56);
+            kart.BackColor = Color.White;
+
+            kart.Paint += (s, e) =>
+            {
+                using (Pen pen = new Pen(Theme.Border, 1))
+                    e.Graphics.DrawRectangle(pen, 0, 0,
+                        kart.Width - 1, kart.Height - 1);
+            };
+
+            Panel serit = new Panel();
+            serit.Size = new Size(4, 56);
+            serit.Location = new Point(0, 0);
+            serit.BackColor = gorev.IsRecurring
+                ? Theme.Accent
+                : Theme.TaskAccent;
+            kart.Controls.Add(serit);
+
+            Label lblBaslik = new Label();
+            lblBaslik.Text = gorev.Title;
+            lblBaslik.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            lblBaslik.ForeColor = Theme.Text;
+            lblBaslik.Location = new Point(14, 8);
+            lblBaslik.Size = new Size(genislik - 380, 20);
+            kart.Controls.Add(lblBaslik);
+
+            if (!string.IsNullOrEmpty(gorev.Description))
+            {
+                Label lblAciklama = new Label();
+                lblAciklama.Text = gorev.Description;
+                lblAciklama.Font = new Font("Calibri", 9);
+                lblAciklama.ForeColor = Theme.TaskSubText;
+                lblAciklama.Location = new Point(14, 30);
+                lblAciklama.Size = new Size(genislik - 380, 18);
+                kart.Controls.Add(lblAciklama);
+            }
+
+            Label lblNe = new Label();
+            lblNe.Text = NeZaman(gorev, kultur);
+            lblNe.Font = new Font("Segoe UI", 9);
+            lblNe.ForeColor = Theme.SubText;
+            lblNe.Size = new Size(260, 20);
+            lblNe.Location = new Point(genislik - 365, 18);
+            lblNe.TextAlign = ContentAlignment.MiddleRight;
+            kart.Controls.Add(lblNe);
+
+            Button btnGit = new Button();
+            btnGit.Text = "Go to week";
+            btnGit.Font = new Font("Segoe UI", 8, FontStyle.Bold);
+            btnGit.Size = new Size(80, 26);
+            btnGit.Location = new Point(genislik - 95, 15);
+            btnGit.FlatStyle = FlatStyle.Flat;
+            btnGit.FlatAppearance.BorderSize = 0;
+            btnGit.BackColor = Theme.Accent;
+            btnGit.ForeColor = Color.White;
+            btnGit.Cursor = Cursors.Hand;
+            btnGit.Click += (s, e) =>
+            {
+                gosterilenHaftaBasi = HaftaBasi(GorevGunu(gorev));
+
+                // Kutuyu temizlemek görünümü yeniden çizip bu düğmeyi de
+                // yok ediyor; olaydan çıkıldıktan sonra yapılsın.
+                BeginInvoke(new Action(() => txtArama.Clear()));
+            };
+            kart.Controls.Add(btnGit);
+
+            return kart;
+        }
+
+        // Görevin takvimdeki yeri: tekrarlamayanda planlandığı gün,
+        // tekrarlayanda başladığı gün.
+        private static DateTime GorevGunu(yappItem gorev)
+        {
+            if (!gorev.IsRecurring && gorev.DueDate.HasValue)
+                return gorev.DueDate.Value;
+
+            if (gorev.StartDate.HasValue)
+                return gorev.StartDate.Value;
+
+            return DateTime.Today;
+        }
+
+        private static string NeZaman(yappItem gorev, CultureInfo kultur)
+        {
+            if (!gorev.IsRecurring)
+            {
+                return gorev.DueDate.HasValue
+                    ? gorev.DueDate.Value.ToString("ddd dd MMM yyyy", kultur)
+                    : "No date";
+            }
+
+            string gunler = KisaGunler(gorev.RecurringPattern);
+            string metin = "Every " + (gunler.Length == 0 ? "week" : gunler);
+
+            if (gorev.EndDate.HasValue)
+                metin += " until "
+                    + gorev.EndDate.Value.ToString("dd MMM yyyy", kultur);
+
+            return metin;
+        }
+
+        // Yedi gün seçiliyse tam adlar satıra sığmıyor.
+        private static string KisaGunler(string desen)
+        {
+            if (string.IsNullOrEmpty(desen)) return "";
+
+            string[] parcalar = desen.Split(',');
+            for (int i = 0; i < parcalar.Length; i++)
+            {
+                string gun = parcalar[i].Trim();
+                parcalar[i] = gun.Length > 3 ? gun.Substring(0, 3) : gun;
+            }
+
+            return string.Join(", ", parcalar);
         }
 
         // Verilen günün içinde bulunduğu haftanın pazartesisi.
@@ -503,7 +746,7 @@ namespace yApp.Forms
         private void HaftaDegistir(int fark)
         {
             gosterilenHaftaBasi = gosterilenHaftaBasi.AddDays(fark * 7);
-            BuildWeekView();
+            GorunumuCiz();
         }
 
         // gun: kartın gösterildiği gün. Tekrarlayan görevlerde tamamlanma
@@ -585,7 +828,7 @@ namespace yApp.Forms
                 using (AddTaskForm form = new AddTaskForm(gorev))
                 {
                     if (form.ShowDialog() == DialogResult.OK)
-                        BuildWeekView();
+                        GorunumuCiz();
                 }
             };
             kart.Controls.Add(btnDuzenle);
@@ -614,7 +857,7 @@ namespace yApp.Forms
                             TaskService.CompleteTask(gorev.Id, gun);
                     });
 
-                if (tamam) BuildWeekView();
+                if (tamam) GorunumuCiz();
             };
             kart.Controls.Add(btnToggle);
 
@@ -644,7 +887,7 @@ namespace yApp.Forms
                     && DatabaseUi.Try(this, "The task could not be deleted.",
                         () => TaskService.DeleteTask(gorev.Id)))
                 {
-                    BuildWeekView();
+                    GorunumuCiz();
                 }
             };
             kart.Controls.Add(btnSil);
@@ -706,7 +949,7 @@ namespace yApp.Forms
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {
-                    BuildWeekView();
+                    GorunumuCiz();
                 }
             }
         }

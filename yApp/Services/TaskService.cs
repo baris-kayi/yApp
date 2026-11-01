@@ -136,6 +136,65 @@ namespace yApp.Services
             });
         }
 
+        // Başlık ya da açıklamada geçen görevleri arar.
+        //
+        // Haftalık görünüm yalnızca bakılan haftayı çiziyor; bir görevin
+        // hangi haftada olduğunu bulmanın başka yolu yoktu.
+        //
+        // Eşleştirme veritabanında değil burada yapılıyor: SQLite'ın LIKE'ı
+        // büyük/küçük harf ayrımını yalnızca ASCII harflerde yok sayar,
+        // "Şubat" ile "şubat"ı eşleştiremezdi.
+        public static List<yappItem> SearchTasks(string terim)
+        {
+            List<yappItem> sonuc = new List<yappItem>();
+            if (string.IsNullOrWhiteSpace(terim)) return sonuc;
+
+            string aranan = terim.Trim();
+
+            foreach (yappItem gorev in TumGorevler())
+            {
+                if (Iceriyor(gorev.Title, aranan)
+                    || Iceriyor(gorev.Description, aranan))
+                    sonuc.Add(gorev);
+            }
+
+            return sonuc;
+        }
+
+        private static bool Iceriyor(string metin, string aranan)
+        {
+            return !string.IsNullOrEmpty(metin)
+                && metin.IndexOf(aranan,
+                       StringComparison.CurrentCultureIgnoreCase) >= 0;
+        }
+
+        // Tekrarlamayanlar önce, içlerinde planlandığı güne göre yeniden
+        // eskiye. Tamamlanma bir güne bağlı olduğu ve aramada tek bir gün
+        // olmadığı için IsCompleted doldurulmuyor.
+        private static List<yappItem> TumGorevler()
+        {
+            return DatabaseManager.Query(conn =>
+            {
+                List<yappItem> gorevler = new List<yappItem>();
+
+                string query = @"
+                    SELECT t.*, 0 AS TamamlandiMi
+                    FROM Tasks t
+                    ORDER BY t.IsRecurring ASC,
+                             t.DueDate DESC,
+                             t.CreatedDate DESC";
+
+                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                        gorevler.Add(Oku(reader));
+                }
+
+                return gorevler;
+            });
+        }
+
         // Görevi o gün için tamamlandı olarak işaretle
         public static void CompleteTask(int taskId, DateTime gun)
         {

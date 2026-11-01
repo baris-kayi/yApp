@@ -7,10 +7,16 @@ yazıldı, verisini yerel bir SQLite dosyasında tutar.
 ## Ekranlar
 
 **Haftalık görünüm** — haftanın yedi günü yan yana, bugünün kolonu vurgulu.
-Görev eklenir, tamamlanır, düzenlenir ve silinir; başlıktaki oklarla başka
-haftalara gidilir, "This Week" düğmesi bugüne döndürür. Tekrarlayan görev
-seçilen hafta günlerinde, başlangıç tarihinden itibaren ve varsa bitiş
-tarihine kadar görünür.
+Görev eklenir, tamamlanır, düzenlenir ve silinir; oklarla başka haftalara
+gidilir, "This Week" düğmesi bugüne döndürür. Tekrarlayan görev seçilen
+hafta günlerinde, başlangıç tarihinden itibaren ve varsa bitiş tarihine
+kadar görünür.
+
+Sağ üstte haftanın ilerlemesi ("3 of 8 done") ve her gün başlığında o günün
+sayacı durur. Soldaki **FIND** kutusuna yazıldığında hafta yerine tüm
+görevler içinde arama sonuçları listelenir; her sonuç hangi güne ya da
+hangi tekrar desenine bağlı olduğunu gösterir ve "Go to week" o haftaya
+götürür. Esc aramayı kapatır.
 
 **Aylık görünüm** — ayın takvimi ve her güne düşen planların renkli
 noktaları; sağ tarafta o aya ait hedef defteri. Hedefler satırdan
