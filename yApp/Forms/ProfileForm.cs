@@ -548,124 +548,7 @@ namespace yApp.Forms
 
             int kartY = 10;
             foreach (BookItem kitap in kitaplar)
-            {
-                Panel kart = KitapKartiOlustur(kitap);
-                kart.Location = new Point(10, kartY);
-                icerikPanel.Controls.Add(kart);
-                kartY += kart.Height + 8;
-            }
-        }
-
-        private Panel KitapKartiOlustur(BookItem kitap)
-        {
-            Panel kart = new Panel();
-            kart.Size = new Size(660, 80);
-            kart.BackColor = Theme.Card;
-
-            kart.Paint += (s, e) =>
-            {
-                using (Pen pen = new Pen(Theme.Border, 1))
-                    e.Graphics.DrawRectangle(pen, 0, 0,
-                        kart.Width - 1, kart.Height - 1);
-            };
-
-            // Sol şerit
-            Panel solSerit = new Panel();
-            solSerit.Size = new Size(4, 80);
-            solSerit.Location = new Point(0, 0);
-            solSerit.BackColor = Theme.Accent;
-            kart.Controls.Add(solSerit);
-
-            // Kitap başlığı
-            Label lblBaslik = new Label();
-            lblBaslik.Text = kitap.Title;
-            lblBaslik.Font = new Font("Georgia", 11, FontStyle.Bold);
-            lblBaslik.ForeColor = Theme.Text;
-            lblBaslik.Location = new Point(15, 8);
-            lblBaslik.Size = new Size(350, 22);
-            kart.Controls.Add(lblBaslik);
-
-            // Yazar
-            Label lblYazar = new Label();
-            lblYazar.Text = string.IsNullOrEmpty(kitap.Author)
-                ? "Unknown Author" : kitap.Author;
-            lblYazar.Font = new Font("Calibri", 9);
-            lblYazar.ForeColor = Theme.SubText;
-            lblYazar.Location = new Point(15, 32);
-            lblYazar.AutoSize = true;
-            kart.Controls.Add(lblYazar);
-
-            // Yıldız puanı
-            Label lblYildiz = new Label();
-            lblYildiz.Text = YildizOlustur(kitap.Rating);
-            lblYildiz.Font = new Font("Segoe UI", 10);
-            lblYildiz.ForeColor = Theme.Star;
-            lblYildiz.Location = new Point(15, 52);
-            lblYildiz.AutoSize = true;
-            kart.Controls.Add(lblYildiz);
-
-            // Durum ComboBox
-            ComboBox cmbDurum = new ComboBox();
-            cmbDurum.Font = new Font("Segoe UI", 8);
-            cmbDurum.Size = new Size(130, 24);
-            cmbDurum.Location = new Point(390, 15);
-            cmbDurum.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbDurum.Items.AddRange(LibraryStatus.Books);
-            cmbDurum.SelectedItem = kitap.Status;
-            cmbDurum.BackColor = Color.White;
-            cmbDurum.SelectedIndexChanged += (s, e) =>
-            {
-                DatabaseUi.Try(this, "The change could not be saved.",
-                    () => LibraryService.UpdateBookStatus(
-                        kitap.Id, cmbDurum.SelectedItem.ToString()));
-            };
-            kart.Controls.Add(cmbDurum);
-
-            // Puan ComboBox
-            ComboBox cmbPuan = new ComboBox();
-            cmbPuan.Font = new Font("Segoe UI", 8);
-            cmbPuan.Size = new Size(70, 24);
-            cmbPuan.Location = new Point(390, 48);
-            cmbPuan.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbPuan.Items.AddRange(new object[]
-                { "☆ 0", "★ 1", "★ 2", "★ 3", "★ 4", "★ 5" });
-            cmbPuan.SelectedIndex = kitap.Rating;
-            cmbPuan.SelectedIndexChanged += (s, e) =>
-            {
-                if (DatabaseUi.Try(this, "The rating could not be saved.",
-                        () => LibraryService.UpdateBookRating(
-                            kitap.Id, cmbPuan.SelectedIndex)))
-                    lblYildiz.Text = YildizOlustur(cmbPuan.SelectedIndex);
-            };
-            kart.Controls.Add(cmbPuan);
-
-            // Sil butonu
-            Button btnSil = new Button();
-            btnSil.Text = "✕";
-            btnSil.Font = new Font("Segoe UI", 9);
-            btnSil.Size = new Size(30, 30);
-            btnSil.Location = new Point(620, 25);
-            btnSil.FlatStyle = FlatStyle.Flat;
-            btnSil.FlatAppearance.BorderSize = 0;
-            btnSil.BackColor = Theme.Danger;
-            btnSil.ForeColor = Color.White;
-            btnSil.Cursor = Cursors.Hand;
-            btnSil.Click += (s, e) =>
-            {
-                DialogResult sonuc = MessageBox.Show(
-                    "Delete this book?", "Confirm",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
-                if (sonuc == DialogResult.Yes
-                    && DatabaseUi.Try(this, "The book could not be deleted.",
-                        () => LibraryService.DeleteBook(kitap.Id)))
-                {
-                    IcerikYukle();
-                }
-            };
-            kart.Controls.Add(btnSil);
-
-            return kart;
+                kartY = KartYerlestir(KitapKartiOlustur(kitap), kartY);
         }
 
         private void FilmleriYukle(List<MovieItem> filmler)
@@ -679,15 +562,79 @@ namespace yApp.Forms
 
             int kartY = 10;
             foreach (MovieItem film in filmler)
-            {
-                Panel kart = FilmKartiOlustur(film);
-                kart.Location = new Point(10, kartY);
-                icerikPanel.Controls.Add(kart);
-                kartY += kart.Height + 8;
-            }
+                kartY = KartYerlestir(FilmKartiOlustur(film), kartY);
+        }
+
+        // Kartı içerik panelinde sıradaki yere koyar, bir sonrakinin Y'sini döner.
+        private int KartYerlestir(Panel kart, int y)
+        {
+            kart.Location = new Point(10, y);
+            icerikPanel.Controls.Add(kart);
+            return y + kart.Height + 8;
+        }
+
+        // ── KÜTÜPHANE KARTLARI ───────────────────────────────────
+        //
+        // Kitap ve film kartları aynı iskeleti paylaşıyor: ölçüler, kenarlık,
+        // başlık, yıldız satırı, durum ve puan kutuları, sil düğmesi. İkisi
+        // ayrı ayrı yazılmıştı ve 130 satırın tamamı birbirinin kopyasıydı;
+        // aradaki gerçek fark bu tanımda toplanıyor.
+        private class KartTanimi
+        {
+            public string Baslik;
+            public string AltSatir;       // kitapta yazar, filmde tür
+            public int Puan;
+            public string Durum;
+            public string[] Durumlar;
+            public Color SeritRengi;
+            public string Ikon;           // null ise kartta ikon yok
+            public string SilmeSorusu;
+            public string SilmeHatasi;
+            public Action<string> DurumKaydet;
+            public Action<int> PuanKaydet;
+            public Action Sil;
+        }
+
+        private Panel KitapKartiOlustur(BookItem kitap)
+        {
+            KartTanimi tanim = new KartTanimi();
+            tanim.Baslik = kitap.Title;
+            tanim.AltSatir = string.IsNullOrEmpty(kitap.Author)
+                ? "Unknown Author" : kitap.Author;
+            tanim.Puan = kitap.Rating;
+            tanim.Durum = kitap.Status;
+            tanim.Durumlar = LibraryStatus.Books;
+            tanim.SeritRengi = Theme.Accent;
+            tanim.Ikon = null;
+            tanim.SilmeSorusu = "Delete this book?";
+            tanim.SilmeHatasi = "The book could not be deleted.";
+            tanim.DurumKaydet = durum => LibraryService.UpdateBookStatus(kitap.Id, durum);
+            tanim.PuanKaydet = puan => LibraryService.UpdateBookRating(kitap.Id, puan);
+            tanim.Sil = () => LibraryService.DeleteBook(kitap.Id);
+
+            return KartOlustur(tanim);
         }
 
         private Panel FilmKartiOlustur(MovieItem film)
+        {
+            KartTanimi tanim = new KartTanimi();
+            tanim.Baslik = film.Title;
+            tanim.AltSatir = film.Type;
+            tanim.Puan = film.Rating;
+            tanim.Durum = film.Status;
+            tanim.Durumlar = LibraryStatus.Movies;
+            tanim.SeritRengi = Theme.Header;
+            tanim.Ikon = film.Type == "Movie" ? "🎬" : "📺";
+            tanim.SilmeSorusu = "Delete this entry?";
+            tanim.SilmeHatasi = "The entry could not be deleted.";
+            tanim.DurumKaydet = durum => LibraryService.UpdateMovieStatus(film.Id, durum);
+            tanim.PuanKaydet = puan => LibraryService.UpdateMovieRating(film.Id, puan);
+            tanim.Sil = () => LibraryService.DeleteMovie(film.Id);
+
+            return KartOlustur(tanim);
+        }
+
+        private Panel KartOlustur(KartTanimi tanim)
         {
             Panel kart = new Panel();
             kart.Size = new Size(660, 80);
@@ -704,62 +651,70 @@ namespace yApp.Forms
             Panel solSerit = new Panel();
             solSerit.Size = new Size(4, 80);
             solSerit.Location = new Point(0, 0);
-            solSerit.BackColor = Theme.Header;
+            solSerit.BackColor = tanim.SeritRengi;
             kart.Controls.Add(solSerit);
 
-            // İkon
-            Label lblIkon = new Label();
-            lblIkon.Text = film.Type == "Movie" ? "🎬" : "📺";
-            lblIkon.Font = new Font("Segoe UI", 16);
-            lblIkon.Location = new Point(10, 8);
-            lblIkon.AutoSize = true;
-            kart.Controls.Add(lblIkon);
+            // İkon varsa metinler sağa kayıyor, başlık da o kadar daralıyor.
+            int metinX = 15;
+            int baslikGenisligi = 350;
 
-            // Film başlığı
+            if (tanim.Ikon != null)
+            {
+                Label lblIkon = new Label();
+                lblIkon.Text = tanim.Ikon;
+                lblIkon.Font = new Font("Segoe UI", 16);
+                lblIkon.Location = new Point(10, 8);
+                lblIkon.AutoSize = true;
+                kart.Controls.Add(lblIkon);
+
+                metinX = 50;
+                baslikGenisligi = 320;
+            }
+
+            // Başlık
             Label lblBaslik = new Label();
-            lblBaslik.Text = film.Title;
+            lblBaslik.Text = tanim.Baslik;
             lblBaslik.Font = new Font("Georgia", 11, FontStyle.Bold);
             lblBaslik.ForeColor = Theme.Text;
-            lblBaslik.Location = new Point(50, 8);
-            lblBaslik.Size = new Size(320, 22);
+            lblBaslik.Location = new Point(metinX, 8);
+            lblBaslik.Size = new Size(baslikGenisligi, 22);
             kart.Controls.Add(lblBaslik);
 
-            // Tür
-            Label lblTur = new Label();
-            lblTur.Text = film.Type;
-            lblTur.Font = new Font("Calibri", 9);
-            lblTur.ForeColor = Theme.SubText;
-            lblTur.Location = new Point(50, 32);
-            lblTur.AutoSize = true;
-            kart.Controls.Add(lblTur);
+            // Alt satır: yazar ya da tür
+            Label lblAlt = new Label();
+            lblAlt.Text = tanim.AltSatir;
+            lblAlt.Font = new Font("Calibri", 9);
+            lblAlt.ForeColor = Theme.SubText;
+            lblAlt.Location = new Point(metinX, 32);
+            lblAlt.AutoSize = true;
+            kart.Controls.Add(lblAlt);
 
-            // Yıldız
+            // Yıldız puanı
             Label lblYildiz = new Label();
-            lblYildiz.Text = YildizOlustur(film.Rating);
+            lblYildiz.Text = YildizOlustur(tanim.Puan);
             lblYildiz.Font = new Font("Segoe UI", 10);
             lblYildiz.ForeColor = Theme.Star;
-            lblYildiz.Location = new Point(50, 52);
+            lblYildiz.Location = new Point(metinX, 52);
             lblYildiz.AutoSize = true;
             kart.Controls.Add(lblYildiz);
 
-            // Durum ComboBox
+            // Durum kutusu
             ComboBox cmbDurum = new ComboBox();
             cmbDurum.Font = new Font("Segoe UI", 8);
             cmbDurum.Size = new Size(130, 24);
             cmbDurum.Location = new Point(390, 15);
             cmbDurum.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbDurum.Items.AddRange(LibraryStatus.Movies);
-            cmbDurum.SelectedItem = film.Status;
+            cmbDurum.Items.AddRange(tanim.Durumlar);
+            cmbDurum.SelectedItem = tanim.Durum;
             cmbDurum.BackColor = Color.White;
             cmbDurum.SelectedIndexChanged += (s, e) =>
             {
                 DatabaseUi.Try(this, "The change could not be saved.",
-                    () => LibraryService.UpdateMovieStatus(
-                        film.Id, cmbDurum.SelectedItem.ToString()));
+                    () => tanim.DurumKaydet(cmbDurum.SelectedItem.ToString()));
             };
             kart.Controls.Add(cmbDurum);
 
-            // Puan ComboBox
+            // Puan kutusu
             ComboBox cmbPuan = new ComboBox();
             cmbPuan.Font = new Font("Segoe UI", 8);
             cmbPuan.Size = new Size(70, 24);
@@ -767,12 +722,11 @@ namespace yApp.Forms
             cmbPuan.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPuan.Items.AddRange(new object[]
                 { "☆ 0", "★ 1", "★ 2", "★ 3", "★ 4", "★ 5" });
-            cmbPuan.SelectedIndex = film.Rating;
+            cmbPuan.SelectedIndex = tanim.Puan;
             cmbPuan.SelectedIndexChanged += (s, e) =>
             {
                 if (DatabaseUi.Try(this, "The rating could not be saved.",
-                        () => LibraryService.UpdateMovieRating(
-                            film.Id, cmbPuan.SelectedIndex)))
+                        () => tanim.PuanKaydet(cmbPuan.SelectedIndex)))
                     lblYildiz.Text = YildizOlustur(cmbPuan.SelectedIndex);
             };
             kart.Controls.Add(cmbPuan);
@@ -791,12 +745,12 @@ namespace yApp.Forms
             btnSil.Click += (s, e) =>
             {
                 DialogResult sonuc = MessageBox.Show(
-                    "Delete this entry?", "Confirm",
+                    tanim.SilmeSorusu, "Confirm",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
+
                 if (sonuc == DialogResult.Yes
-                    && DatabaseUi.Try(this, "The entry could not be deleted.",
-                        () => LibraryService.DeleteMovie(film.Id)))
+                    && DatabaseUi.Try(this, tanim.SilmeHatasi, tanim.Sil))
                 {
                     IcerikYukle();
                 }
@@ -805,7 +759,6 @@ namespace yApp.Forms
 
             return kart;
         }
-
         private string YildizOlustur(int rating)
         {
             string yildiz = "";
