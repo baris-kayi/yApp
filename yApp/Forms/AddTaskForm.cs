@@ -25,8 +25,12 @@ namespace yApp.Forms
         private CheckBox chkBitis;
         private DateTimePicker dtpBitis;
         private RoundedButton btnSave;
+        private Label lblHeader;
 
         private DateTime secilenTarih = DateTime.Today;
+
+        // null ise yeni görev ekleniyor demektir.
+        private yappItem duzenlenecek;
         private bool isUpdating = false;
 
         public AddTaskForm()
@@ -38,6 +42,49 @@ namespace yApp.Forms
         public AddTaskForm(DateTime tarih) : this()
         {
             secilenTarih = tarih;
+            BuildCalendar();
+        }
+
+        // Var olan görevi düzenlemek için. Alanlar görevden doldurulur,
+        // kaydet yeni kayıt yazmak yerine güncelleme yapar.
+        // yappItem internal olduğu için yapıcı da internal.
+        internal AddTaskForm(yappItem gorev) : this()
+        {
+            duzenlenecek = gorev;
+
+            this.Text = "Edit Task";
+            lblHeader.Text = "Edit Task";
+            btnSave.Text = "Save";
+
+            txtTitle.Text = gorev.Title;
+            txtDescription.Text = gorev.Description ?? "";
+
+            if (gorev.IsRecurring)
+            {
+                // Tekrarlayan görevde takvim başlangıç gününü gösterir.
+                secilenTarih = gorev.StartDate ?? DateTime.Today;
+
+                // Gün listesini görünür yapar.
+                chkIsRecurring.Checked = true;
+
+                foreach (string gun in (gorev.RecurringPattern ?? "").Split(','))
+                {
+                    // 0. sıra "Every Day"; o kendiliğinden işaretleniyor.
+                    int sira = clbRecurringDays.Items.IndexOf(gun.Trim());
+                    if (sira > 0) clbRecurringDays.SetItemChecked(sira, true);
+                }
+
+                if (gorev.EndDate.HasValue)
+                {
+                    chkBitis.Checked = true;
+                    dtpBitis.Value = gorev.EndDate.Value;
+                }
+            }
+            else
+            {
+                secilenTarih = gorev.DueDate ?? DateTime.Today;
+            }
+
             BuildCalendar();
         }
 
@@ -60,7 +107,7 @@ namespace yApp.Forms
             headerPanel.BackColor = Theme.Header;
             this.Controls.Add(headerPanel);
 
-            Label lblHeader = new Label();
+            lblHeader = new Label();
             lblHeader.Text = "Add New Task";
             lblHeader.Font = new Font("Segoe UI", 13, FontStyle.Bold);
             lblHeader.ForeColor = Color.White;
@@ -484,9 +531,21 @@ namespace yApp.Forms
             }
 
             // Kayıt başarısızsa form açık kalsın, yazılanlar kaybolmasın.
-            if (!DatabaseUi.Try(this, "The task could not be saved.",
-                    () => TaskService.AddTasks(eklenecekler)))
-                return;
+            bool kaydedildi;
+            if (duzenlenecek != null)
+            {
+                yappItem guncel = eklenecekler[0];
+                guncel.Id = duzenlenecek.Id;
+                kaydedildi = DatabaseUi.Try(this, "The task could not be saved.",
+                    () => TaskService.UpdateTask(guncel));
+            }
+            else
+            {
+                kaydedildi = DatabaseUi.Try(this, "The task could not be saved.",
+                    () => TaskService.AddTasks(eklenecekler));
+            }
+
+            if (!kaydedildi) return;
 
             this.DialogResult = DialogResult.OK;
             this.Close();

@@ -484,12 +484,38 @@ namespace yApp.Forms
                 kart.Controls.Add(lblDesc);
             }
 
+            // Üç düğme kartın sağ kenarına yaslanır: kolon genişliği
+            // değiştiğinde dışarı taşmasınlar.
+            int dugmeY = 50;
+            int dugmeSag = genislik - 27;
+
+            // Düzenle butonu
+            Button btnDuzenle = new Button();
+            btnDuzenle.Text = "✎";
+            btnDuzenle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnDuzenle.Size = new Size(25, 20);
+            btnDuzenle.Location = new Point(dugmeSag - 54, dugmeY);
+            btnDuzenle.FlatStyle = FlatStyle.Flat;
+            btnDuzenle.FlatAppearance.BorderSize = 0;
+            btnDuzenle.BackColor = Theme.Accent;
+            btnDuzenle.ForeColor = Color.White;
+            btnDuzenle.Cursor = Cursors.Hand;
+            btnDuzenle.Click += (s, e) =>
+            {
+                using (AddTaskForm form = new AddTaskForm(gorev))
+                {
+                    if (form.ShowDialog() == DialogResult.OK)
+                        BuildWeekView();
+                }
+            };
+            kart.Controls.Add(btnDuzenle);
+
             // Tamamla butonu
             Button btnToggle = new Button();
             btnToggle.Text = gorev.IsCompleted ? "↩" : "✔";
             btnToggle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
             btnToggle.Size = new Size(25, 20);
-            btnToggle.Location = new Point(110, 50);
+            btnToggle.Location = new Point(dugmeSag - 27, dugmeY);
             btnToggle.FlatStyle = FlatStyle.Flat;
             btnToggle.FlatAppearance.BorderSize = 0;
             btnToggle.BackColor = gorev.IsCompleted
@@ -517,7 +543,7 @@ namespace yApp.Forms
             btnSil.Text = "✕";
             btnSil.Font = new Font("Segoe UI", 9);
             btnSil.Size = new Size(25, 20);
-            btnSil.Location = new Point(135, 50);
+            btnSil.Location = new Point(dugmeSag, dugmeY);
             btnSil.FlatStyle = FlatStyle.Flat;
             btnSil.FlatAppearance.BorderSize = 0;
             btnSil.BackColor = Theme.Danger;

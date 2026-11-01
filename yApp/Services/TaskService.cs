@@ -58,6 +58,41 @@ namespace yApp.Services
             });
         }
 
+        // Görevi güncelle. CreatedDate'e dokunulmaz, o görevin oluşturulduğu
+        // andır. Tamamlanma kayıtları da silinmez: tekrar deseninden çıkarılan
+        // günlerin kaydı durur, gün geri eklenirse geçmiş yine görünür.
+        public static void UpdateTask(yappItem task)
+        {
+            DatabaseManager.Execute(conn =>
+            {
+                string query = @"
+                    UPDATE Tasks SET
+                        Title            = @Title,
+                        Description      = @Description,
+                        TaskType         = @TaskType,
+                        DueDate          = @DueDate,
+                        IsRecurring      = @IsRecurring,
+                        RecurringPattern = @RecurringPattern,
+                        StartDate        = @StartDate,
+                        EndDate          = @EndDate
+                    WHERE Id = @Id";
+
+                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Title", task.Title);
+                    cmd.Parameters.AddWithValue("@Description", task.Description ?? "");
+                    cmd.Parameters.AddWithValue("@TaskType", task.TaskType);
+                    cmd.Parameters.AddWithValue("@DueDate", GunMetni(task.DueDate));
+                    cmd.Parameters.AddWithValue("@IsRecurring", task.IsRecurring ? 1 : 0);
+                    cmd.Parameters.AddWithValue("@RecurringPattern", task.RecurringPattern ?? "");
+                    cmd.Parameters.AddWithValue("@StartDate", GunMetni(task.StartDate));
+                    cmd.Parameters.AddWithValue("@EndDate", GunMetni(task.EndDate));
+                    cmd.Parameters.AddWithValue("@Id", task.Id);
+                    cmd.ExecuteNonQuery();
+                }
+            });
+        }
+
         // Belirli bir güne ait görevleri getir.
         // Tekrarlamayan görev planlandığı günde (DueDate), tekrarlayan görev
         // hafta gününe göre (RecurringPattern) listelenir. Tekrar deseni tek
