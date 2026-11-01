@@ -98,6 +98,10 @@ namespace yApp.Database
             // Bağlantı açmak boş bir dosya oluşturduğu için taşıma önce yapılmalı.
             EskiVeritabaniniTasi();
 
+            // Taşımalar satır birleştirip siliyor ve geri alınamıyor;
+            // çalışacaklarsa önce dosyanın bir kopyası alınır.
+            BackupManager.GocOncesiYedekle();
+
             Execute(conn =>
             {
                 TablolariOlustur(conn);

@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Globalization;
 using System.Windows.Forms;
+using yApp.Database;
 using yApp.Helpers;
 using yApp.Models;
 using yApp.Services;
@@ -300,6 +301,101 @@ namespace yApp.Forms
             lblFilmAlt.Location = new Point(65, 28);
             lblFilmAlt.AutoSize = true;
             filmKart.Controls.Add(lblFilmAlt);
+
+            // ── VERİ ─────────────────────────────────
+            Panel cizgi3 = new Panel();
+            cizgi3.Location = new Point(15, 450);
+            cizgi3.Size = new Size(220, 1);
+            cizgi3.BackColor = Theme.Border;
+            solPanel.Controls.Add(cizgi3);
+
+            Label lblVeriBaslik = new Label();
+            lblVeriBaslik.Text = "DATA";
+            lblVeriBaslik.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblVeriBaslik.ForeColor = Theme.SubText;
+            lblVeriBaslik.Location = new Point(15, 465);
+            lblVeriBaslik.AutoSize = true;
+            solPanel.Controls.Add(lblVeriBaslik);
+
+            solPanel.Controls.Add(VeriButonu("Back up…", 15, BtnYedekle_Click));
+            solPanel.Controls.Add(VeriButonu("Restore…", 130, BtnGeriYukle_Click));
+
+            Label lblVeriAlt = new Label();
+            lblVeriAlt.Text = "A copy is kept automatically\r\nbefore data updates.";
+            lblVeriAlt.Font = new Font("Segoe UI", 7);
+            lblVeriAlt.ForeColor = Theme.SubText;
+            lblVeriAlt.Location = new Point(15, 525);
+            lblVeriAlt.AutoSize = true;
+            solPanel.Controls.Add(lblVeriAlt);
+        }
+
+        private Button VeriButonu(string yazi, int x, EventHandler tiklama)
+        {
+            Button btn = new Button();
+            btn.Text = yazi;
+            btn.Font = new Font("Segoe UI", 8);
+            btn.Size = new Size(105, 30);
+            btn.Location = new Point(x, 488);
+            btn.FlatStyle = FlatStyle.Flat;
+            btn.FlatAppearance.BorderSize = 1;
+            btn.FlatAppearance.BorderColor = Theme.Accent;
+            btn.BackColor = Theme.Background;
+            btn.ForeColor = Theme.Accent;
+            btn.Cursor = Cursors.Hand;
+            btn.Click += tiklama;
+            return btn;
+        }
+
+        private void BtnYedekle_Click(object sender, EventArgs e)
+        {
+            using (SaveFileDialog kutu = new SaveFileDialog())
+            {
+                kutu.Title = "Back up yApp data";
+                kutu.Filter = "yApp backup (*.db)|*.db";
+                kutu.FileName = BackupManager.OnerilenDosyaAdi();
+
+                if (kutu.ShowDialog(this) != DialogResult.OK) return;
+
+                if (DatabaseUi.Try(this, "The backup could not be saved.",
+                        () => BackupManager.Yedekle(kutu.FileName)))
+                {
+                    MessageBox.Show(this,
+                        "Your data was backed up.\n\n" + kutu.FileName,
+                        "Backup", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+
+        private void BtnGeriYukle_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog kutu = new OpenFileDialog())
+            {
+                kutu.Title = "Restore yApp data";
+                kutu.Filter = "yApp backup (*.db)|*.db";
+
+                if (kutu.ShowDialog(this) != DialogResult.OK) return;
+
+                DialogResult cevap = MessageBox.Show(this,
+                    "Replace your current data with this backup?\n\n"
+                    + "Anything saved since the backup will be lost. A copy of "
+                    + "the current data is kept in the backups folder.",
+                    "Confirm restore",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+                if (cevap != DialogResult.Yes) return;
+
+                if (!DatabaseUi.Try(this, "The backup could not be restored.",
+                        () => BackupManager.GeriYukle(kutu.FileName)))
+                    return;
+
+                // Açık pencereler eski veriyi gösteriyor; temiz başlangıç
+                // için uygulama yeniden başlatılıyor.
+                MessageBox.Show(this,
+                    "Your data was restored.\n\nyApp will restart now.",
+                    "Restore", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                Application.Restart();
+            }
         }
 
         private void BuildSagPanel()

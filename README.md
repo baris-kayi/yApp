@@ -44,8 +44,22 @@ Testlerde ayrı bir klasöre yönlendirmek için kullanılıyor.
 edilir. Eski sürümlerden gelen taşımalar `SchemaInfo` tablosundaki
 bayraklarla bir kez çalışır.
 
-**Yedek:** uygulamanın içinde dışa aktarma yok. Yedek almak için
-`%AppData%\yApp\taskflow.db` dosyasını kopyalamak yeterli.
+### Yedekleme
+
+Profil penceresinin sol altındaki **Back up…** veritabanının kopyasını
+seçtiğin yere yazar. **Restore…** bir yedeği geri yükler; geri yüklemeden
+önce o anki veri `backups` klasörüne kopyalanır ve işlem bitince uygulama
+yeniden başlar.
+
+Şema taşıması çalışacaksa açılışta kendiliğinden bir kopya alınır:
+
+```
+%AppData%\yApp\backups\taskflow-YYYYAAGG-SSDDss.db
+```
+
+Taşımalar satır birleştirip silebildiği ve geri alınamadığı için kopya
+taşımadan **önce** alınır. Son beş kopya saklanır, eskiler silinir. Şema
+güncelse açılışta kopya alınmaz.
 
 ## Kaynak düzeni
 
