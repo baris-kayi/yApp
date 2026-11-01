@@ -124,10 +124,8 @@ namespace yApp.Forms
             this.SuspendLayout();
             AppIcon.Uygula(this);
             this.Text = "yApp — Monthly View";
-            this.Size = new Size(1100, 720);
-            this.MinimumSize = new Size(1100, 720);
+            FormOlcusu.Uygula(this, 1100, 720);
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
 

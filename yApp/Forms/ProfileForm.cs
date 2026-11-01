@@ -43,10 +43,8 @@ namespace yApp.Forms
             this.SuspendLayout();
             AppIcon.Uygula(this);
             this.Text = "Profile";
-            this.Size = new Size(950, 680);
-            this.MinimumSize = new Size(950, 680);
+            FormOlcusu.Uygula(this, 950, 680);
             this.StartPosition = FormStartPosition.CenterParent;
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.BackColor = Theme.Background;

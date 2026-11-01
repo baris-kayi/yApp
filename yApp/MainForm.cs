@@ -24,6 +24,8 @@ namespace yApp.Forms
         private Panel headerPanel;
         private Panel headerContainer; 
         private Label lblSaat;
+        private Button btnMonth;
+        private Button btnAdd;
         private Timer saatTimer;
         private Label lblHosgeldin;
 
@@ -98,10 +100,8 @@ namespace yApp.Forms
             this.SuspendLayout();
             AppIcon.Uygula(this);
             this.Text = "yApp";
-            this.Size = new Size(1300, 750);
-            this.MinimumSize = new Size(1300, 750);
+            FormOlcusu.Uygula(this, 1300, 750);
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.BackColor = Theme.Background;
 
             // ── HEADER CONTAINER (şeffaf, boydan boya) ──
@@ -154,6 +154,8 @@ namespace yApp.Forms
             navPanel.Location = new Point(10, 8);
             navPanel.Size = new Size(contentPanel.Width - 30, 36);
             navPanel.BackColor = Theme.Background;
+            navPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left
+                | AnchorStyles.Right;
             contentPanel.Controls.Add(navPanel);
 
             Label lblAra = new Label();
@@ -196,7 +198,13 @@ namespace yApp.Forms
             bodyPanel.Size = new Size(contentPanel.Width,
                 contentPanel.Height - 52);
             bodyPanel.BackColor = Theme.Background;
+            bodyPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left
+                | AnchorStyles.Right | AnchorStyles.Bottom;
             contentPanel.Controls.Add(bodyPanel);
+
+            // Kolonlar ve sonuç satırları genişlikten hesaplanıyor;
+            // boyutlandırma bitince yeniden çizilmeleri gerekiyor.
+            this.ResizeEnd += (s, e) => GorunumuCiz();
         }
 
         // Çubuğun geçici parçalarını kaldırır; arama kutusu kalır.
@@ -242,7 +250,7 @@ namespace yApp.Forms
             headerPanel.Controls.Add(lblSaat);
 
             // ── AY BUTONU ────────────────────────────
-            Button btnMonth = new Button();
+            btnMonth = new Button();
             btnMonth.Name = "btnMonth";
             btnMonth.Text = DateTime.Now.ToString("MMMM yyyy",
                 new CultureInfo("en-US")).ToUpper();
@@ -259,7 +267,7 @@ namespace yApp.Forms
             headerPanel.Controls.Add(btnMonth);
 
             // ── YENİ GÖREV BUTONU ────────────────────
-            Button btnAdd = new Button();
+            btnAdd = new Button();
             btnAdd.Name = "btnAdd";
             btnAdd.Text = "+ Add Task";
             btnAdd.Font = new Font("Trebuchet MS", 10, FontStyle.Bold);
@@ -279,7 +287,9 @@ namespace yApp.Forms
             btnProfil.Text = "👤";
             btnProfil.Font = new Font("Segoe UI", 20);
             btnProfil.Size = new Size(45, 45);
-            btnProfil.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            // Sol taraftaki bir düğme; sağa yaslı olsaydı pencere
+            // daraldığında sola kayıp ekran dışında kalırdı.
+            btnProfil.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             btnProfil.FlatStyle = FlatStyle.Flat;
             btnProfil.FlatAppearance.BorderSize = 3;
             btnProfil.FlatAppearance.BorderColor = Theme.Header; 
@@ -299,16 +309,41 @@ namespace yApp.Forms
             lblHosgeldin.Location = new Point(10, 20);  
             headerPanel.Controls.Add(lblHosgeldin);  
 
-            // Butonların konumlarını form göründükten sonra ayarla  
+            btnProfil.Location = new Point(140, 24);
+
             this.Shown += (s, e) =>
             {
-                btnProfil.Location = new Point(140, 24); //headerPanel.Width - 55
-                btnAdd.Location = new Point(headerPanel.Width - 150, 15);
-                btnMonth.Location = new Point(headerPanel.Width - 300, 15);
-                lblSaat.Location = new Point(headerPanel.Width - 415, 18);
+                HeaderYerlestir();
                 HosgeldinGuncelle();
             };
+
+            // Pencere yeniden boyutlandırılabildiğinde şerit de takip etsin.
+            this.Resize += (s, e) => HeaderYerlestir();
         }      
+
+        // Başlık şeridi sağa yaslı durur. Konumu sabit x=455 idi: pencere
+        // daraldığında şerit sağdan kesiliyor, "+ Add Task" ekran dışında
+        // kalıyordu. Artık sola doğru uzuyor, logonun ve profil düğmesinin
+        // durduğu ilk 190 pikselin soluna geçmiyor.
+        private void HeaderYerlestir()
+        {
+            if (headerPanel == null || btnAdd == null) return;
+
+            int sagBosluk = 29;
+            int enSol = 190;
+            int istenen = 800;
+
+            int sag = headerContainer.Width - sagBosluk;
+            int sol = Math.Max(enSol, sag - istenen);
+            int genislik = Math.Max(120, sag - sol);
+
+            headerPanel.Location = new Point(sol, 5);
+            headerPanel.Size = new Size(genislik, 80);
+
+            btnAdd.Location = new Point(genislik - 150, 15);
+            btnMonth.Location = new Point(genislik - 300, 15);
+            lblSaat.Location = new Point(genislik - 415, 18);
+        }
 
         private void BuildWeekView(CultureInfo enUs)
         {
@@ -534,12 +569,15 @@ namespace yApp.Forms
             lblSayi.Size = new Size(genislik, 14);
             lblSayi.Location = new Point(x, 3);
             lblSayi.TextAlign = ContentAlignment.MiddleRight;
+            // Pencere daralınca sağ kenarı takip etsin.
+            lblSayi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             NavEkle(lblSayi);
 
             Panel yuva = new Panel();
             yuva.Size = new Size(genislik, 6);
             yuva.Location = new Point(x, 21);
             yuva.BackColor = Theme.Card;
+            yuva.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             NavEkle(yuva);
 
             // Bir görev bile bitmişse çubuk görünsün diye en az 2 piksel.

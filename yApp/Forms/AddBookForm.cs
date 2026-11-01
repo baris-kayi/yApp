@@ -34,10 +34,8 @@ namespace yApp.Forms
             this.SuspendLayout();
             AppIcon.Uygula(this);
             this.Text = "Add Book";
-            this.Size = new Size(420, 400);
-            this.MinimumSize = new Size(420, 400);
+            FormOlcusu.Uygula(this, 420, 400);
             this.StartPosition = FormStartPosition.CenterParent;
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.BackColor = Theme.Background;

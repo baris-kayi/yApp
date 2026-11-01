@@ -87,6 +87,18 @@ Taşımalar satır birleştirip silebildiği ve geri alınamadığı için kopya
 taşımadan **önce** alınır. Son beş kopya saklanır, eskiler silinir. Şema
 güncelse açılışta kopya alınmaz.
 
+## Pencere boyutları
+
+Pencereler sabit ölçülerle tasarlandı (ana pencere 1300x750). Ekran ya da
+Windows ölçeği bunu barındıramıyorsa pencere çalışma alanına kırpılır,
+yeniden boyutlandırılabilir hale gelir ve içerik kaydırmayla erişilebilir
+kalır (`Helpers/FormOlcusu.cs`). Haftalık görünümde başlık şeridi sağa
+yaslı durur, gün kolonları pencere genişliğinden hesaplanır.
+
+Uygulama DPI farkındalığı bildirmiyor: %100 üstü ölçeklerde Windows
+görüntüyü esnetir, yani yazılar bir miktar bulanıklaşır ama yerleşim
+bozulmaz.
+
 ## Kaynak düzeni
 
 ```

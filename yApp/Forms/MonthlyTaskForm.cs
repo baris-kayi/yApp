@@ -86,10 +86,8 @@ namespace yApp.Forms
             this.SuspendLayout();
             AppIcon.Uygula(this);
             this.Text = "Add Monthly Plans";
-            this.Size = new Size(440, 640);
-            this.MinimumSize = new Size(440, 640);
+            FormOlcusu.Uygula(this, 440, 640);
             this.StartPosition = FormStartPosition.CenterParent;
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.BackColor = Theme.Background;
