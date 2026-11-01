@@ -15,10 +15,8 @@ namespace yApp.Models
         public DateTime CreatedDate { get; set; }     // görev ne zaman oluşturuldu
         public DateTime? DueDate { get; set; }        // hangi güne planlandı
                                                       // (tekrarlayan görevde null)
-        public string TaskType { get; set; }
         public bool IsRecurring { get; set; }
         public string RecurringPattern { get; set; }
-        public DateTime? CompletedDate { get; set; }
 
         // Tekrarlayan görevin geçerli olduğu aralık. StartDate'ten önce
         // görev yoktur; EndDate boşsa süresizdir.

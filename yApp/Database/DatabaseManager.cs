@@ -129,6 +129,9 @@ namespace yApp.Database
             //              ile aynı biçim.
             // StartDate /  tekrarlayan görevin geçerli olduğu aralık;
             // EndDate:     EndDate boşsa süresizdir.
+            // TaskType /   artık okunmuyor. TaskType'ı IsRecurring,
+            // CompletedDate: tamamlanmayı TaskCompletions tutuyor. İkisi de
+            //              eski veritabanlarındaki taşımalar için duruyor.
             Calistir(conn, @"
                 CREATE TABLE IF NOT EXISTS Tasks (
                     Id               INTEGER PRIMARY KEY AUTOINCREMENT,

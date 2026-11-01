@@ -44,7 +44,7 @@ namespace yApp.Services
                             cmd.Parameters.AddWithValue("@Description", task.Description ?? "");
                             cmd.Parameters.AddWithValue("@CreatedDate", task.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss"));
                             cmd.Parameters.AddWithValue("@DueDate", task.DueDate.HasValue ? task.DueDate.Value.ToString("yyyy-MM-dd") : "");
-                            cmd.Parameters.AddWithValue("@TaskType", task.TaskType);
+                            cmd.Parameters.AddWithValue("@TaskType", TurMetni(task.IsRecurring));
                             cmd.Parameters.AddWithValue("@IsRecurring", task.IsRecurring ? 1 : 0);
                             cmd.Parameters.AddWithValue("@RecurringPattern", task.RecurringPattern ?? "");
                             cmd.Parameters.AddWithValue("@StartDate", GunMetni(task.StartDate));
@@ -81,7 +81,7 @@ namespace yApp.Services
                 {
                     cmd.Parameters.AddWithValue("@Title", task.Title);
                     cmd.Parameters.AddWithValue("@Description", task.Description ?? "");
-                    cmd.Parameters.AddWithValue("@TaskType", task.TaskType);
+                    cmd.Parameters.AddWithValue("@TaskType", TurMetni(task.IsRecurring));
                     cmd.Parameters.AddWithValue("@DueDate", GunMetni(task.DueDate));
                     cmd.Parameters.AddWithValue("@IsRecurring", task.IsRecurring ? 1 : 0);
                     cmd.Parameters.AddWithValue("@RecurringPattern", task.RecurringPattern ?? "");
@@ -206,11 +206,9 @@ namespace yApp.Services
             item.Description = reader["Description"].ToString();
             item.IsCompleted = Convert.ToInt32(reader["TamamlandiMi"]) > 0;
             item.CreatedDate = TarihOku(reader["CreatedDate"]) ?? DateTime.Today;
-            item.TaskType = reader["TaskType"].ToString();
             item.IsRecurring = Convert.ToInt32(reader["IsRecurring"]) == 1;
             item.RecurringPattern = reader["RecurringPattern"].ToString();
             item.DueDate = TarihOku(reader["DueDate"]);
-            item.CompletedDate = TarihOku(reader["CompletedDate"]);
             item.StartDate = TarihOku(reader["StartDate"]);
             item.EndDate = TarihOku(reader["EndDate"]);
             return item;
@@ -231,6 +229,14 @@ namespace yApp.Services
                 return tarih;
 
             return null;
+        }
+
+        // TaskType sütunu NOT NULL ama hiçbir yerde okunmuyor: IsRecurring
+        // zaten aynı ayrımı tutuyor. Eski veritabanlarını bozmamak için
+        // yazmaya devam ediliyor, değer tek yerden türetiliyor.
+        private static string TurMetni(bool tekrarlayan)
+        {
+            return tekrarlayan ? "Weekly" : "Daily";
         }
 
         // Boş tarih veritabanında boş metin olarak durur; DueDate ve

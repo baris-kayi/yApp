@@ -506,7 +506,6 @@ namespace yApp.Forms
                 yappItem task = new yappItem();
                 task.Title = txtTitle.Text.Trim();
                 task.Description = txtDescription.Text.Trim();
-                task.TaskType = "Weekly";
                 task.IsRecurring = true;
                 task.RecurringPattern = string.Join(",", gunler);
                 task.CreatedDate = DateTime.Now;
@@ -522,7 +521,6 @@ namespace yApp.Forms
                 yappItem task = new yappItem();
                 task.Title = txtTitle.Text.Trim();
                 task.Description = txtDescription.Text.Trim();
-                task.TaskType = "Daily";
                 task.IsRecurring = false;
                 task.RecurringPattern = "";
                 task.CreatedDate = DateTime.Now;
