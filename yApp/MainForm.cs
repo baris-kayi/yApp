@@ -30,6 +30,9 @@ namespace yApp.Forms
         // Haftalık görünümde gösterilen haftanın pazartesisi.
         private DateTime gosterilenHaftaBasi = HaftaBasi(DateTime.Today);
 
+        // Gece yarısını saatin tıkırtısından yakalamak için.
+        private DateTime sonGorulenGun = DateTime.Today;
+
         public MainForm()
         {
             InitializeComponent();
@@ -50,6 +53,8 @@ namespace yApp.Forms
             {
                 if (lblSaat != null)
                     lblSaat.Text = DateTime.Now.ToString("HH:mm:ss");
+
+                GunDegistiyseYenile();
             };
             saatTimer.Start();
 
@@ -58,6 +63,24 @@ namespace yApp.Forms
                 saatTimer.Stop();
                 saatTimer.Dispose();
             };
+        }
+
+        // Uygulama gece boyunca açık kalırsa "TODAY" rozeti ve bugünün
+        // vurgusu dünkü kolonda kalıyordu: saat ilerliyor ama hafta bir
+        // daha çizilmiyordu.
+        private void GunDegistiyseYenile()
+        {
+            if (sonGorulenGun == DateTime.Today) return;
+
+            // İçinde bulunulan haftaya bakılıyorduysa yeni haftaya geçilir;
+            // başka bir haftadaysa orada kalınır, yalnızca yeniden çizilir.
+            bool buHaftadaydi = gosterilenHaftaBasi == HaftaBasi(sonGorulenGun);
+            sonGorulenGun = DateTime.Today;
+
+            if (buHaftadaydi)
+                gosterilenHaftaBasi = HaftaBasi(sonGorulenGun);
+
+            BuildWeekView();
         }
 
         private void BuildUI()
