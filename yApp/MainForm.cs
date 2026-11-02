@@ -255,10 +255,10 @@ namespace yApp.Forms
             btnMonth.Text = DateTime.Now.ToString("MMMM yyyy",
                 new CultureInfo("en-US")).ToUpper();
             btnMonth.Font = Yazi.GovdeKalin;
-            btnMonth.Size = new Size(140, 36);
+            btnMonth.Size = new Size(150, 36);
             btnMonth.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnMonth.FlatStyle = FlatStyle.Flat;
-            btnMonth.FlatAppearance.BorderSize = 2;
+            btnMonth.FlatAppearance.BorderSize = 1;
             btnMonth.FlatAppearance.BorderColor = Color.White;
             btnMonth.BackColor = Theme.Accent;
             btnMonth.ForeColor = Color.White;
@@ -340,9 +340,10 @@ namespace yApp.Forms
             headerPanel.Location = new Point(sol, 5);
             headerPanel.Size = new Size(genislik, 80);
 
+            // Sağdan sola 12/16 piksellik boşluklarla.
             btnAdd.Location = new Point(genislik - 150, 15);
-            btnMonth.Location = new Point(genislik - 300, 15);
-            lblSaat.Location = new Point(genislik - 415, 18);
+            btnMonth.Location = new Point(genislik - 312, 15);
+            lblSaat.Location = new Point(genislik - 425, 18);
         }
 
         private void BuildWeekView(CultureInfo enUs)
@@ -495,7 +496,7 @@ namespace yApp.Forms
                     Panel gorevKart = CreateDayTaskCard(gorev, gun, kolonGenisligi - 20);
                     gorevKart.Location = new Point(5, gorevY);
                     gorevlerPanel.Controls.Add(gorevKart);
-                    gorevY += gorevKart.Height + 6;
+                    gorevY += gorevKart.Height + 8;
                 }
             }
         }
@@ -508,7 +509,9 @@ namespace yApp.Forms
         private void BuildWeekNav(DateTime haftaBaslangic, CultureInfo kultur,
             int biten, int toplam)
         {
-            int etiketGenisligi = 210;
+            // Metin en uzun halinde 215px ("29 Dec - 04 Jan 2027",
+            // Georgia 13 Bold); kutu 210px'ti ve her hafta satir atliyordu.
+            int etiketGenisligi = 250;
             int grupGenisligi = 32 + 6 + etiketGenisligi + 6 + 32;
             int grupX = (navPanel.Width - grupGenisligi) / 2;
 
@@ -802,7 +805,7 @@ namespace yApp.Forms
                 : Theme.TaskAccent;
 
             Panel kart = new Panel();
-            kart.Size = new Size(genislik, 75);
+            kart.Size = new Size(genislik, 80);
             kart.BackColor = cardBg;
             kart.Margin = new Padding(4);
 
@@ -816,7 +819,7 @@ namespace yApp.Forms
 
             // Sol renkli şerit
             Panel solSerit = new Panel();
-            solSerit.Size = new Size(4, 75);
+            solSerit.Size = new Size(4, 80);
             solSerit.Location = new Point(0, 0);
             solSerit.BackColor = gorev.IsCompleted
                 ? Theme.DoneAccent
@@ -828,8 +831,8 @@ namespace yApp.Forms
             lblBaslik.Text = gorev.Title;
             lblBaslik.Font = gorev.IsCompleted ? Yazi.GovdeCizili : Yazi.Govde;
             lblBaslik.ForeColor = textColor;
-            lblBaslik.Location = new Point(12, 8);
-            lblBaslik.Size = new Size(genislik - 20, 20);
+            lblBaslik.Location = new Point(14, 8);
+            lblBaslik.Size = new Size(genislik - 24, 20);
             kart.Controls.Add(lblBaslik);
 
             // Açıklama
@@ -839,22 +842,24 @@ namespace yApp.Forms
                 lblDesc.Text = gorev.Description;
                 lblDesc.Font = Yazi.Kucuk;
                 lblDesc.ForeColor = Theme.TaskSubText;
-                lblDesc.Location = new Point(12, 28);
-                lblDesc.Size = new Size(genislik - 20, 16);
+                lblDesc.Location = new Point(14, 29);
+                lblDesc.Size = new Size(genislik - 24, 16);
                 kart.Controls.Add(lblDesc);
             }
 
             // Üç düğme kartın sağ kenarına yaslanır: kolon genişliği
-            // değiştiğinde dışarı taşmasınlar.
+            // değiştiğinde dışarı taşmasınlar. 28x24, aralarında 4px —
+            // önceki 25x20 rahat tıklama hedefinin altındaydı.
             int dugmeY = 50;
-            int dugmeSag = genislik - 27;
+            int dugmeAdim = 32;
+            int dugmeSag = genislik - dugmeAdim;
 
             // Düzenle butonu
             Button btnDuzenle = new Button();
             btnDuzenle.Text = "✎";
             btnDuzenle.Font = Yazi.KucukKalin;
-            btnDuzenle.Size = new Size(25, 20);
-            btnDuzenle.Location = new Point(dugmeSag - 54, dugmeY);
+            btnDuzenle.Size = new Size(28, 24);
+            btnDuzenle.Location = new Point(dugmeSag - dugmeAdim * 2, dugmeY);
             btnDuzenle.FlatStyle = FlatStyle.Flat;
             btnDuzenle.FlatAppearance.BorderSize = 0;
             btnDuzenle.BackColor = Theme.Accent;
@@ -874,8 +879,8 @@ namespace yApp.Forms
             Button btnToggle = new Button();
             btnToggle.Text = gorev.IsCompleted ? "↩" : "✔";
             btnToggle.Font = Yazi.KucukKalin;
-            btnToggle.Size = new Size(25, 20);
-            btnToggle.Location = new Point(dugmeSag - 27, dugmeY);
+            btnToggle.Size = new Size(28, 24);
+            btnToggle.Location = new Point(dugmeSag - dugmeAdim, dugmeY);
             btnToggle.FlatStyle = FlatStyle.Flat;
             btnToggle.FlatAppearance.BorderSize = 0;
             btnToggle.BackColor = gorev.IsCompleted
@@ -902,7 +907,7 @@ namespace yApp.Forms
             Button btnSil = new Button();
             btnSil.Text = "✕";
             btnSil.Font = Yazi.Kucuk;
-            btnSil.Size = new Size(25, 20);
+            btnSil.Size = new Size(28, 24);
             btnSil.Location = new Point(dugmeSag, dugmeY);
             btnSil.FlatStyle = FlatStyle.Flat;
             btnSil.FlatAppearance.BorderSize = 0;
