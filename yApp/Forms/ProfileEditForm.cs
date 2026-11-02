@@ -46,7 +46,7 @@ namespace yApp.Forms
 
             Label lblHeader = new Label();
             lblHeader.Text = "Edit Profile";
-            lblHeader.Font = new Font("Trebuchet MS", 13, FontStyle.Bold);
+            lblHeader.Font = Yazi.Baslik;
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
             lblHeader.Location = new Point(20, 12);
@@ -55,14 +55,14 @@ namespace yApp.Forms
             // ── İSİM ─────────────────────────────────
             Label lblFirstSmall = new Label();
             lblFirstSmall.Text = "FIRST NAME";
-            lblFirstSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblFirstSmall.Font = Yazi.Etiket;
             lblFirstSmall.ForeColor = Theme.SubText;
             lblFirstSmall.Location = new Point(25, 70);
             lblFirstSmall.AutoSize = true;
             this.Controls.Add(lblFirstSmall);
 
             txtFirstName = new TextBox();
-            txtFirstName.Font = new Font("Segoe UI", 11);
+            txtFirstName.Font = Yazi.Giris;
             txtFirstName.Location = new Point(25, 88);
             txtFirstName.Size = new Size(340, 28);
             txtFirstName.BorderStyle = BorderStyle.None;
@@ -79,14 +79,14 @@ namespace yApp.Forms
             // ── SOYİSİM ──────────────────────────────
             Label lblLastSmall = new Label();
             lblLastSmall.Text = "LAST NAME";
-            lblLastSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblLastSmall.Font = Yazi.Etiket;
             lblLastSmall.ForeColor = Theme.SubText;
             lblLastSmall.Location = new Point(25, 135);
             lblLastSmall.AutoSize = true;
             this.Controls.Add(lblLastSmall);
 
             txtLastName = new TextBox();
-            txtLastName.Font = new Font("Segoe UI", 11);
+            txtLastName.Font = Yazi.Giris;
             txtLastName.Location = new Point(25, 153);
             txtLastName.Size = new Size(340, 28);
             txtLastName.BorderStyle = BorderStyle.None;
@@ -109,7 +109,7 @@ namespace yApp.Forms
 
             Button btnCancel = new Button();
             btnCancel.Text = "Cancel";
-            btnCancel.Font = new Font("Segoe UI", 9);
+            btnCancel.Font = Yazi.Kucuk;
             btnCancel.Size = new Size(90, 32);
             btnCancel.Location = new Point(15, 11);
             btnCancel.FlatStyle = FlatStyle.Flat;
@@ -122,7 +122,7 @@ namespace yApp.Forms
 
             RoundedButton btnSave = new RoundedButton();
             btnSave.Text = "Save";
-            btnSave.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            btnSave.Font = Yazi.GovdeKalin;
             btnSave.Size = new Size(110, 36);
             btnSave.Location = new Point(275, 9);
             btnSave.BackColor = Theme.Header;

@@ -108,7 +108,7 @@ namespace yApp.Forms
 
             lblHeader = new Label();
             lblHeader.Text = "Add New Task";
-            lblHeader.Font = new Font("Segoe UI", 13, FontStyle.Bold);
+            lblHeader.Font = Yazi.Baslik;
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
             lblHeader.Location = new Point(20, 12);
@@ -124,14 +124,14 @@ namespace yApp.Forms
             // Görev adı
             Label lblTitleSmall = new Label();
             lblTitleSmall.Text = "TASK NAME";
-            lblTitleSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblTitleSmall.Font = Yazi.Etiket;
             lblTitleSmall.ForeColor = Theme.SubText;
             lblTitleSmall.Location = new Point(20, 15);
             lblTitleSmall.AutoSize = true;
             solPanel.Controls.Add(lblTitleSmall);
 
             txtTitle = new TextBox();
-            txtTitle.Font = new Font("Segoe UI", 10);
+            txtTitle.Font = Yazi.Govde;
             txtTitle.Location = new Point(20, 33);
             txtTitle.Size = new Size(240, 24);
             txtTitle.BorderStyle = BorderStyle.None;
@@ -148,14 +148,14 @@ namespace yApp.Forms
             // Açıklama
             Label lblDescSmall = new Label();
             lblDescSmall.Text = "DESCRIPTION";
-            lblDescSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblDescSmall.Font = Yazi.Etiket;
             lblDescSmall.ForeColor = Theme.SubText;
             lblDescSmall.Location = new Point(20, 75);
             lblDescSmall.AutoSize = true;
             solPanel.Controls.Add(lblDescSmall);
 
             txtDescription = new TextBox();
-            txtDescription.Font = new Font("Segoe UI", 10);
+            txtDescription.Font = Yazi.Govde;
             txtDescription.Location = new Point(20, 93);
             txtDescription.Size = new Size(240, 60);
             txtDescription.Multiline = true;
@@ -173,7 +173,7 @@ namespace yApp.Forms
             // Tekrarlayan görev checkbox
             chkIsRecurring = new CheckBox();
             chkIsRecurring.Text = "Recurring Task";
-            chkIsRecurring.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            chkIsRecurring.Font = Yazi.KucukKalin;
             chkIsRecurring.ForeColor = Theme.Text;
             chkIsRecurring.BackColor = Theme.Background;
             chkIsRecurring.Location = new Point(20, 175);
@@ -184,7 +184,7 @@ namespace yApp.Forms
             // Tekrarlayan günler — sol panelin altında
             lblRecurringDays = new Label();
             lblRecurringDays.Text = "SELECT DAYS";
-            lblRecurringDays.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblRecurringDays.Font = Yazi.Etiket;
             lblRecurringDays.ForeColor = Theme.SubText;
             lblRecurringDays.Location = new Point(20, 210);
             lblRecurringDays.AutoSize = true;
@@ -192,7 +192,7 @@ namespace yApp.Forms
             solPanel.Controls.Add(lblRecurringDays);
 
             clbRecurringDays = new CheckedListBox();
-            clbRecurringDays.Font = new Font("Segoe UI", 9);
+            clbRecurringDays.Font = Yazi.Kucuk;
             clbRecurringDays.Location = new Point(20, 228);
             clbRecurringDays.Size = new Size(240, 200);
             clbRecurringDays.BorderStyle = BorderStyle.None;
@@ -219,7 +219,7 @@ namespace yApp.Forms
             // Seçilen gün göstergesi
             lblTakvim = new Label();
             lblTakvim.Text = "SELECT DATE";
-            lblTakvim.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblTakvim.Font = Yazi.Etiket;
             lblTakvim.ForeColor = Theme.SubText;
             lblTakvim.Location = new Point(5, 15);
             lblTakvim.AutoSize = true;
@@ -228,7 +228,7 @@ namespace yApp.Forms
             lblSecilenGun = new Label();
             lblSecilenGun.Text = DateTime.Today.ToString("dd MMM yyyy",
                 new CultureInfo("en-US"));
-            lblSecilenGun.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            lblSecilenGun.Font = Yazi.KucukKalin;
             lblSecilenGun.ForeColor = Theme.Header;
             lblSecilenGun.Location = new Point(5, 30);
             lblSecilenGun.AutoSize = true;
@@ -248,7 +248,7 @@ namespace yApp.Forms
             // Bitiş isteğe bağlı; boş bırakılırsa görev süresiz tekrarlar.
             chkBitis = new CheckBox();
             chkBitis.Text = "Ends on";
-            chkBitis.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            chkBitis.Font = Yazi.KucukKalin;
             chkBitis.ForeColor = Theme.Text;
             chkBitis.BackColor = Theme.Background;
             chkBitis.Location = new Point(5, 325);
@@ -258,7 +258,7 @@ namespace yApp.Forms
             sagPanel.Controls.Add(chkBitis);
 
             dtpBitis = new DateTimePicker();
-            dtpBitis.Font = new Font("Segoe UI", 9);
+            dtpBitis.Font = Yazi.Kucuk;
             // Short biçim sistem yereline göre yazıyor; arayüzün geri kalanı
             // İngilizce olduğu için yerelden bağımsız bir biçim kullanılıyor.
             dtpBitis.Format = DateTimePickerFormat.Custom;
@@ -287,7 +287,7 @@ namespace yApp.Forms
             // Cancel butonu
             Button btnCancel = new Button();
             btnCancel.Text = "Cancel";
-            btnCancel.Font = new Font("Segoe UI", 9);
+            btnCancel.Font = Yazi.Kucuk;
             btnCancel.Size = new Size(90, 32);
             btnCancel.Location = new Point(15, 11);
             btnCancel.FlatStyle = FlatStyle.Flat;
@@ -301,7 +301,7 @@ namespace yApp.Forms
             // Add Task butonu
             btnSave = new RoundedButton();
             btnSave.Text = "Add Task";
-            btnSave.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            btnSave.Font = Yazi.GovdeKalin;
             btnSave.Size = new Size(120, 36);
             btnSave.Location = new Point(425, 9);
             btnSave.BackColor = Theme.Header;
@@ -326,7 +326,7 @@ namespace yApp.Forms
             // Önceki ay butonu
             Button btnOncekiAy = new Button();
             btnOncekiAy.Text = "‹";
-            btnOncekiAy.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            btnOncekiAy.Font = Yazi.SimgeKucuk;
             btnOncekiAy.Size = new Size(26, 24);
             btnOncekiAy.Location = new Point(baslangicX, 0);
             btnOncekiAy.FlatStyle = FlatStyle.Flat;
@@ -341,7 +341,7 @@ namespace yApp.Forms
             Label lblAy = new Label();
             lblAy.Text = secilenTarih.ToString("MMM yyyy",
                 new CultureInfo("en-US")).ToUpper();
-            lblAy.Font = new Font("Segoe UI", 8, FontStyle.Bold);
+            lblAy.Font = Yazi.Etiket;
             lblAy.ForeColor = Theme.Text;
             lblAy.Size = new Size(180, 24);
             lblAy.Location = new Point(baslangicX + 28, 2);
@@ -351,7 +351,7 @@ namespace yApp.Forms
             // Sonraki ay butonu
             Button btnSonrakiAy = new Button();
             btnSonrakiAy.Text = "›";
-            btnSonrakiAy.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            btnSonrakiAy.Font = Yazi.SimgeKucuk;
             btnSonrakiAy.Size = new Size(26, 24);
             btnSonrakiAy.Location = new Point(baslangicX + 210, 0);
             btnSonrakiAy.FlatStyle = FlatStyle.Flat;
@@ -372,9 +372,9 @@ namespace yApp.Forms
             takvim.DayGridTop = 20;
             takvim.DayHeaders = new[] { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" };
             takvim.HeaderHeight = 18;
-            takvim.HeaderFont = new Font("Segoe UI", 7, FontStyle.Bold);
+            takvim.HeaderFont = Yazi.Etiket;
             takvim.HeaderForeColor = Theme.SubText;
-            takvim.DayFont = new Font("Segoe UI", 8);
+            takvim.DayFont = Yazi.Mikro;
             takvim.DayBackColor = Theme.CalendarDay;
             takvim.DayForeColor = Theme.Text;
             takvim.TodayBackColor = Theme.Accent;

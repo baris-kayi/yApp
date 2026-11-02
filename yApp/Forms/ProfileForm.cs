@@ -58,7 +58,7 @@ namespace yApp.Forms
 
             Label lblHeader = new Label();
             lblHeader.Text = "My Profile";
-            lblHeader.Font = new Font("Trebuchet MS", 15, FontStyle.Bold);
+            lblHeader.Font = Yazi.Baslik;
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
             lblHeader.Location = new Point(20, 13);
@@ -110,7 +110,7 @@ namespace yApp.Forms
                     sf.Alignment = StringAlignment.Center;
                     sf.LineAlignment = StringAlignment.Center;
                     e.Graphics.DrawString("👤",
-                        new Font("Segoe UI", 28), tb,
+                        Yazi.Avatar, tb,
                         new Rectangle(0, 0, 80, 80), sf);
                 }
             };
@@ -118,7 +118,7 @@ namespace yApp.Forms
             // İsim label
             lblIsim = new Label();
             lblIsim.Text = "Your Name";
-            lblIsim.Font = new Font("Georgia", 12, FontStyle.Bold);
+            lblIsim.Font = Yazi.TarihOrta;
             lblIsim.ForeColor = Theme.Text;
             lblIsim.Size = new Size(230, 25);
             lblIsim.Location = new Point(10, 115);
@@ -128,7 +128,7 @@ namespace yApp.Forms
             // Profil düzenle butonu
             Button btnDuzenle = new Button();
             btnDuzenle.Text = "Edit Profile";
-            btnDuzenle.Font = new Font("Segoe UI", 8);
+            btnDuzenle.Font = Yazi.Mikro;
             btnDuzenle.Size = new Size(100, 28);
             btnDuzenle.Location = new Point(75, 145);
             btnDuzenle.FlatStyle = FlatStyle.Flat;
@@ -150,7 +150,7 @@ namespace yApp.Forms
             // Yıl seçici
             Label lblYilBaslik = new Label();
             lblYilBaslik.Text = "YEAR";
-            lblYilBaslik.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblYilBaslik.Font = Yazi.Etiket;
             lblYilBaslik.ForeColor = Theme.SubText;
             lblYilBaslik.Location = new Point(15, 200);
             lblYilBaslik.AutoSize = true;
@@ -182,7 +182,7 @@ namespace yApp.Forms
 
             Button btnOncekiYil = new Button();
             btnOncekiYil.Text = "‹";
-            btnOncekiYil.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            btnOncekiYil.Font = Yazi.SimgeKucuk;
             btnOncekiYil.Size = new Size(36, 36);
             btnOncekiYil.Location = new Point(0, 0);
             btnOncekiYil.FlatStyle = FlatStyle.Flat;
@@ -200,7 +200,7 @@ namespace yApp.Forms
             Label lblYil = new Label();
             lblYil.Name = "lblYil";
             lblYil.Text = secilenYil.ToString();
-            lblYil.Font = new Font("Georgia", 11, FontStyle.Bold);
+            lblYil.Font = Yazi.TarihKucuk;
             lblYil.ForeColor = Theme.Text;
             lblYil.Size = new Size(148, 36);
             lblYil.Location = new Point(36, 0);
@@ -209,7 +209,7 @@ namespace yApp.Forms
 
             Button btnSonrakiYil = new Button();
             btnSonrakiYil.Text = "›";
-            btnSonrakiYil.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            btnSonrakiYil.Font = Yazi.SimgeKucuk;
             btnSonrakiYil.Size = new Size(36, 36);
             btnSonrakiYil.Location = new Point(184, 0);
             btnSonrakiYil.FlatStyle = FlatStyle.Flat;
@@ -234,7 +234,7 @@ namespace yApp.Forms
             // İstatistikler
             Label lblIstatBaslik = new Label();
             lblIstatBaslik.Text = "STATISTICS";
-            lblIstatBaslik.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblIstatBaslik.Font = Yazi.Etiket;
             lblIstatBaslik.ForeColor = Theme.SubText;
             lblIstatBaslik.Location = new Point(15, 285);
             lblIstatBaslik.AutoSize = true;
@@ -249,14 +249,14 @@ namespace yApp.Forms
 
             Label lblKitapIkon = new Label();
             lblKitapIkon.Text = "📚";
-            lblKitapIkon.Font = new Font("Segoe UI", 18);
+            lblKitapIkon.Font = Yazi.Ikon;
             lblKitapIkon.Location = new Point(10, 10);
             lblKitapIkon.AutoSize = true;
             kitapKart.Controls.Add(lblKitapIkon);
 
             lblKitapSayisi = new Label();
             lblKitapSayisi.Text = "0 Books";
-            lblKitapSayisi.Font = new Font("Georgia", 10, FontStyle.Bold);
+            lblKitapSayisi.Font = Yazi.TarihKucuk;
             lblKitapSayisi.ForeColor = Theme.Text;
             lblKitapSayisi.Location = new Point(65, 8);
             lblKitapSayisi.AutoSize = true;
@@ -264,7 +264,7 @@ namespace yApp.Forms
 
             Label lblKitapAlt = new Label();
             lblKitapAlt.Text = "Read this year";
-            lblKitapAlt.Font = new Font("Segoe UI", 8);
+            lblKitapAlt.Font = Yazi.Mikro;
             lblKitapAlt.ForeColor = Theme.SubText;
             lblKitapAlt.Location = new Point(65, 28);
             lblKitapAlt.AutoSize = true;
@@ -279,14 +279,14 @@ namespace yApp.Forms
 
             Label lblFilmIkon = new Label();
             lblFilmIkon.Text = "🎬";
-            lblFilmIkon.Font = new Font("Segoe UI", 18);
+            lblFilmIkon.Font = Yazi.Ikon;
             lblFilmIkon.Location = new Point(10, 10);
             lblFilmIkon.AutoSize = true;
             filmKart.Controls.Add(lblFilmIkon);
 
             lblFilmSayisi = new Label();
             lblFilmSayisi.Text = "0 Movies & Shows";
-            lblFilmSayisi.Font = new Font("Georgia", 10, FontStyle.Bold);
+            lblFilmSayisi.Font = Yazi.TarihKucuk;
             lblFilmSayisi.ForeColor = Theme.Text;
             lblFilmSayisi.Location = new Point(65, 8);
             lblFilmSayisi.AutoSize = true;
@@ -294,7 +294,7 @@ namespace yApp.Forms
 
             Label lblFilmAlt = new Label();
             lblFilmAlt.Text = "Watched this year";
-            lblFilmAlt.Font = new Font("Segoe UI", 8);
+            lblFilmAlt.Font = Yazi.Mikro;
             lblFilmAlt.ForeColor = Theme.SubText;
             lblFilmAlt.Location = new Point(65, 28);
             lblFilmAlt.AutoSize = true;
@@ -309,7 +309,7 @@ namespace yApp.Forms
 
             Label lblVeriBaslik = new Label();
             lblVeriBaslik.Text = "DATA";
-            lblVeriBaslik.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblVeriBaslik.Font = Yazi.Etiket;
             lblVeriBaslik.ForeColor = Theme.SubText;
             lblVeriBaslik.Location = new Point(15, 465);
             lblVeriBaslik.AutoSize = true;
@@ -320,7 +320,7 @@ namespace yApp.Forms
 
             Label lblVeriAlt = new Label();
             lblVeriAlt.Text = "A copy is kept automatically\r\nbefore data updates.";
-            lblVeriAlt.Font = new Font("Segoe UI", 7);
+            lblVeriAlt.Font = Yazi.Mikro;
             lblVeriAlt.ForeColor = Theme.SubText;
             lblVeriAlt.Location = new Point(15, 525);
             lblVeriAlt.AutoSize = true;
@@ -331,7 +331,7 @@ namespace yApp.Forms
         {
             Button btn = new Button();
             btn.Text = yazi;
-            btn.Font = new Font("Segoe UI", 8);
+            btn.Font = Yazi.Mikro;
             btn.Size = new Size(105, 30);
             btn.Location = new Point(x, 488);
             btn.FlatStyle = FlatStyle.Flat;
@@ -409,7 +409,7 @@ namespace yApp.Forms
 
             Button btnKitaplar = new Button();
             btnKitaplar.Text = "📚  Books";
-            btnKitaplar.Font = new Font("Trebuchet MS", 10, FontStyle.Bold);
+            btnKitaplar.Font = Yazi.GovdeKalin;
             btnKitaplar.Size = new Size(150, 40);
             btnKitaplar.Location = new Point(15, 5);
             btnKitaplar.FlatStyle = FlatStyle.Flat;
@@ -429,7 +429,7 @@ namespace yApp.Forms
 
             Button btnFilmler = new Button();
             btnFilmler.Text = "🎬  Movies & Shows";
-            btnFilmler.Font = new Font("Trebuchet MS", 10, FontStyle.Bold);
+            btnFilmler.Font = Yazi.GovdeKalin;
             btnFilmler.Size = new Size(180, 40);
             btnFilmler.Location = new Point(170, 5);
             btnFilmler.FlatStyle = FlatStyle.Flat;
@@ -451,7 +451,7 @@ namespace yApp.Forms
             Button btnEkle = new Button();
             btnEkle.Text = aktifSekme == "Books"
                 ? "+ Add Book" : "+ Add Movie";
-            btnEkle.Font = new Font("Trebuchet MS", 9, FontStyle.Bold);
+            btnEkle.Font = Yazi.KucukKalin;
             btnEkle.Size = new Size(120, 34);
             btnEkle.Location = new Point(560, 8);
             btnEkle.FlatStyle = FlatStyle.Flat;
@@ -528,7 +528,7 @@ namespace yApp.Forms
         {
             Label lbl = new Label();
             lbl.Text = metin;
-            lbl.Font = new Font("Segoe UI", 11);
+            lbl.Font = Yazi.Giris;
             lbl.ForeColor = Theme.SubText;
             lbl.Location = new Point(solKenar, 150);
             lbl.AutoSize = true;
@@ -660,7 +660,7 @@ namespace yApp.Forms
             {
                 Label lblIkon = new Label();
                 lblIkon.Text = tanim.Ikon;
-                lblIkon.Font = new Font("Segoe UI", 16);
+                lblIkon.Font = Yazi.Ikon;
                 lblIkon.Location = new Point(10, 8);
                 lblIkon.AutoSize = true;
                 kart.Controls.Add(lblIkon);
@@ -672,7 +672,7 @@ namespace yApp.Forms
             // Başlık
             Label lblBaslik = new Label();
             lblBaslik.Text = tanim.Baslik;
-            lblBaslik.Font = new Font("Georgia", 11, FontStyle.Bold);
+            lblBaslik.Font = Yazi.TarihKucuk;
             lblBaslik.ForeColor = Theme.Text;
             lblBaslik.Location = new Point(metinX, 8);
             lblBaslik.Size = new Size(baslikGenisligi, 22);
@@ -681,7 +681,7 @@ namespace yApp.Forms
             // Alt satır: yazar ya da tür
             Label lblAlt = new Label();
             lblAlt.Text = tanim.AltSatir;
-            lblAlt.Font = new Font("Calibri", 9);
+            lblAlt.Font = Yazi.Kucuk;
             lblAlt.ForeColor = Theme.SubText;
             lblAlt.Location = new Point(metinX, 32);
             lblAlt.AutoSize = true;
@@ -690,7 +690,7 @@ namespace yApp.Forms
             // Yıldız puanı
             Label lblYildiz = new Label();
             lblYildiz.Text = YildizOlustur(tanim.Puan);
-            lblYildiz.Font = new Font("Segoe UI", 10);
+            lblYildiz.Font = Yazi.Govde;
             lblYildiz.ForeColor = Theme.Star;
             lblYildiz.Location = new Point(metinX, 52);
             lblYildiz.AutoSize = true;
@@ -698,7 +698,7 @@ namespace yApp.Forms
 
             // Durum kutusu
             ComboBox cmbDurum = new ComboBox();
-            cmbDurum.Font = new Font("Segoe UI", 8);
+            cmbDurum.Font = Yazi.Mikro;
             cmbDurum.Size = new Size(130, 24);
             cmbDurum.Location = new Point(390, 15);
             cmbDurum.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -714,7 +714,7 @@ namespace yApp.Forms
 
             // Puan kutusu
             ComboBox cmbPuan = new ComboBox();
-            cmbPuan.Font = new Font("Segoe UI", 8);
+            cmbPuan.Font = Yazi.Mikro;
             cmbPuan.Size = new Size(70, 24);
             cmbPuan.Location = new Point(390, 48);
             cmbPuan.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -732,7 +732,7 @@ namespace yApp.Forms
             // Sil butonu
             Button btnSil = new Button();
             btnSil.Text = "✕";
-            btnSil.Font = new Font("Segoe UI", 9);
+            btnSil.Font = Yazi.Kucuk;
             btnSil.Size = new Size(30, 30);
             btnSil.Location = new Point(620, 25);
             btnSil.FlatStyle = FlatStyle.Flat;

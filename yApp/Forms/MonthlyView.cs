@@ -198,7 +198,7 @@ namespace yApp.Forms
             // ── AY BAŞLIĞI ───────────────────────────
             Label lblAy = new Label();
             lblAy.Text = gosterilen.ToString("MMMM yyyy", trCulture).ToUpper();
-            lblAy.Font = new Font("Segoe UI", 13, FontStyle.Bold);
+            lblAy.Font = Yazi.AltBaslik;
             lblAy.ForeColor = Theme.MonthlyInk;
             lblAy.Location = new Point(20, 10);
             lblAy.AutoSize = true;
@@ -213,7 +213,7 @@ namespace yApp.Forms
             // Sol ok butonu — önceki ay
             Button btnOncekiAy = new Button();
             btnOncekiAy.Text = "‹";
-            btnOncekiAy.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            btnOncekiAy.Font = Yazi.Simge;
             btnOncekiAy.Size = new Size(32, 32);
             btnOncekiAy.Location = new Point(420, 12);
             btnOncekiAy.FlatStyle = FlatStyle.Flat;
@@ -227,7 +227,7 @@ namespace yApp.Forms
             // Sağ ok butonu — sonraki ay
             Button btnSonrakiAy = new Button();
             btnSonrakiAy.Text = "›";
-            btnSonrakiAy.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            btnSonrakiAy.Font = Yazi.Simge;
             btnSonrakiAy.Size = new Size(32, 32);
             btnSonrakiAy.Location = new Point(460, 12);
             btnSonrakiAy.FlatStyle = FlatStyle.Flat;
@@ -251,9 +251,9 @@ namespace yApp.Forms
             takvim.DayGridTop = 30;
             takvim.DayHeaders = gunBasliklari;
             takvim.HeaderHeight = 20;
-            takvim.HeaderFont = new Font("Segoe UI", 8, FontStyle.Bold);
+            takvim.HeaderFont = Yazi.Etiket;
             takvim.HeaderForeColor = Theme.MonthlySubText;
-            takvim.DayFont = new Font("Segoe UI", 10);
+            takvim.DayFont = Yazi.Govde;
             takvim.DayLabelHeight = 24;
             takvim.DayBackColor = Theme.MonthlyDay;
             takvim.DayForeColor = Theme.MonthlyInk;
@@ -309,7 +309,7 @@ namespace yApp.Forms
             // ── GÖREV EKLE BUTONU ────────────────────
             Button btnGorevEkle = new Button();
             btnGorevEkle.Text = "+ Add Task";
-            btnGorevEkle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnGorevEkle.Font = Yazi.KucukKalin;
             btnGorevEkle.Size = new Size(130, 34);
             btnGorevEkle.Location = new Point(15, takvimAlti + 30);
             btnGorevEkle.FlatStyle = FlatStyle.Flat;
@@ -348,7 +348,7 @@ namespace yApp.Forms
 
                 Label lblGorevAdi = new Label();
                 lblGorevAdi.Text = gorev.Title;
-                lblGorevAdi.Font = new Font("Segoe UI", 9);
+                lblGorevAdi.Font = Yazi.Kucuk;
                 lblGorevAdi.ForeColor = Theme.MonthlyInk;
                 lblGorevAdi.Location = new Point(33, aciklamaY);
                 lblGorevAdi.AutoSize = true;
@@ -428,7 +428,7 @@ namespace yApp.Forms
             // Başlık
             Label lblBaslik = new Label();
             lblBaslik.Text = "Monthly Goals / Plans";
-            lblBaslik.Font = new Font("Segoe Script", 16, FontStyle.Bold);
+            lblBaslik.Font = Yazi.Gosterim;
             lblBaslik.ForeColor = Theme.MonthlyInk;
             lblBaslik.Location = new Point(150, 15);
             lblBaslik.AutoSize = true;
@@ -438,7 +438,7 @@ namespace yApp.Forms
             Label lblAltBaslik = new Label();
             lblAltBaslik.Text = gosterilenAy.ToString("MMMM yyyy",
                 new System.Globalization.CultureInfo("en-US")).ToUpper();
-            lblAltBaslik.Font = new Font("Palatino Linotype", 10, FontStyle.Bold | FontStyle.Italic);
+            lblAltBaslik.Font = Yazi.GosterimAlt;
             lblAltBaslik.ForeColor = Theme.NoteSubInk; // Mürekkep rengi tonu
             lblAltBaslik.Location = new Point(260, 48);
             lblAltBaslik.AutoSize = true;
@@ -453,7 +453,7 @@ namespace yApp.Forms
 
             Button btnOncekiAySag = new Button();
             btnOncekiAySag.Text = "‹";
-            btnOncekiAySag.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            btnOncekiAySag.Font = Yazi.Simge;
             btnOncekiAySag.Size = new Size(32, 32);
             btnOncekiAySag.Location = new Point(20, 30);
             btnOncekiAySag.FlatStyle = FlatStyle.Flat;
@@ -467,7 +467,7 @@ namespace yApp.Forms
             // Sağ ok butonu
             Button btnSonrakiAySag = new Button();
             btnSonrakiAySag.Text = "›";
-            btnSonrakiAySag.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            btnSonrakiAySag.Font = Yazi.Simge;
             btnSonrakiAySag.Size = new Size(32, 32);
             btnSonrakiAySag.Location = new Point(510, 30);
             btnSonrakiAySag.FlatStyle = FlatStyle.Flat;
@@ -507,7 +507,7 @@ namespace yApp.Forms
                 Label lblOkunamadi = new Label();
                 lblOkunamadi.Text = "Your monthly goals could not be loaded.\r\n"
                     + "Nothing was changed — close this window and try again.";
-                lblOkunamadi.Font = new Font("Segoe UI", 10);
+                lblOkunamadi.Font = Yazi.Govde;
                 lblOkunamadi.ForeColor = Theme.MonthlySubText;
                 lblOkunamadi.Location = new Point(20, 20);
                 lblOkunamadi.AutoSize = true;
@@ -548,7 +548,7 @@ namespace yApp.Forms
             // Satır numarası
             Label lblNo = new Label();
             lblNo.Text = (index + 1).ToString();
-            lblNo.Font = new Font("Segoe UI", 8);
+            lblNo.Font = Yazi.Mikro;
             lblNo.ForeColor = Theme.NoteLine;
             lblNo.Size = new Size(25, satirYuksekligi - 2);
             lblNo.Location = new Point(5, satirY + 2);
@@ -557,7 +557,7 @@ namespace yApp.Forms
 
             // Hedef yazı kutusu
             TextBox txtHedef = new TextBox();
-            txtHedef.Font = new Font("Segoe UI", 10);
+            txtHedef.Font = Yazi.Govde;
             txtHedef.Location = new Point(35, satirY + 6);
             txtHedef.Size = new Size(icPanel.Width - 75, 24);
             txtHedef.BorderStyle = BorderStyle.None;
@@ -573,12 +573,12 @@ namespace yApp.Forms
             // Uygulama açılışında üstü çizili efekti uygula
             if (tamamlandi)
             {
-                txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Strikeout);
+                txtHedef.Font = Yazi.GovdeCizili;
                 txtHedef.ForeColor = Theme.NoteDone;
             }
             else
             {
-                txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Regular);
+                txtHedef.Font = Yazi.Govde;
                 txtHedef.ForeColor = Theme.NoteInk;
             }
 
@@ -607,11 +607,11 @@ namespace yApp.Forms
                 if (isChecked)
                 {
                     // Üstü çizili efekt için font güncelle
-                    txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Strikeout);
+                    txtHedef.Font = Yazi.GovdeCizili;
                 }
                 else
                 {
-                    txtHedef.Font = new Font("Segoe UI", 10, FontStyle.Regular);
+                    txtHedef.Font = Yazi.Govde;
                 }
 
                 HedefleriKaydet();

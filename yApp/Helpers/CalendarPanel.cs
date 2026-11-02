@@ -83,9 +83,9 @@ namespace yApp.Helpers
             ShowDayHeaders = true;
             DayHeaders = new[] { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" };
             HeaderHeight = 18;
-            HeaderFont = new Font("Segoe UI", 7, FontStyle.Bold);
+            HeaderFont = Yazi.Etiket;
             HeaderForeColor = Theme.SubText;
-            DayFont = new Font("Segoe UI", 8);
+            DayFont = Yazi.Mikro;
             DayLabelHeight = 0;
             DayBackColor = Theme.CalendarDay;
             DayForeColor = Theme.Text;
@@ -223,8 +223,39 @@ namespace yApp.Helpers
                 Label lbl = ctrl as Label;
                 if (lbl == null) continue;
                 lbl.ForeColor = yaziRengi;
-                lbl.Font = new Font(DayFont, stil);
+                lbl.Font = HucreFontu(stil);
             }
+        }
+
+        // Hücre yazısı iki halden biri: normal ya da kalın. Her hücre için
+        // yeni Font üretiliyordu — 42 günlük bir ayda her çizimde 42 GDI
+        // tanıtıcısı, hiçbiri bırakılmıyordu. Kalın hal bir kez üretilip
+        // saklanıyor, DayFont değişirse yenileniyor.
+        private Font kalinGunFontu;
+
+        private Font HucreFontu(FontStyle stil)
+        {
+            if (stil != FontStyle.Bold) return DayFont;
+
+            if (kalinGunFontu == null
+                || kalinGunFontu.Size != DayFont.Size
+                || kalinGunFontu.FontFamily.Name != DayFont.FontFamily.Name)
+            {
+                if (kalinGunFontu != null) kalinGunFontu.Dispose();
+                kalinGunFontu = new Font(DayFont, FontStyle.Bold);
+            }
+
+            return kalinGunFontu;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && kalinGunFontu != null)
+            {
+                kalinGunFontu.Dispose();
+                kalinGunFontu = null;
+            }
+            base.Dispose(disposing);
         }
 
         private void GunKare_Click(object sender, EventArgs e)

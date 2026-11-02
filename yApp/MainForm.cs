@@ -160,14 +160,14 @@ namespace yApp.Forms
 
             Label lblAra = new Label();
             lblAra.Text = "FIND";
-            lblAra.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblAra.Font = Yazi.Etiket;
             lblAra.ForeColor = Theme.SubText;
             lblAra.Location = new Point(0, 12);
             lblAra.AutoSize = true;
             navPanel.Controls.Add(lblAra);
 
             txtArama = new TextBox();
-            txtArama.Font = new Font("Segoe UI", 10);
+            txtArama.Font = Yazi.Govde;
             txtArama.Location = new Point(34, 6);
             txtArama.Size = new Size(170, 22);
             txtArama.BorderStyle = BorderStyle.None;
@@ -243,7 +243,7 @@ namespace yApp.Forms
             // ── SAAT ─────────────────────────────────
             lblSaat = new Label();
             lblSaat.Text = DateTime.Now.ToString("HH:mm:ss");
-            lblSaat.Font = new Font("Segoe UI", 16, FontStyle.Bold);
+            lblSaat.Font = Yazi.Saat;
             lblSaat.ForeColor = Color.White;
             lblSaat.AutoSize = true;
             //lblSaat.Location = new Point(15, 18);
@@ -254,7 +254,7 @@ namespace yApp.Forms
             btnMonth.Name = "btnMonth";
             btnMonth.Text = DateTime.Now.ToString("MMMM yyyy",
                 new CultureInfo("en-US")).ToUpper();
-            btnMonth.Font = new Font("Trebuchet MS", 12, FontStyle.Bold);
+            btnMonth.Font = Yazi.GovdeKalin;
             btnMonth.Size = new Size(140, 36);
             btnMonth.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnMonth.FlatStyle = FlatStyle.Flat;
@@ -270,7 +270,7 @@ namespace yApp.Forms
             btnAdd = new Button();
             btnAdd.Name = "btnAdd";
             btnAdd.Text = "+ Add Task";
-            btnAdd.Font = new Font("Trebuchet MS", 10, FontStyle.Bold);
+            btnAdd.Font = Yazi.GovdeKalin;
             btnAdd.Size = new Size(120, 36);
             btnAdd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnAdd.FlatStyle = FlatStyle.Flat;
@@ -285,7 +285,7 @@ namespace yApp.Forms
             Button btnProfil = new Button();
             btnProfil.Name = "btnProfil";
             btnProfil.Text = "👤";
-            btnProfil.Font = new Font("Segoe UI", 20);
+            btnProfil.Font = Yazi.ProfilSimge;
             btnProfil.Size = new Size(45, 45);
             // Sol taraftaki bir düğme; sağa yaslı olsaydı pencere
             // daraldığında sola kayıp ekran dışında kalırdı.
@@ -303,7 +303,7 @@ namespace yApp.Forms
             lblHosgeldin = new Label();
             lblHosgeldin.Name = "lblHosgeldin";
             lblHosgeldin.Text = "Good day!";
-            lblHosgeldin.Font = new Font("Georgia", 11, FontStyle.Italic);
+            lblHosgeldin.Font = Yazi.Selamlama;
             lblHosgeldin.ForeColor = Color.White;
             lblHosgeldin.AutoSize = true;
             lblHosgeldin.Location = new Point(10, 20);  
@@ -429,7 +429,7 @@ namespace yApp.Forms
                 // Gün adı
                 Label lblGunAdi = new Label();
                 lblGunAdi.Text = gunIsimleri[i];
-                lblGunAdi.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+                lblGunAdi.Font = Yazi.GovdeKalin;
                 lblGunAdi.ForeColor = bugunMu
                     ? Color.White
                     : Theme.TaskSubText;
@@ -440,7 +440,7 @@ namespace yApp.Forms
                 // Tarih
                 Label lblTarih = new Label();
                 lblTarih.Text = gun.ToString("dd MMM", enUs);
-                lblTarih.Font = new Font("Georgia", 13, FontStyle.Bold);
+                lblTarih.Font = Yazi.Tarih;
                 lblTarih.ForeColor = bugunMu
                     ? Color.White
                     : Theme.DayHeaderText;
@@ -453,7 +453,7 @@ namespace yApp.Forms
                 {
                     Label lblBugun = new Label();
                     lblBugun.Text = "TODAY";
-                    lblBugun.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+                    lblBugun.Font = Yazi.Etiket;
                     lblBugun.ForeColor = Color.White;
                     lblBugun.BackColor = Theme.TodayBadge;
                     lblBugun.AutoSize = true;
@@ -468,7 +468,7 @@ namespace yApp.Forms
                 {
                     Label lblSayac = new Label();
                     lblSayac.Text = gunBiten + "/" + gunToplam;
-                    lblSayac.Font = new Font("Segoe UI", 8, FontStyle.Bold);
+                    lblSayac.Font = Yazi.Etiket;
                     lblSayac.ForeColor = bugunMu
                         ? Color.White
                         : Theme.DayHeaderText;
@@ -518,7 +518,7 @@ namespace yApp.Forms
             Label lblHafta = new Label();
             lblHafta.Text = haftaBaslangic.ToString("dd MMM", kultur) + "  –  "
                 + haftaBaslangic.AddDays(6).ToString("dd MMM yyyy", kultur);
-            lblHafta.Font = new Font("Georgia", 13, FontStyle.Bold);
+            lblHafta.Font = Yazi.Tarih;
             lblHafta.ForeColor = Theme.Text;
             lblHafta.Size = new Size(etiketGenisligi, 30);
             lblHafta.Location = new Point(grupX + 38, 3);
@@ -536,7 +536,7 @@ namespace yApp.Forms
 
             Button btnBuHafta = new Button();
             btnBuHafta.Text = "This Week";
-            btnBuHafta.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnBuHafta.Font = Yazi.KucukKalin;
             btnBuHafta.Size = new Size(100, 30);
             btnBuHafta.Location = new Point(grupX + grupGenisligi + 14, 3);
             btnBuHafta.FlatStyle = FlatStyle.Flat;
@@ -564,7 +564,7 @@ namespace yApp.Forms
 
             Label lblSayi = new Label();
             lblSayi.Text = biten + " of " + toplam + " done";
-            lblSayi.Font = new Font("Segoe UI", 8);
+            lblSayi.Font = Yazi.Mikro;
             lblSayi.ForeColor = Theme.SubText;
             lblSayi.Size = new Size(genislik, 14);
             lblSayi.Location = new Point(x, 3);
@@ -601,7 +601,7 @@ namespace yApp.Forms
         {
             Button btn = new Button();
             btn.Text = yazi;
-            btn.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            btn.Font = Yazi.Simge;
             btn.Size = new Size(32, 30);
             btn.Location = new Point(x, 3);
             btn.FlatStyle = FlatStyle.Flat;
@@ -631,7 +631,7 @@ namespace yApp.Forms
                 : sonuclar.Count
                   + (sonuclar.Count == 1 ? " match for \"" : " matches for \"")
                   + terim + "\"";
-            lblOzet.Font = new Font("Georgia", 12, FontStyle.Bold);
+            lblOzet.Font = Yazi.TarihOrta;
             lblOzet.ForeColor = Theme.Text;
             lblOzet.Location = new Point(12, 4);
             lblOzet.AutoSize = true;
@@ -677,7 +677,7 @@ namespace yApp.Forms
 
             Label lblBaslik = new Label();
             lblBaslik.Text = gorev.Title;
-            lblBaslik.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            lblBaslik.Font = Yazi.GovdeKalin;
             lblBaslik.ForeColor = Theme.Text;
             lblBaslik.Location = new Point(14, 8);
             lblBaslik.Size = new Size(genislik - 380, 20);
@@ -687,7 +687,7 @@ namespace yApp.Forms
             {
                 Label lblAciklama = new Label();
                 lblAciklama.Text = gorev.Description;
-                lblAciklama.Font = new Font("Calibri", 9);
+                lblAciklama.Font = Yazi.Kucuk;
                 lblAciklama.ForeColor = Theme.TaskSubText;
                 lblAciklama.Location = new Point(14, 30);
                 lblAciklama.Size = new Size(genislik - 380, 18);
@@ -696,7 +696,7 @@ namespace yApp.Forms
 
             Label lblNe = new Label();
             lblNe.Text = NeZaman(gorev, kultur);
-            lblNe.Font = new Font("Segoe UI", 9);
+            lblNe.Font = Yazi.Kucuk;
             lblNe.ForeColor = Theme.SubText;
             lblNe.Size = new Size(260, 20);
             lblNe.Location = new Point(genislik - 365, 18);
@@ -705,7 +705,7 @@ namespace yApp.Forms
 
             Button btnGit = new Button();
             btnGit.Text = "Go to week";
-            btnGit.Font = new Font("Segoe UI", 8, FontStyle.Bold);
+            btnGit.Font = Yazi.Etiket;
             btnGit.Size = new Size(80, 26);
             btnGit.Location = new Point(genislik - 95, 15);
             btnGit.FlatStyle = FlatStyle.Flat;
@@ -826,8 +826,7 @@ namespace yApp.Forms
             // Görev başlığı
             Label lblBaslik = new Label();
             lblBaslik.Text = gorev.Title;
-            lblBaslik.Font = new Font("Calibri", 10,
-                gorev.IsCompleted ? FontStyle.Strikeout : FontStyle.Regular);
+            lblBaslik.Font = gorev.IsCompleted ? Yazi.GovdeCizili : Yazi.Govde;
             lblBaslik.ForeColor = textColor;
             lblBaslik.Location = new Point(12, 8);
             lblBaslik.Size = new Size(genislik - 20, 20);
@@ -838,7 +837,7 @@ namespace yApp.Forms
             {
                 Label lblDesc = new Label();
                 lblDesc.Text = gorev.Description;
-                lblDesc.Font = new Font("Calibri", 9);
+                lblDesc.Font = Yazi.Kucuk;
                 lblDesc.ForeColor = Theme.TaskSubText;
                 lblDesc.Location = new Point(12, 28);
                 lblDesc.Size = new Size(genislik - 20, 16);
@@ -853,7 +852,7 @@ namespace yApp.Forms
             // Düzenle butonu
             Button btnDuzenle = new Button();
             btnDuzenle.Text = "✎";
-            btnDuzenle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnDuzenle.Font = Yazi.KucukKalin;
             btnDuzenle.Size = new Size(25, 20);
             btnDuzenle.Location = new Point(dugmeSag - 54, dugmeY);
             btnDuzenle.FlatStyle = FlatStyle.Flat;
@@ -874,7 +873,7 @@ namespace yApp.Forms
             // Tamamla butonu
             Button btnToggle = new Button();
             btnToggle.Text = gorev.IsCompleted ? "↩" : "✔";
-            btnToggle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnToggle.Font = Yazi.KucukKalin;
             btnToggle.Size = new Size(25, 20);
             btnToggle.Location = new Point(dugmeSag - 27, dugmeY);
             btnToggle.FlatStyle = FlatStyle.Flat;
@@ -902,7 +901,7 @@ namespace yApp.Forms
             // Sil butonu
             Button btnSil = new Button();
             btnSil.Text = "✕";
-            btnSil.Font = new Font("Segoe UI", 9);
+            btnSil.Font = Yazi.Kucuk;
             btnSil.Size = new Size(25, 20);
             btnSil.Location = new Point(dugmeSag, dugmeY);
             btnSil.FlatStyle = FlatStyle.Flat;

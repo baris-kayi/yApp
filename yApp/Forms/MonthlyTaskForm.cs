@@ -101,7 +101,7 @@ namespace yApp.Forms
 
             Label lblHeader = new Label();
             lblHeader.Text = "Monthly Plans";
-            lblHeader.Font = new Font("Segoe UI", 15, FontStyle.Bold);
+            lblHeader.Font = Yazi.Baslik;
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
             lblHeader.Location = new Point(80, 15);
@@ -110,14 +110,14 @@ namespace yApp.Forms
             // ── GÖREV TANIMI ─────────────────────────
             Label lblTitleSmall = new Label();
             lblTitleSmall.Text = "TASK DESCRIPTION";
-            lblTitleSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblTitleSmall.Font = Yazi.Etiket;
             lblTitleSmall.ForeColor = Theme.MonthlySubText;
             lblTitleSmall.Location = new Point(25, 80);
             lblTitleSmall.AutoSize = true;
             this.Controls.Add(lblTitleSmall);
 
             txtTitle = new TextBox();
-            txtTitle.Font = new Font("Segoe UI", 11);
+            txtTitle.Font = Yazi.Giris;
             txtTitle.Location = new Point(25, 98);
             txtTitle.Size = new Size(445, 28);
             txtTitle.BorderStyle = BorderStyle.None;
@@ -135,7 +135,7 @@ namespace yApp.Forms
             // ── RENK SEÇİMİ ──────────────────────────
             Label lblRenk = new Label();
             lblRenk.Text = "SELECT COLOR";
-            lblRenk.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblRenk.Font = Yazi.Etiket;
             lblRenk.ForeColor = Theme.MonthlySubText;
             lblRenk.Location = new Point(25, 148);
             lblRenk.AutoSize = true;
@@ -219,7 +219,7 @@ namespace yApp.Forms
             // ── TAKVİM ───────────────────────────────
             Label lblTakvim = new Label();
             lblTakvim.Text = "SELECT DAYS";
-            lblTakvim.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblTakvim.Font = Yazi.Etiket;
             lblTakvim.ForeColor = Theme.MonthlySubText;
             lblTakvim.Location = new Point(25, 225);
             lblTakvim.AutoSize = true;
@@ -236,7 +236,7 @@ namespace yApp.Forms
             // ── VAZGEÇ BUTONU ─────────────────────────
             Button btnVazgec = new Button();
             btnVazgec.Text = "Cancel";
-            btnVazgec.Font = new Font("Segoe UI", 10);
+            btnVazgec.Font = Yazi.Govde;
             btnVazgec.Size = new Size(100, 38);
             btnVazgec.Location = new Point(20, 540);
             btnVazgec.FlatStyle = FlatStyle.Flat;
@@ -258,7 +258,7 @@ namespace yApp.Forms
             // ── KAYDET BUTONU ─────────────────────────
             btnSave = new RoundedButton();
             btnSave.Text = "Save";
-            btnSave.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            btnSave.Font = Yazi.GovdeKalin;
             btnSave.Size = new Size(130, 42);
             btnSave.Location = new Point(280, 540);
             btnSave.CornerRadius = 20;
@@ -291,9 +291,9 @@ namespace yApp.Forms
             takvim.DayGridTop = 25;
             takvim.DayHeaders = new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
             takvim.HeaderHeight = 20;
-            takvim.HeaderFont = new Font("Segoe UI", 8, FontStyle.Bold);
+            takvim.HeaderFont = Yazi.Etiket;
             takvim.HeaderForeColor = Theme.MonthlyHeader;
-            takvim.DayFont = new Font("Segoe UI", 9);
+            takvim.DayFont = Yazi.Kucuk;
             takvim.DayBackColor = Theme.MonthlyDay;
             takvim.DayForeColor = Theme.MonthlyInk;
             takvim.TodayBackColor = Theme.MonthlyHeader;

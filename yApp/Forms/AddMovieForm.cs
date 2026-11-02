@@ -49,7 +49,7 @@ namespace yApp.Forms
 
             Label lblHeader = new Label();
             lblHeader.Text = "🎬  Add Movie / Show";
-            lblHeader.Font = new Font("Trebuchet MS", 13, FontStyle.Bold);
+            lblHeader.Font = Yazi.Baslik;
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
             lblHeader.Location = new Point(20, 12);
@@ -58,14 +58,14 @@ namespace yApp.Forms
             // ── BAŞLIK ────────────────────────────────
             Label lblTitleSmall = new Label();
             lblTitleSmall.Text = "TITLE";
-            lblTitleSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblTitleSmall.Font = Yazi.Etiket;
             lblTitleSmall.ForeColor = Theme.SubText;
             lblTitleSmall.Location = new Point(25, 70);
             lblTitleSmall.AutoSize = true;
             this.Controls.Add(lblTitleSmall);
 
             txtTitle = new TextBox();
-            txtTitle.Font = new Font("Segoe UI", 11);
+            txtTitle.Font = Yazi.Giris;
             txtTitle.Location = new Point(25, 88);
             txtTitle.Size = new Size(360, 28);
             txtTitle.BorderStyle = BorderStyle.None;
@@ -82,14 +82,14 @@ namespace yApp.Forms
             // ── TÜR ──────────────────────────────────
             Label lblTypeSmall = new Label();
             lblTypeSmall.Text = "TYPE";
-            lblTypeSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblTypeSmall.Font = Yazi.Etiket;
             lblTypeSmall.ForeColor = Theme.SubText;
             lblTypeSmall.Location = new Point(25, 135);
             lblTypeSmall.AutoSize = true;
             this.Controls.Add(lblTypeSmall);
 
             cmbType = new ComboBox();
-            cmbType.Font = new Font("Segoe UI", 10);
+            cmbType.Font = Yazi.Govde;
             cmbType.Location = new Point(25, 153);
             cmbType.Size = new Size(170, 28);
             cmbType.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -101,14 +101,14 @@ namespace yApp.Forms
             // ── DURUM ────────────────────────────────
             Label lblStatusSmall = new Label();
             lblStatusSmall.Text = "STATUS";
-            lblStatusSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblStatusSmall.Font = Yazi.Etiket;
             lblStatusSmall.ForeColor = Theme.SubText;
             lblStatusSmall.Location = new Point(25, 200);
             lblStatusSmall.AutoSize = true;
             this.Controls.Add(lblStatusSmall);
 
             cmbStatus = new ComboBox();
-            cmbStatus.Font = new Font("Segoe UI", 10);
+            cmbStatus.Font = Yazi.Govde;
             cmbStatus.Location = new Point(25, 218);
             cmbStatus.Size = new Size(170, 28);
             cmbStatus.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -120,14 +120,14 @@ namespace yApp.Forms
             // ── PUAN ─────────────────────────────────
             Label lblRatingSmall = new Label();
             lblRatingSmall.Text = "RATING";
-            lblRatingSmall.Font = new Font("Segoe UI", 7, FontStyle.Bold);
+            lblRatingSmall.Font = Yazi.Etiket;
             lblRatingSmall.ForeColor = Theme.SubText;
             lblRatingSmall.Location = new Point(215, 200);
             lblRatingSmall.AutoSize = true;
             this.Controls.Add(lblRatingSmall);
 
             cmbRating = new ComboBox();
-            cmbRating.Font = new Font("Segoe UI", 10);
+            cmbRating.Font = Yazi.Govde;
             cmbRating.Location = new Point(215, 218);
             cmbRating.Size = new Size(170, 28);
             cmbRating.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -147,7 +147,7 @@ namespace yApp.Forms
 
             Button btnCancel = new Button();
             btnCancel.Text = "Cancel";
-            btnCancel.Font = new Font("Segoe UI", 9);
+            btnCancel.Font = Yazi.Kucuk;
             btnCancel.Size = new Size(90, 32);
             btnCancel.Location = new Point(15, 11);
             btnCancel.FlatStyle = FlatStyle.Flat;
@@ -160,7 +160,7 @@ namespace yApp.Forms
 
             RoundedButton btnSave = new RoundedButton();
             btnSave.Text = "Add";
-            btnSave.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            btnSave.Font = Yazi.GovdeKalin;
             btnSave.Size = new Size(110, 36);
             btnSave.Location = new Point(295, 9);
             btnSave.BackColor = Theme.Header;
