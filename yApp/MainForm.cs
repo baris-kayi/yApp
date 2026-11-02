@@ -862,8 +862,12 @@ namespace yApp.Forms
             btnDuzenle.Location = new Point(dugmeSag - dugmeAdim * 2, dugmeY);
             btnDuzenle.FlatStyle = FlatStyle.Flat;
             btnDuzenle.FlatAppearance.BorderSize = 0;
-            btnDuzenle.BackColor = Theme.Accent;
-            btnDuzenle.ForeColor = Color.White;
+            // Üç düğme işlev sırasına göre ayrışır: düzenle sessiz,
+            // tamamla birincil, sil kırmızı. Tamamla turuncu olduğunda
+            // silme düğmesiyle karışıyordu — ikisi de sıcak renkti ve
+            // yan yana duruyorlardı.
+            btnDuzenle.BackColor = Theme.Card;
+            btnDuzenle.ForeColor = Theme.Text;
             btnDuzenle.Cursor = Cursors.Hand;
             btnDuzenle.Click += (s, e) =>
             {
@@ -883,9 +887,11 @@ namespace yApp.Forms
             btnToggle.Location = new Point(dugmeSag - dugmeAdim, dugmeY);
             btnToggle.FlatStyle = FlatStyle.Flat;
             btnToggle.FlatAppearance.BorderSize = 0;
-            btnToggle.BackColor = gorev.IsCompleted
-                ? Theme.Danger
-                : Theme.TaskAccent;
+            // Tamamlanmış görevde bu düğme geri almaya dönüşüyor ve
+            // kırmızıydı: silme düğmesinin yanında iki kırmızı düğme
+            // oluyordu. Durumu zaten kartın kendisi (soluk zemin, üstü
+            // çizili başlık) ve simge (✔ / ↩) anlatıyor.
+            btnToggle.BackColor = Theme.Accent;
             btnToggle.ForeColor = Color.White;
             btnToggle.Cursor = Cursors.Hand;
             btnToggle.Click += (s, e) =>
