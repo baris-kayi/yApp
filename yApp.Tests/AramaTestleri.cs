@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using yApp.Database;
 using yApp.Models;
@@ -87,7 +89,10 @@ namespace yApp.Tests
             Ekle("Kitap Okuma");
 
             Assert.AreEqual(1, TaskService.SearchTasks("kitap").Count);
-            Assert.AreEqual(1, TaskService.SearchTasks("KİTAP".ToLowerInvariant()).Count);
+            Assert.AreEqual(1, TaskService.SearchTasks("KİTAP").Count,
+                "Türkçe'de \"kitap\"ın büyük hali \"KİTAP\"tır.");
+            Assert.AreEqual(1, TaskService.SearchTasks("KITAP").Count,
+                "Noktasız I ile yazan da bulabilmeli.");
             Assert.AreEqual(1, TaskService.SearchTasks("OKUMA").Count);
         }
 
@@ -102,6 +107,83 @@ namespace yApp.Tests
                 "Ş/ş eşleşmeli.");
             Assert.AreEqual(1, TaskService.SearchTasks("ŞUBAT").Count);
             Assert.AreEqual(1, TaskService.SearchTasks("planı").Count);
+        }
+
+        // Aşağıdaki dördü 2026-11-29'da kırıktı. Eşleştirme
+        // StringComparison.CurrentCultureIgnoreCase kullanıyordu; harman
+        // tablosu İ↔i ve I↔ı çiftlerini eşlemiyor. Dahası sonuç makinenin
+        // bölge ayarına bağlıydı: en-US'te "ışık", tr-TR'de "KITAP"
+        // bulunamıyordu. Düzeltme Helpers/Metin'de.
+        [TestMethod]
+        public void NoktaliIBuyukKucukEslesir()
+        {
+            Ekle("iş toplantısı");
+
+            Assert.AreEqual(1, TaskService.SearchTasks("iş").Count);
+            Assert.AreEqual(1, TaskService.SearchTasks("İş").Count, "İ ↔ i");
+            Assert.AreEqual(1, TaskService.SearchTasks("İŞ").Count, "İŞ ↔ iş");
+        }
+
+        [TestMethod]
+        public void NoktasizIBuyukKucukEslesir()
+        {
+            Ekle("Işık almak");
+
+            Assert.AreEqual(1, TaskService.SearchTasks("Işık").Count);
+            Assert.AreEqual(1, TaskService.SearchTasks("ışık").Count, "I ↔ ı");
+            Assert.AreEqual(1, TaskService.SearchTasks("IŞIK").Count);
+        }
+
+        [TestMethod]
+        public void TurkceKelimeTamamenBuyukAranabilir()
+        {
+            Ekle("Çalışma planı");
+
+            Assert.AreEqual(1, TaskService.SearchTasks("çalışma").Count);
+            Assert.AreEqual(1, TaskService.SearchTasks("ÇALIŞMA").Count,
+                "Büyük hali noktasız I içeriyor: ÇALIŞMA.");
+        }
+
+        // Eşleştirme Ordinal yapıldığı için sonuç her kurulumda aynı
+        // olmalı. Önceden böyle değildi ve bozulan küme kültüre göre
+        // değişiyordu.
+        [TestMethod]
+        public void SonucBolgeAyarindanBagimsiz()
+        {
+            Ekle("iş toplantısı");
+            Ekle("Kitap okuma");
+
+            CultureInfo onceki = Thread.CurrentThread.CurrentCulture;
+            try
+            {
+                foreach (string kultur in new[] { "tr-TR", "en-US", "" })
+                {
+                    Thread.CurrentThread.CurrentCulture =
+                        CultureInfo.GetCultureInfo(kultur);
+
+                    Assert.AreEqual(1, TaskService.SearchTasks("İŞ").Count,
+                        "'" + kultur + "' kültüründe İŞ bulunamadı.");
+                    Assert.AreEqual(1, TaskService.SearchTasks("KITAP").Count,
+                        "'" + kultur + "' kültüründe KITAP bulunamadı.");
+                }
+            }
+            finally
+            {
+                Thread.CurrentThread.CurrentCulture = onceki;
+            }
+        }
+
+        // Katlama i ailesinin dördünü tek harfe indiriyor, yani arama
+        // dilbilgisi açısından gevşek. Bilerek böyle: aradığını hiç
+        // bulamamaktansa bir fazla sonuç görmek yeğ. Gerekçe
+        // Helpers/Metin'de.
+        [TestMethod]
+        public void IAilesininKatlanmasiAramayiGevsetir()
+        {
+            Ekle("isim listesi");
+
+            Assert.AreEqual(1, TaskService.SearchTasks("ısım").Count,
+                "i ailesi tek harfe katlanıyor; bu kasıtlı.");
         }
 
         // LIKE kullanılsaydı bu terim her şeyi getirirdi.

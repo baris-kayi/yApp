@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Data.SQLite;
 using yApp.Database;
+using yApp.Helpers;
 using yApp.Models;
 
 namespace yApp.Services
@@ -153,19 +154,15 @@ namespace yApp.Services
 
             foreach (yappItem gorev in TumGorevler())
             {
-                if (Iceriyor(gorev.Title, aranan)
-                    || Iceriyor(gorev.Description, aranan))
+                // Eşleştirme Helpers/Metin'de: Türkçe harflerde de
+                // büyük/küçük ayrımını yok sayar ve bölge ayarından
+                // bağımsız davranır.
+                if (Metin.Iceriyor(gorev.Title, aranan)
+                    || Metin.Iceriyor(gorev.Description, aranan))
                     sonuc.Add(gorev);
             }
 
             return sonuc;
-        }
-
-        private static bool Iceriyor(string metin, string aranan)
-        {
-            return !string.IsNullOrEmpty(metin)
-                && metin.IndexOf(aranan,
-                       StringComparison.CurrentCultureIgnoreCase) >= 0;
         }
 
         // Tekrarlamayanlar önce, içlerinde planlandığı güne göre yeniden
