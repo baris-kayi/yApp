@@ -188,10 +188,13 @@ namespace yApp.Forms
                     }
                 };
 
-                daire.Region = new Region(new Rectangle(0, 0, 36, 36));
-                GraphicsPath dairePath = new GraphicsPath();
-                dairePath.AddEllipse(0, 0, 35, 35);
-                daire.Region = new Region(dairePath);
+                // Önce dikdörtgen bir Region atanıp hemen ardından daire
+                // ile eziliyordu; ilki hiç görünmüyordu.
+                using (GraphicsPath dairePath = new GraphicsPath())
+                {
+                    dairePath.AddEllipse(0, 0, 35, 35);
+                    daire.Region = new Region(dairePath);
+                }
 
                 daire.Click += (s, e) =>
                 {

@@ -183,5 +183,47 @@ namespace yApp.Tests
             Assert.AreEqual(0, aykirilar.Count,
                 "Ölçek dışı punto:\n" + string.Join("\n", aykirilar.ToArray()));
         }
+
+        // ── GDI+ NESNELERİ ───────────────────────────────────────
+
+        // GraphicsPath ve StringFormat yerel kaynak tutuyor; atılmazlarsa
+        // sonlandırıcıya kalıyorlar. Üç Paint işleyicisi bunu her çizimde
+        // yapıyordu. Ölçüldüğünde sınırsız bir sızıntı çıkmadı (3000
+        // yeniden çizimde GDI tanıtıcı sayısı sabit kaldı), ama kodun
+        // geri kalanı tutarlı biçimde using kullanıyor.
+        //
+        // Tek muaf RoundedButton: KoseliYol bir fabrika, yolu döndürüyor
+        // ve çağıranlar using ile sarıyor.
+        [TestMethod]
+        public void GdiNesneleriUsingIcinde()
+        {
+            List<string> bulunanlar = new List<string>();
+
+            foreach (string yol in KaynakDosyalari())
+            {
+                string ad = Path.GetFileName(yol);
+                if (string.Equals(ad, "RoundedButton.cs",
+                        StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string[] satirlar = File.ReadAllLines(yol);
+                for (int i = 0; i < satirlar.Length; i++)
+                {
+                    string satir = satirlar[i];
+                    // Tam nitelikli yazım da yakalanmalı:
+                    // new System.Drawing.Drawing2D.GraphicsPath()
+                    if (!Regex.IsMatch(satir,
+                            @"new ([\w.]+\.)?(GraphicsPath|StringFormat)\("))
+                        continue;
+
+                    if (!satir.Contains("using ("))
+                        bulunanlar.Add(ad + ":" + (i + 1) + "  " + satir.Trim());
+                }
+            }
+
+            Assert.AreEqual(0, bulunanlar.Count,
+                "GDI+ nesnesi using içinde olmalı:\n"
+                + string.Join("\n", bulunanlar.ToArray()));
+        }
     }
 }

@@ -94,9 +94,11 @@ namespace yApp.Forms
             profilIkon.Size = new Size(80, 80);
             profilIkon.Location = new Point(85, 25);
             profilIkon.BackColor = Theme.Header;
-            GraphicsPath dairePath = new GraphicsPath();
-            dairePath.AddEllipse(0, 0, 80, 80);
-            profilIkon.Region = new Region(dairePath);
+            using (GraphicsPath dairePath = new GraphicsPath())
+            {
+                dairePath.AddEllipse(0, 0, 80, 80);
+                profilIkon.Region = new Region(dairePath);
+            }
             solPanel.Controls.Add(profilIkon);
 
             profilIkon.Paint += (s, e) =>
@@ -105,8 +107,8 @@ namespace yApp.Forms
                 using (SolidBrush brush = new SolidBrush(Theme.Header))
                     e.Graphics.FillEllipse(brush, 0, 0, 79, 79);
                 using (SolidBrush tb = new SolidBrush(Color.White))
+                using (StringFormat sf = new StringFormat())
                 {
-                    StringFormat sf = new StringFormat();
                     sf.Alignment = StringAlignment.Center;
                     sf.LineAlignment = StringAlignment.Center;
                     e.Graphics.DrawString("👤",
@@ -165,19 +167,25 @@ namespace yApp.Forms
             pillYil.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                GraphicsPath path = new GraphicsPath();
                 int r = 18;
-                path.AddArc(0, 0, r, r, 180, 90);
-                path.AddArc(pillYil.Width - r, 0, r, r, 270, 90);
-                path.AddArc(pillYil.Width - r,
-                    pillYil.Height - r, r, r, 0, 90);
-                path.AddArc(0, pillYil.Height - r, r, r, 90, 90);
-                path.CloseAllFigures();
-                pillYil.Region = new Region(path);
-                using (SolidBrush brush = new SolidBrush(Theme.Background))
-                    e.Graphics.FillPath(brush, path);
-                using (Pen pen = new Pen(Theme.Border, 1))
-                    e.Graphics.DrawPath(pen, path);
+
+                // Yol her çizimde yeniden kuruluyor; atılması gerek.
+                // Region kontrole ait, onu atmıyoruz.
+                using (GraphicsPath path = new GraphicsPath())
+                {
+                    path.AddArc(0, 0, r, r, 180, 90);
+                    path.AddArc(pillYil.Width - r, 0, r, r, 270, 90);
+                    path.AddArc(pillYil.Width - r,
+                        pillYil.Height - r, r, r, 0, 90);
+                    path.AddArc(0, pillYil.Height - r, r, r, 90, 90);
+                    path.CloseAllFigures();
+                    pillYil.Region = new Region(path);
+
+                    using (SolidBrush brush = new SolidBrush(Theme.Background))
+                        e.Graphics.FillPath(brush, path);
+                    using (Pen pen = new Pen(Theme.Border, 1))
+                        e.Graphics.DrawPath(pen, path);
+                }
             };
 
             Button btnOncekiYil = new Button();

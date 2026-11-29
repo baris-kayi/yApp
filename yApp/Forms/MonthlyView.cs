@@ -179,20 +179,25 @@ namespace yApp.Forms
             // Kart gölgesi efekti
             takvimCard.Paint += (s, e) =>
             {
-                System.Drawing.Drawing2D.GraphicsPath path =
-                    new System.Drawing.Drawing2D.GraphicsPath();
                 int radius = 12;
                 Rectangle rect = new Rectangle(0, 0,
                     takvimCard.Width - 1, takvimCard.Height - 1);
-                path.AddArc(rect.X, rect.Y, radius, radius, 180, 90);
-                path.AddArc(rect.Right - radius, rect.Y, radius, radius, 270, 90);
-                path.AddArc(rect.Right - radius, rect.Bottom - radius, radius, radius, 0, 90);
-                path.AddArc(rect.X, rect.Bottom - radius, radius, radius, 90, 90);
-                path.CloseAllFigures();
-                takvimCard.Region = new Region(path);
 
-                using (Pen pen = new Pen(Theme.Border, 1))
-                    e.Graphics.DrawPath(pen, path);
+                // Yol her çizimde yeniden kuruluyor ama atılmıyordu:
+                // sonlandırıcıya kalıyordu. Region'ı atmıyoruz, onun
+                // sahibi kontrol (ayarlayıcı eskisini kendi atıyor).
+                using (GraphicsPath path = new GraphicsPath())
+                {
+                    path.AddArc(rect.X, rect.Y, radius, radius, 180, 90);
+                    path.AddArc(rect.Right - radius, rect.Y, radius, radius, 270, 90);
+                    path.AddArc(rect.Right - radius, rect.Bottom - radius, radius, radius, 0, 90);
+                    path.AddArc(rect.X, rect.Bottom - radius, radius, radius, 90, 90);
+                    path.CloseAllFigures();
+                    takvimCard.Region = new Region(path);
+
+                    using (Pen pen = new Pen(Theme.Border, 1))
+                        e.Graphics.DrawPath(pen, path);
+                }
             };
 
             // ── AY BAŞLIĞI ───────────────────────────
@@ -340,10 +345,11 @@ namespace yApp.Forms
                 noktaAciklama.Size = new Size(12, 12);
                 noktaAciklama.Location = new Point(15, aciklamaY + 4);
                 noktaAciklama.BackColor = ColorTranslator.FromHtml(gorev.Color);
-                System.Drawing.Drawing2D.GraphicsPath path2 =
-                    new System.Drawing.Drawing2D.GraphicsPath();
-                path2.AddEllipse(0, 0, 12, 12);
-                noktaAciklama.Region = new Region(path2);
+                using (GraphicsPath path2 = new GraphicsPath())
+                {
+                    path2.AddEllipse(0, 0, 12, 12);
+                    noktaAciklama.Region = new Region(path2);
+                }
                 leftPanel.Controls.Add(noktaAciklama);
 
                 Label lblGorevAdi = new Label();
