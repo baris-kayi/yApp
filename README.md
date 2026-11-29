@@ -40,8 +40,21 @@ gelir. Çıktı: `yApp/bin/Release/yApp.exe`.
 
 ## Testler
 
-`yApp.Tests` veri katmanını kapsar: şema taşımaları, görev sorguları,
-yedekleme, hedefler, aylık planlar ve kütüphane. Arayüz test edilmez.
+`yApp.Tests` iki katmanı kapsar.
+
+**Veri:** şema taşımaları, görev sorguları, arama, yedekleme, hedefler,
+aylık planlar ve kütüphane.
+
+**Arayüz:** `ArayuzTestleri` sekiz formu ekran dışında açıp ölçüyor —
+pencerenin iç alanının dışında kalan kontrol var mı, üretilen metinler
+kutularına sığıyor mu (on iki ayın tamamı, iki yılın bütün haftaları),
+görev kartındaki düğmeler kartın içinde ve tıklanabilir boyutta mı,
+sığmayan pencere kırpılıp kaydırılabilir oluyor mu. `TasarimTestleri`
+kaynağı tarar: ham renk yalnızca `Theme`'de, ham yazı tipi yalnızca
+`Yazi`'de, iki font ailesi ve ölçekte punto.
+
+Arayüz testleri `[STATestClass]` ile koşar; WinForms kontrolü STA
+olmayan bir iş parçacığında pencere tanıtıcısı oluşturamaz.
 
 Visual Studio'da **Test Explorer** (Ctrl+R, A) ya da komut satırından:
 
@@ -89,8 +102,14 @@ güncelse açılışta kopya alınmaz.
 
 ## Pencere boyutları
 
-Pencereler sabit ölçülerle tasarlandı (ana pencere 1300x750). Ekran ya da
-Windows ölçeği bunu barındıramıyorsa pencere çalışma alanına kırpılır,
+Pencereler sabit ölçülerle tasarlandı (ana pencere 1300x750). Bu ölçü
+pencerenin **iç alanı**: `FormOlcusu.Uygula` değeri `ClientSize`'a yazar,
+dış boyut kenarlık ve başlık çubuğu kadar daha büyüktür. Önceden
+`form.Size`'a yazılıyordu ve yerleşim sandığından 16x39 piksel az yer
+buluyordu; sekiz formda on sekiz kontrol kesiliyordu.
+
+Ekran ya da Windows ölçeği bu ölçüyü barındıramıyorsa pencere çalışma
+alanına kırpılır,
 yeniden boyutlandırılabilir hale gelir ve içerik kaydırmayla erişilebilir
 kalır (`Helpers/FormOlcusu.cs`). Haftalık görünümde başlık şeridi sağa
 yaslı durur, gün kolonları pencere genişliğinden hesaplanır.
@@ -109,7 +128,8 @@ yApp/
   Services/        veritabanı işlemleri (görev, aylık plan, hedef, kütüphane)
   Database/        bağlantı, şema, taşımalar ve hata çevirisi
   Models/          veri sınıfları
-  Helpers/         tema, takvim ızgarası, yuvarlak buton, yollar, simge
+  Helpers/         tema, tipografi, takvim ızgarası, yuvarlak buton,
+                   pencere ölçüsü, arama eşleştirmesi, yollar, simge
 ```
 
 Formlar arayüzü Designer ile değil kodla kurar; `*.Designer.cs` dosyaları

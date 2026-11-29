@@ -58,6 +58,11 @@ namespace yApp.Helpers
         public static readonly Color NoteDone   = Color.FromArgb(160, 169, 177);
         public static readonly Color NoteSubInk = Color.FromArgb(61, 72, 82);
 
+        // ── GÖLGE ────────────────────────────────────────────
+        // Yarı saydam siyah; altındaki zeminin üstüne biniyor, o yüzden
+        // paletin bir tonu değil alfa değeri.
+        public static readonly Color Golge = Color.FromArgb(60, 0, 0, 0);
+
         // ── DURUM RENKLERİ ───────────────────────────────────
         // Kırmızı turuncuya komşu; ayrımı ton değil parlaklık sağlıyor.
         public static readonly Color Danger = Color.FromArgb(217, 45, 32);

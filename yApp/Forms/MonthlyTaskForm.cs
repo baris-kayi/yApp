@@ -119,7 +119,10 @@ namespace yApp.Forms
             txtTitle = new TextBox();
             txtTitle.Font = Yazi.Giris;
             txtTitle.Location = new Point(25, 98);
-            txtTitle.Size = new Size(445, 28);
+            // Kutu 445px'ti: formun iç alanı 440 olduğu için sağdan 30px
+            // kesiliyordu. Altındaki inputCizgi 390px — yazının niyeti
+            // buydu, kutu da ona hizalandı.
+            txtTitle.Size = new Size(390, 28);
             txtTitle.BorderStyle = BorderStyle.None;
             txtTitle.BackColor = Theme.Background;
             txtTitle.ForeColor = Theme.MonthlyInk;
@@ -227,7 +230,10 @@ namespace yApp.Forms
 
             pnlCalendar = new Panel();
             pnlCalendar.Location = new Point(30, 242);
-            pnlCalendar.Size = new Size(445, 290);
+            // 445px iç alanın (440) dışına taşıyordu. İçindeki takvim
+            // 15 + 7*46 = 337px yer istiyor; 380 hem ona bol bol yetiyor
+            // hem de soldaki 30px boşluğu sağda da bırakıyor.
+            pnlCalendar.Size = new Size(380, 290);
             pnlCalendar.BackColor = Theme.Background;
             this.Controls.Add(pnlCalendar);
 

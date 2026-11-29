@@ -519,6 +519,7 @@ namespace yApp.Forms
             btnOnceki.Click += (s, e) => HaftaDegistir(-1);
 
             Label lblHafta = new Label();
+            lblHafta.Name = "lblHafta";
             lblHafta.Text = haftaBaslangic.ToString("dd MMM", kultur) + "  –  "
                 + haftaBaslangic.AddDays(6).ToString("dd MMM yyyy", kultur);
             lblHafta.Font = Yazi.Tarih;

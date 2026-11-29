@@ -418,7 +418,7 @@ namespace yApp.Forms
                     new System.Drawing.Drawing2D.LinearGradientBrush(
                         new Point(0, 0),
                         new Point(golgePanel.Width, 0),
-                        Color.FromArgb(60, 0, 0, 0),
+                        Theme.Golge,
                         Color.Transparent))
                 {
                     e.Graphics.FillRectangle(brush, golgePanel.ClientRectangle);
