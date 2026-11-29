@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -340,7 +341,69 @@ namespace yApp.Tests
             }
         }
 
-        // ── 4) GÖREV KARTI DÜĞMELERİ ─────────────────────────────
+        // ── 4) UZUN BAŞLIK ───────────────────────────────────────
+
+        // Gün kolonundaki başlık kutusu 137px; oraya Segoe UI 10 Bold ile
+        // ~18 karakter giriyor. Uzun başlık önceden kelime ortasından
+        // sessizce kesiliyordu — 68 karakterlik bir başlık 424px ölçülüyor,
+        // yani metnin üçte ikisi yok oluyor ve kullanıcı devamı olduğunu
+        // göremiyordu. Artık "…" var ve tamamı ipucunda.
+        //
+        // İpucu yalnızca gerçekten kesilen metne bağlanmalı: sığan
+        // başlıkta imleç beklerken gereksiz kutu açılmasın.
+        [STATestMethod]
+        public void UzunBaslikKirpildigiBelliOluyorVeIpucundaOkunuyor()
+        {
+            string uzun = "Matematik final sınavına hazırlanmak ve eski "
+                + "sınav sorularını çözmek";
+            string kisa = "Spor";
+
+            Gorev(uzun, DateTime.Today);
+            Gorev(kisa, DateTime.Today);
+
+            using (MainForm form = Ac(new MainForm()))
+            {
+                ToolTip ipucu = (ToolTip)typeof(MainForm)
+                    .GetField("ipucu", BindingFlags.NonPublic | BindingFlags.Instance)
+                    .GetValue(form);
+                Assert.IsNotNull(ipucu, "MainForm'da paylaşılan ToolTip yok.");
+
+                Label uzunEtiket = null;
+                Label kisaEtiket = null;
+
+                foreach (Control c in Hepsi(form))
+                {
+                    Label etiket = c as Label;
+                    if (etiket == null) continue;
+                    if (etiket.Text == uzun) uzunEtiket = etiket;
+                    if (etiket.Text == kisa) kisaEtiket = etiket;
+                }
+
+                Assert.IsNotNull(uzunEtiket, "Uzun başlıklı kart bulunamadı.");
+                Assert.IsNotNull(kisaEtiket, "Kısa başlıklı kart bulunamadı.");
+
+                // Önce kurgunun geçerliliği: uzun metin gerçekten taşıyor,
+                // kısa metin gerçekten sığıyor. Yoksa test boşa geçer.
+                int uzunOlcu = TextRenderer.MeasureText(uzun, uzunEtiket.Font).Width;
+                int kisaOlcu = TextRenderer.MeasureText(kisa, kisaEtiket.Font).Width;
+                Assert.IsTrue(uzunOlcu > uzunEtiket.Width,
+                    "Kurgu geçersiz: uzun başlık kutuya sığıyor.");
+                Assert.IsTrue(kisaOlcu <= kisaEtiket.Width,
+                    "Kurgu geçersiz: kısa başlık kutuya sığmıyor.");
+
+                Assert.IsTrue(uzunEtiket.AutoEllipsis,
+                    "Kesilen başlıkta AutoEllipsis açık olmalı.");
+                Assert.AreEqual(uzun, ipucu.GetToolTip(uzunEtiket),
+                    "Kesilen başlığın tamamı ipucunda olmalı.");
+
+                Assert.IsTrue(string.IsNullOrEmpty(ipucu.GetToolTip(kisaEtiket)),
+                    "Sığan başlığa ipucu bağlanmamalı.");
+
+                form.Close();
+            }
+        }
+
+        // ── 5) GÖREV KARTI DÜĞMELERİ ─────────────────────────────
 
         // Üç düğme kartın sağ kenarına yaslanıyor; kolon genişliği
         // değişince dışarı taşmaları kolay. Ayrıca 25x20'den 28x24'e

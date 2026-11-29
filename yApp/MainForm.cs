@@ -45,6 +45,10 @@ namespace yApp.Forms
         // Çubuğun her çizimde yenilenen parçaları.
         private readonly List<Control> navGecici = new List<Control>();
 
+        // Kesilen başlıkların tamamını gösteren ipucu. Tek örnek:
+        // ToolTip bir bileşen, her etiket için yenisini kurmak gereksiz.
+        private readonly ToolTip ipucu = new ToolTip();
+
         public MainForm()
         {
             InitializeComponent();
@@ -74,7 +78,29 @@ namespace yApp.Forms
             {
                 saatTimer.Stop();
                 saatTimer.Dispose();
+                ipucu.Dispose();
             };
+        }
+
+        // Kutusuna sığmayan metni görünür biçimde kırpar ve tamamını
+        // ipucuna koyar.
+        //
+        // Gün kolonundaki başlık kutusu 137px; Segoe UI 10 Bold ile oraya
+        // ~18 karakter giriyor. Uzun başlık önceden kelime ortasından
+        // sessizce kesiliyordu: 68 karakterlik bir başlık 424px ölçülüyor,
+        // yani metnin üçte ikisi yok oluyor ve kullanıcı devamı olduğunu
+        // bile göremiyordu. AutoEllipsis "…" koyuyor, ipucu okumayı
+        // sağlıyor.
+        //
+        // İpucu yalnızca gerçekten kesilen metne bağlanıyor; sığan
+        // başlıkta imleç beklerken gereksiz bir kutu açılmasın.
+        private void KirpilaniIsaretle(Label etiket, string tamMetin)
+        {
+            etiket.AutoEllipsis = true;
+
+            if (TextRenderer.MeasureText(tamMetin, etiket.Font).Width
+                    > etiket.Width)
+                ipucu.SetToolTip(etiket, tamMetin);
         }
 
         // Uygulama gece boyunca açık kalırsa "TODAY" rozeti ve bugünün
@@ -685,6 +711,7 @@ namespace yApp.Forms
             lblBaslik.ForeColor = Theme.Text;
             lblBaslik.Location = new Point(14, 8);
             lblBaslik.Size = new Size(genislik - 380, 20);
+            KirpilaniIsaretle(lblBaslik, gorev.Title);
             kart.Controls.Add(lblBaslik);
 
             if (!string.IsNullOrEmpty(gorev.Description))
@@ -834,6 +861,7 @@ namespace yApp.Forms
             lblBaslik.ForeColor = textColor;
             lblBaslik.Location = new Point(14, 8);
             lblBaslik.Size = new Size(genislik - 24, 20);
+            KirpilaniIsaretle(lblBaslik, gorev.Title);
             kart.Controls.Add(lblBaslik);
 
             // Açıklama
@@ -845,6 +873,7 @@ namespace yApp.Forms
                 lblDesc.ForeColor = Theme.TaskSubText;
                 lblDesc.Location = new Point(14, 29);
                 lblDesc.Size = new Size(genislik - 24, 16);
+                KirpilaniIsaretle(lblDesc, gorev.Description);
                 kart.Controls.Add(lblDesc);
             }
 

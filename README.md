@@ -12,6 +12,9 @@ gidilir, "This Week" düğmesi bugüne döndürür. Tekrarlayan görev seçilen
 hafta günlerinde, başlangıç tarihinden itibaren ve varsa bitiş tarihine
 kadar görünür.
 
+Gün kolonu dar olduğu için uzun görev başlığı "…" ile kırpılır; tamamı
+imleci üstünde bekleterek okunur. Kırpılmayan başlığa ipucu bağlanmaz.
+
 Sağ üstte haftanın ilerlemesi ("3 of 8 done") ve her gün başlığında o günün
 sayacı durur. Soldaki **FIND** kutusuna yazıldığında hafta yerine tüm
 görevler içinde arama sonuçları listelenir; her sonuç hangi güne ya da
