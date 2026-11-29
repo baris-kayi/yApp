@@ -163,7 +163,7 @@ namespace yApp.Forms
             leftPanel.Controls.Clear();
             DateTime bugun = DateTime.Today;
             DateTime gosterilen = new DateTime(gosterilenAy.Year, gosterilenAy.Month, 1);
-            CultureInfo trCulture = new CultureInfo("en-US");
+            CultureInfo enUs = new CultureInfo("en-US");
             string yearMonth = gosterilen.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 
             // ── SOL PANEL ARKA PLANI ─────────────────
@@ -202,7 +202,7 @@ namespace yApp.Forms
 
             // ── AY BAŞLIĞI ───────────────────────────
             Label lblAy = new Label();
-            lblAy.Text = gosterilen.ToString("MMMM yyyy", trCulture).ToUpper();
+            lblAy.Text = gosterilen.ToString("MMMM yyyy", enUs).ToUpper();
             lblAy.Font = Yazi.AltBaslik;
             lblAy.ForeColor = Theme.MonthlyInk;
             lblAy.Location = new Point(20, 10);
