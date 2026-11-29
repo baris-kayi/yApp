@@ -78,6 +78,7 @@
     <Compile Include="Helpers\AppPaths.cs" />
     <Compile Include="Helpers\FormOlcusu.cs" />
     <Compile Include="Helpers\DatabaseUi.cs" />
+    <Compile Include="Helpers\Kultur.cs" />
     <Compile Include="Helpers\Metin.cs" />
     <Compile Include="Helpers\CalendarPanel.cs">
       <SubType>Component</SubType>

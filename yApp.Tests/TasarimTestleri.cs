@@ -107,6 +107,25 @@ namespace yApp.Tests
                 + string.Join("\n", bulunanlar.ToArray()));
         }
 
+        // ── KÜLTÜR ───────────────────────────────────────────────
+
+        // Gösterim kültürü tek yerde: Helpers/Kultur. Yedi yerde ayrı
+        // ayrı new CultureInfo("en-US") kuruluyordu.
+        //
+        // CultureInfo.InvariantCulture bu taramaya girmiyor; o bilerek
+        // ayrı bir karar (veritabanına yazılan tarihler gösterimden
+        // bağımsız kalmalı).
+        [TestMethod]
+        public void HamKulturYalnizcaKulturDe()
+        {
+            List<string> bulunanlar = Gecenler(
+                @"new ([\w.]+\.)?CultureInfo\(", "Kultur.cs");
+
+            Assert.AreEqual(0, bulunanlar.Count,
+                "Kültür Kultur.Arayuz'dan gelmeli:\n"
+                + string.Join("\n", bulunanlar.ToArray()));
+        }
+
         // ── YAZI TİPLERİ ─────────────────────────────────────────
 
         // Ham new Font yalnızca Yazi'de olur. Tek istisna CalendarPanel:

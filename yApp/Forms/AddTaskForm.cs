@@ -227,7 +227,7 @@ namespace yApp.Forms
 
             lblSecilenGun = new Label();
             lblSecilenGun.Text = DateTime.Today.ToString("dd MMM yyyy",
-                new CultureInfo("en-US"));
+                Kultur.Arayuz);
             lblSecilenGun.Font = Yazi.KucukKalin;
             lblSecilenGun.ForeColor = Theme.Header;
             lblSecilenGun.Location = new Point(5, 30);
@@ -259,8 +259,14 @@ namespace yApp.Forms
 
             dtpBitis = new DateTimePicker();
             dtpBitis.Font = Yazi.Kucuk;
-            // Short biçim sistem yereline göre yazıyor; arayüzün geri kalanı
-            // İngilizce olduğu için yerelden bağımsız bir biçim kullanılıyor.
+            // Biçim bilerek sayısal: DateTimePicker yerli bir Win32
+            // denetimi ve ay adlarını Windows'un kullanıcı yerelinden
+            // alıyor. Ne Kultur.Arayuz'u ne de CultureInfo.CurrentCulture'ı
+            // görüyor — 2026-11-29'da ölçüldü: yönetilen kültür tr-TR iken
+            // aynı tarih için Label "29 Kas 2026", bu denetim "29 Nov 2026"
+            // yazıyor. Yani "dd MMM yyyy" verilse bölgesi Türkçe olan bir
+            // makinede "29 Kas 2026" çıkar ve formun geri kalanındaki
+            // İngilizce tarihlerle uyuşmaz. Sayısal biçim her yerde aynı.
             dtpBitis.Format = DateTimePickerFormat.Custom;
             dtpBitis.CustomFormat = "dd.MM.yyyy";
             dtpBitis.Location = new Point(95, 325);
@@ -340,7 +346,7 @@ namespace yApp.Forms
             // Ay başlığı
             Label lblAy = new Label();
             lblAy.Text = secilenTarih.ToString("MMM yyyy",
-                new CultureInfo("en-US")).ToUpper();
+                Kultur.Arayuz).ToUpper();
             lblAy.Font = Yazi.Etiket;
             lblAy.ForeColor = Theme.Text;
             lblAy.Size = new Size(180, 24);
@@ -415,7 +421,7 @@ namespace yApp.Forms
         {
             if (lblSecilenGun != null)
                 lblSecilenGun.Text = secilenTarih.ToString(
-                    "dd MMM yyyy", new CultureInfo("en-US"));
+                    "dd MMM yyyy", Kultur.Arayuz);
         }
 
         private void ChkIsRecurring_CheckedChanged(object sender, EventArgs e)

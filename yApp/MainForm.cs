@@ -230,7 +230,7 @@ namespace yApp.Forms
             NavGeciciTemizle();
             bodyPanel.Controls.Clear();
 
-            CultureInfo enUs = new CultureInfo("en-US");
+            CultureInfo enUs = Kultur.Arayuz;
 
             if (string.IsNullOrWhiteSpace(aramaMetni))
                 BuildWeekView(enUs);
@@ -253,7 +253,7 @@ namespace yApp.Forms
             btnMonth = new Button();
             btnMonth.Name = "btnMonth";
             btnMonth.Text = DateTime.Now.ToString("MMMM yyyy",
-                new CultureInfo("en-US")).ToUpper();
+                Kultur.Arayuz).ToUpper();
             btnMonth.Font = Yazi.GovdeKalin;
             btnMonth.Size = new Size(150, 36);
             btnMonth.Anchor = AnchorStyles.Top | AnchorStyles.Right;
