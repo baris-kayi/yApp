@@ -14,6 +14,8 @@ kadar görünür.
 
 Gün kolonu dar olduğu için uzun görev başlığı "…" ile kırpılır; tamamı
 imleci üstünde bekleterek okunur. Kırpılmayan başlığa ipucu bağlanmaz.
+Aynısı profil adı ve kütüphane kartlarındaki kitap/film adları için de
+geçerli (`Helpers/Kirpma.cs`).
 
 Sağ üstte haftanın ilerlemesi ("3 of 8 done") ve her gün başlığında o günün
 sayacı durur. Soldaki **FIND** kutusuna yazıldığında hafta yerine tüm

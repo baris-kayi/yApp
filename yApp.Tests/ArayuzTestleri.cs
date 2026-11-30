@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -403,7 +405,175 @@ namespace yApp.Tests
             }
         }
 
-        // ── 5) GÖREV KARTI DÜĞMELERİ ─────────────────────────────
+        // Kutusuna sığmayan hiçbir etiket sessizce kesilmemeli: ya "…"
+        // göstermeli ya da hiç taşmamalı. Kullanıcının göremediği kırpma
+        // en kötü hali — metnin devamı olduğunu bile anlamıyor.
+        //
+        // İlk yazıldığında ProfileForm'da iki yer düşüyordu: profil adı
+        // (kutu 230px, ad 472px) ve kütüphane kartındaki kitap/film adı
+        // (kutu 350px, ad 492px). Kitap ve film kartı aynı iskeletten
+        // geldiği için ikisi tek yerden düzeldi.
+        [STATestMethod]
+        public void HicbirEtiketSessizceKesilmiyor()
+        {
+            // Gerçekçi uzunlukta veri: kısa veriyle test hiçbir şey ölçmez.
+            string uzunBaslik = "Matematik final sınavına hazırlanmak ve "
+                + "eski sınav sorularını çözmek";
+            Gorev(uzunBaslik, DateTime.Today);
+
+            LibraryService.SaveProfile("Abdurrahman Muhammeddin",
+                "Küçükaydınoğlugillerden");
+
+            BookItem kitap = new BookItem();
+            kitap.Title = "Kürk Mantolu Madonna ve Diğer Bütün Hikâyeleri "
+                + "Toplu Basım";
+            kitap.Author = "Sabahattin Ali ve Yayına Hazırlayanlar Kurulu";
+            kitap.Year = DateTime.Today.Year;
+            kitap.Status = LibraryStatus.Books[0];
+            kitap.Rating = 4;
+            LibraryService.AddBook(kitap);
+
+            MovieItem film = new MovieItem();
+            film.Title = "Yedi Samuray: Akira Kurosawa Koleksiyonu Restore "
+                + "Edilmiş Sürüm";
+            film.Type = "Movie";
+            film.Year = DateTime.Today.Year;
+            film.Status = LibraryStatus.Movies[0];
+            film.Rating = 5;
+            LibraryService.AddMovie(film);
+
+            List<Func<Form>> fabrikalar = new List<Func<Form>>
+            {
+                () => new MainForm(),
+                () => new MonthlyView(),
+                () => new ProfileForm()
+            };
+
+            List<string> sessizler = new List<string>();
+            int tasanSayisi = 0;
+
+            foreach (Func<Form> fabrika in fabrikalar)
+            {
+                using (Form form = Ac(fabrika()))
+                {
+                    foreach (Control c in Hepsi(form))
+                    {
+                        Label etiket = c as Label;
+                        if (etiket == null || !etiket.Visible) continue;
+                        if (etiket.AutoSize) continue;
+                        if (string.IsNullOrEmpty(etiket.Text)) continue;
+
+                        int olcu = TextRenderer.MeasureText(
+                            etiket.Text, etiket.Font).Width;
+                        if (olcu <= etiket.Width) continue;
+
+                        tasanSayisi++;
+                        if (!etiket.AutoEllipsis)
+                            sessizler.Add(form.GetType().Name + "  kutu="
+                                + etiket.Width + "px  metin=" + olcu
+                                + "px  '" + etiket.Text + "'");
+                    }
+
+                    form.Close();
+                }
+                Application.DoEvents();
+            }
+
+            // Kurgunun geçerliliği: taşan etiket hiç yoksa test boşa geçer.
+            Assert.IsTrue(tasanSayisi > 0,
+                "Kurgu geçersiz: hiçbir etiket taşmadı, test bir şey ölçmedi.");
+
+            Assert.AreEqual(0, sessizler.Count,
+                "Sessizce kesilen etiket(ler):\n"
+                + string.Join("\n", sessizler.ToArray()));
+        }
+
+        // ── 5) İPUCU KAYITLARI BİRİKMİYOR ────────────────────────
+
+        // Kirpma.Temizle'nin sözleşmesi: kabın çocuklarını atar ve onlara
+        // bağlı ipucu kayıtlarını bırakır.
+        //
+        // Controls.Clear() tek başına kontrolleri atmıyor ve kayıt duran
+        // bir ToolTip onlara güçlü referans tutuyor; ikisi birleşince
+        // kontroller hiç toplanmıyor ve pencere tanıtıcıları birikiyordu.
+        [STATestMethod]
+        public void KirpmaTemizleIpucuKaydiniBirakipKontroluAtiyor()
+        {
+            using (ToolTip ipucu = new ToolTip())
+            using (Panel kap = new Panel())
+            {
+                Label etiket = new Label();
+                etiket.AutoSize = false;
+                etiket.Size = new Size(40, 20);
+                etiket.Font = Yazi.Govde;
+                etiket.Text = "kutusuna kesinlikle sığmayacak kadar uzun metin";
+                kap.Controls.Add(etiket);
+
+                Kirpma.Isaretle(ipucu, etiket, etiket.Text);
+                Assert.AreEqual(etiket.Text, ipucu.GetToolTip(etiket),
+                    "Kurgu geçersiz: ipucu hiç bağlanmamış.");
+
+                Kirpma.Temizle(ipucu, kap);
+
+                Assert.AreEqual(0, kap.Controls.Count, "Kap boşalmalı.");
+                Assert.IsTrue(etiket.IsDisposed,
+                    "Çıkarılan kontrol atılmalı; Controls.Clear() atmıyor.");
+                Assert.IsTrue(string.IsNullOrEmpty(ipucu.GetToolTip(etiket)),
+                    "İpucu kaydı bırakılmalı, yoksa ToolTip kontrolü "
+                    + "canlı tutuyor.");
+            }
+        }
+
+        // Yukarıdaki sözleşme tek bir kapta tutuyor; bu test aynı şeyi
+        // gerçek çizim yolunda ölçüyor. Hata varken her çizim ~6 pencere
+        // tanıtıcısı sızdırıyordu: 120 çizim ~720 tanıtıcı demek, yani
+        // aşağıdaki 200'lük pay rahatça aşılırdı. Düzeltmeden sonra sayı
+        // sabit kalıyor (ölçüldü: 1060 çizimde ~104).
+        [STATestMethod]
+        public void TekrarCizimPencereTanitiçisiSizdirmiyor()
+        {
+            // Kesilecek kadar uzun başlıklar: ipucu bağlanması şart,
+            // yoksa test sızıntının olduğu durumu hiç kurmaz.
+            for (int i = 1; i <= 3; i++)
+                Gorev("Matematik final sınavına hazırlanmak ve eski sınav "
+                    + "sorularını çözmek " + i, DateTime.Today);
+
+            using (MainForm form = Ac(new MainForm()))
+            {
+                MethodInfo ciz = typeof(MainForm).GetMethod(
+                    "GorunumuCiz", BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.IsNotNull(ciz, "GorunumuCiz bulunamadı.");
+
+                // Önce ısın: ilk çizimler tembel kurulan şeyleri yaratıyor.
+                for (int i = 0; i < 10; i++) ciz.Invoke(form, null);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                uint once = PencereTanitiçisi();
+
+                for (int i = 0; i < 120; i++) ciz.Invoke(form, null);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                uint sonra = PencereTanitiçisi();
+
+                Assert.IsTrue(sonra <= once + 200,
+                    "120 çizimde pencere tanıtıcısı " + once + " -> " + sonra
+                    + "; sızıntı var.");
+
+                form.Close();
+            }
+        }
+
+        [DllImport("user32.dll")]
+        private static extern uint GetGuiResources(IntPtr islem, uint tur);
+
+        // tur 1 = USER nesneleri (pencere tanıtıcıları dahil)
+        private static uint PencereTanitiçisi()
+        {
+            return GetGuiResources(
+                Process.GetCurrentProcess().Handle, 1);
+        }
+
+        // ── 6) GÖREV KARTI DÜĞMELERİ ─────────────────────────────
 
         // Üç düğme kartın sağ kenarına yaslanıyor; kolon genişliği
         // değişince dışarı taşmaları kolay. Ayrıca 25x20'den 28x24'e

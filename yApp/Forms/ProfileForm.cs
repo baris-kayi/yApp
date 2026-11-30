@@ -30,12 +30,17 @@ namespace yApp.Forms
         private Label lblKitapSayisi;
         private Label lblFilmSayisi;
 
+        // Kesilen başlıkların tamamını gösteren ipucu. Tek örnek.
+        private readonly ToolTip ipucu = new ToolTip();
+
         public ProfileForm()
         {
             InitializeComponent();
             BuildUI();
             ProfilYukle();
             IcerikYukle();
+
+            this.FormClosed += (s, e) => ipucu.Dispose();
         }
 
         private void BuildUI()
@@ -87,7 +92,7 @@ namespace yApp.Forms
 
         private void BuildSolPanel()
         {
-            solPanel.Controls.Clear();
+            Kirpma.Temizle(ipucu, solPanel);
 
             // Profil ikonu
             Panel profilIkon = new Panel();
@@ -406,7 +411,7 @@ namespace yApp.Forms
 
         private void BuildSagPanel()
         {
-            sagPanel.Controls.Clear();
+            Kirpma.Temizle(ipucu, sagPanel);
 
             // ── SEKME BUTONLARI ──────────────────────
             Panel sekmePanel = new Panel();
@@ -489,7 +494,7 @@ namespace yApp.Forms
         private void IcerikYukle()
         {
             if (icerikPanel == null) return;
-            icerikPanel.Controls.Clear();
+            Kirpma.Temizle(ipucu, icerikPanel);
 
             // Kitaplar ve filmler tek blokta okunur; hem sekme içeriği hem de
             // istatistikler aynı listelerden beslenir. Önceden kitaplar iki kez
@@ -684,6 +689,9 @@ namespace yApp.Forms
             lblBaslik.ForeColor = Theme.Text;
             lblBaslik.Location = new Point(metinX, 8);
             lblBaslik.Size = new Size(baslikGenisligi, 22);
+            // Uzun kitap/film adı bu kutuya sığmıyordu ve sessizce
+            // kesiliyordu (ölçüldü: 57 harflik bir ad 492px, kutu 350px).
+            Kirpma.Isaretle(ipucu, lblBaslik, tanim.Baslik);
             kart.Controls.Add(lblBaslik);
 
             // Alt satır: yazar ya da tür
@@ -795,6 +803,10 @@ namespace yApp.Forms
             {
                 string isim = profil == null ? "" : profil[0] + " " + profil[1];
                 lblIsim.Text = isim.Trim() == "" ? "Your Name" : isim.Trim();
+
+                // Kutu 230px; uzun ad buraya sığmıyor ve sessizce
+                // kesiliyordu (ölçüldü: 23+22 harflik bir ad 472px).
+                Kirpma.Isaretle(ipucu, lblIsim, lblIsim.Text);
             }
         }
 
