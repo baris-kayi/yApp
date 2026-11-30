@@ -405,6 +405,9 @@ namespace yApp.Forms
                     "Your data was restored.\n\nyApp will restart now.",
                     "Restore", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
+                // Tek örnek kilidi bırakılmazsa yeniden başlayan kopya
+                // kendini "zaten çalışıyor" sanıp kapanır.
+                Program.KilidiBirak();
                 Application.Restart();
             }
         }

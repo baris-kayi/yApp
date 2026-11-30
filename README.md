@@ -84,6 +84,14 @@ değildir: orası "Clean Solution" ile silinebiliyor ve veriler kayboluyordu.
 `YAPP_DATA_DIR` ortam değişkeni verilirse veritabanı o klasörde aranır.
 Testlerde ayrı bir klasöre yönlendirmek için kullanılıyor.
 
+Aynı veritabanına bakan ikinci bir kopya açılmaz: uygulama zaten
+çalışıyorsa yeni kopya açık pencereyi öne getirip kapanır (öne
+getiremezse görev çubuğu düğmesi yanıp söner). İki süreç aynı SQLite
+dosyasına yazdığında eşzamanlı yazma "database is locked" ile düşüyor ve
+iki pencere birbirinin değişikliğini görmüyor. Kilit veri klasörüne göre
+adlandırıldığı için `YAPP_DATA_DIR` ile başka bir klasöre bakan kopya
+engellenmez.
+
 Şema her açılışta `DatabaseManager.InitializeDatabase` içinde kontrol
 edilir. Eski sürümlerden gelen taşımalar `SchemaInfo` tablosundaki
 bayraklarla bir kez çalışır.
