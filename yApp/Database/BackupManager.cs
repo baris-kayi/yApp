@@ -15,7 +15,10 @@ namespace yApp.Database
     // istediği an yedek alıp geri yükleyebiliyor.
     internal static class BackupManager
     {
-        // Otomatik kopyalardan kaç tanesi saklanır.
+        // backups klasöründe kaç kopya saklanır. Hem göç öncesi
+        // otomatik kopyalar hem geri yükleme güvenlik kopyaları aynı
+        // klasöre aynı adlandırmayla yazıldığı için sınır ikisini
+        // birlikte sayar.
         private const int saklananYedekSayisi = 5;
 
         // Bunlardan biri eksikse taşıma çalışacak demektir.
@@ -85,6 +88,12 @@ namespace yApp.Database
             {
                 throw Cevir(ex, "yApp could not restore the backup.");
             }
+
+            // Geri yükleme bitti; biriken güvenlik kopyalarını buda.
+            // Try'ın dışında: budama ev işi ve başarısız olsa bile geri
+            // yükleme olmuş sayılır, kullanıcıya hata gösterilmemeli.
+            // EskileriTemizle kendi içinde yutuyor.
+            EskileriTemizle();
         }
 
         // Seçilen dosya gerçekten bir yApp veritabanı mı? Yanlış dosya
@@ -185,9 +194,27 @@ namespace yApp.Database
 
         // Adlar zaman damgalı olduğu için sıralı karşılaştırma tarih
         // sırasını verir; en yenilerden saklananYedekSayisi kadarı kalır.
+        // Hem göç öncesi kopyalar hem geri yükleme güvenlik kopyaları
+        // buradan geçiyor.
         private static void EskileriTemizle()
         {
-            string[] dosyalar = Directory.GetFiles(OtomatikKlasor, "taskflow-*.db");
+            // Geri yükleme yolundan da çağrılıyor; orada klasör henüz
+            // hiç oluşmamış olabilir.
+            if (!Directory.Exists(OtomatikKlasor)) return;
+
+            string[] dosyalar;
+            try
+            {
+                dosyalar = Directory.GetFiles(OtomatikKlasor, "taskflow-*.db");
+            }
+            catch (Exception ex)
+            {
+                // Budama ne göçü ne geri yüklemeyi durdurmalı.
+                System.Diagnostics.Debug.WriteLine(
+                    "Yedek listesi okunamadı: " + ex.Message);
+                return;
+            }
+
             if (dosyalar.Length <= saklananYedekSayisi) return;
 
             Array.Sort(dosyalar, StringComparer.Ordinal);

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Globalization;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using yApp.Database;
 using yApp.Models;
@@ -196,6 +197,52 @@ namespace yApp.Tests
             Assert.AreEqual(2, Sayi(SonYedek(), "SELECT COUNT(*) FROM Tasks"),
                 "Kopya, geri yüklemeden önceki iki görevli hali tutmalı: "
                 + "yanlış yedek seçilirse dönüş yolu bu.");
+        }
+
+        // Geri yükleme de backups klasörüne yazıyor ve aynı
+        // taskflow-*.db adlandırmasını kullanıyor; saklama sınırı bu
+        // yolda uygulanmıyordu, yani her geri yükleme kalıcı olarak bir
+        // dosya daha bırakıyordu. Ölçüldü: 8 geri yükleme -> 8 dosya.
+        [TestMethod]
+        public void GeriYuklemeEskiGuvenlikKopyalariniBuduyor()
+        {
+            DatabaseManager.InitializeDatabase();
+            GorevEkle("gorev");
+
+            string yedek = Path.Combine(VeriKlasoru, "elle.db");
+            BackupManager.Yedekle(yedek);
+
+            // Klasör zaten sınıra yakın olsun. Adlar zaman damgalı ve
+            // 2026-01-0x bugünden eski, yani budanacak olanlar bunlar.
+            Directory.CreateDirectory(YedekKlasoru);
+            for (int gun = 1; gun <= 7; gun++)
+            {
+                File.Copy(VeritabaniYolu, Path.Combine(YedekKlasoru,
+                    string.Format("taskflow-2026010{0}-120000.db", gun)));
+            }
+
+            Assert.AreEqual(7, YedekSayisi(),
+                "kurgu geçerliliği: yedi kopyayla başlanmalı.");
+
+            BackupManager.GeriYukle(yedek);
+
+            // Geri yükleme bir kopya daha ekler (8), sonra budanır.
+            Assert.AreEqual(5, YedekSayisi(),
+                "Geri yükleme güvenlik kopyası alıyor ama saklama sınırını "
+                + "da uygulamalı; yoksa kopyalar sınırsız birikir.");
+
+            Assert.IsFalse(File.Exists(Path.Combine(YedekKlasoru,
+                "taskflow-20260101-120000.db")),
+                "Budama en eskiyi silmeli.");
+
+            // Budama en yenileri bırakmalı: geri yüklemenin kendi kopyası
+            // kalmalı, çünkü yanlış yedek seçilirse dönüş yolu o.
+            string bugun = DateTime.Now.ToString("yyyyMMdd",
+                CultureInfo.InvariantCulture);
+            Assert.AreEqual(1, Directory.GetFiles(YedekKlasoru,
+                    "taskflow-" + bugun + "-*.db").Length,
+                "Geri yüklemenin kendi güvenlik kopyası budamadan sağ "
+                + "çıkmalı: dönüş yolu o.");
         }
 
         [TestMethod]
