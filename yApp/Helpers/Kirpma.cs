@@ -73,16 +73,37 @@ namespace yApp.Helpers
         // silerdi.
         public static void Temizle(ToolTip ipucu, Control kap)
         {
-            List<Control> eskiler = new List<Control>();
-            foreach (Control ctrl in kap.Controls) eskiler.Add(ctrl);
-
-            kap.Controls.Clear();
-
-            foreach (Control ctrl in eskiler)
+            foreach (Control ctrl in Bosalt(kap))
             {
                 IpucunuBirak(ipucu, ctrl);
                 ctrl.Dispose();
             }
+        }
+
+        // İpucu bağlanmayan kaplar için. Aynı karar geçerli:
+        // Controls.Clear() kontrolü listeden çıkarır ama ATMAZ,
+        // yani pencere tanıtıcısı kontrol toplanana kadar duruyor.
+        // Çizim toplayıcıdan hızlıysa süreç 10.000'lik USER
+        // tanıtıcı kotasını aşıyor. Ölçüldü (2026-12-02):
+        // CalendarPanel.Build() çizim başına ~69 tanıtıcı
+        // bırakıyordu (0:120, 30:2191, 60:4261, 120:8401) ve
+        // 150. çizimde "pencere işleyicisi oluşturulamadı" ile
+        // çöküyordu.
+        public static void Temizle(Control kap)
+        {
+            foreach (Control ctrl in Bosalt(kap)) ctrl.Dispose();
+        }
+
+        // Kabı boşaltıp çıkarılan kontrolleri döndürür. Liste
+        // önce kopyalanıyor: Controls üzerinde gezerken onu
+        // değiştirmek koleksiyonu bozar.
+        private static List<Control> Bosalt(Control kap)
+        {
+            List<Control> eskiler = new List<Control>();
+            foreach (Control ctrl in kap.Controls) eskiler.Add(ctrl);
+
+            kap.Controls.Clear();
+            return eskiler;
         }
 
         // İpucu kaydı, kontrol atıldığında kendiliğinden düşmüyor.

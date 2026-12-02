@@ -978,6 +978,93 @@ namespace yApp.Tests
             }
         }
 
+        // CalendarPanel.Build() eskiden Controls.Clear() ile yetiniyordu:
+        // kontroller listeden çıkıyor ama ATILMIYOR, yani pencere
+        // tanıtıcısı onlar toplanana kadar duruyor. MonthlyTaskForm her
+        // renk tıklamasında Build() çağırdığı için çizim toplayıcıdan
+        // hızlı oluyordu ve süreç 10.000lik USER kotasını aşıyordu.
+        // Ölçüldü (2026-12-02): çizim başına ~69 tanıtıcı
+        // (0:120, 30:2191, 60:4261, 120:8401), 150. çizimde
+        // "pencere işleyicisi oluşturulamadı" ile çökme.
+        //
+        // Bu test bilerek GC.Collect ÇAĞIRMIYOR: toplamak hatayı
+        // saklar, gerçek kullanımda da kimse toplamıyor. Bu yüzden
+        // MainFormdaki ipucu sızıntısı testinden ayrı duruyor.
+        //
+        // 30 çizim bilinçli: düzeltme olmadan ~2.000 tanıtıcı birikir,
+        // eşik 200, yani sinyal bol. Daha fazlası iki yönden kötü —
+        // ~137. çizimde kota dolduğu için test düşmek yerine süreci
+        // çökertirdi, ayrıca her çizim ~340 ms ve takım yavaşlardı.
+        [STATestMethod]
+        public void TakvimiTekrarCizmekTanitiçiBiriktirmiyor()
+        {
+            using (MonthlyTaskForm form = Ac(new MonthlyTaskForm("2026-06")))
+            {
+                CalendarPanel takvim = (CalendarPanel)Alan(form, "takvim");
+
+                // Isın: ilk çizimler tembel kurulan şeyleri yaratıyor.
+                for (int i = 0; i < 10; i++) takvim.Build();
+                uint once = PencereTanitiçisi();
+
+                for (int i = 0; i < 30; i++) takvim.Build();
+                uint sonra = PencereTanitiçisi();
+
+                // Kurgu geçerliliği: ızgara gerçekten kontrol üretmeli,
+                // yoksa test hiçbir şeyi sınamaz. Haziran 2026 = 30 gün
+                // kare + 7 gün başlığı.
+                Assert.IsTrue(takvim.Controls.Count >= 30,
+                    "kurgu geçerliliği: ızgara dolu olmalı, bulunan "
+                    + takvim.Controls.Count);
+
+                Assert.IsTrue(sonra <= once + 200,
+                    "30 çizimde pencere tanıtıcısı " + once + " -> " + sonra
+                    + "; Build() eskileri atmıyor.");
+
+                form.Close();
+            }
+        }
+        // Bir üst katman: AddTaskForm.BuildCalendar pnlCalendar'ı
+        // temizleyip YENİ bir CalendarPanel kuruyor. Temizlik atmazsa
+        // her ay gezinmesi tam bir takvim + ay düğmelerini bırakır.
+        // Ölçüldü (2026-12-02): gezinme başına ~72 tanıtıcı
+        // (0:189, 25:1988, 100:7387), 150. gezinmede çökme. Ay
+        // gezinmesi gerçek bir kullanıcı yolu olduğu için bu, renk
+        // tıklamasından daha kolay ulaşılan haliydi.
+        //
+        // CalendarPanel.Build() içindeki düzeltme bunu YAKALAMIYOR:
+        // yeni kurulan takvimin ilk çiziminde atılacak bir şey yok.
+        // Bu yüzden iki test ayrı duruyor.
+        [STATestMethod]
+        public void AyGezinmesiTanitiçiBiriktirmiyor()
+        {
+            using (AddTaskForm form = Ac(new AddTaskForm(DateTime.Today)))
+            {
+                MethodInfo ayDegistir = typeof(AddTaskForm).GetMethod(
+                    "AyDegistir", BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.IsNotNull(ayDegistir, "AyDegistir bulunamadı.");
+
+                // Isın: ilk kurulumlar tembel şeyleri yaratıyor.
+                for (int i = 0; i < 10; i++)
+                    ayDegistir.Invoke(form, new object[] { 1 });
+                uint once = PencereTanitiçisi();
+
+                for (int i = 0; i < 30; i++)
+                    ayDegistir.Invoke(form, new object[] { i % 2 == 0 ? 1 : -1 });
+                uint sonra = PencereTanitiçisi();
+
+                // Kurgu geçerliliği: gezinme gerçekten takvim kurmalı.
+                Panel pnlCalendar = (Panel)Alan(form, "pnlCalendar");
+                Assert.IsTrue(pnlCalendar.Controls.Count >= 3,
+                    "kurgu geçerliliği: takvim ve ay düğmeleri kurulmalı, "
+                    + "bulunan " + pnlCalendar.Controls.Count);
+
+                Assert.IsTrue(sonra <= once + 200,
+                    "30 ay gezinmesinde pencere tanıtıcısı " + once + " -> "
+                    + sonra + "; BuildCalendar eskileri atmıyor.");
+
+                form.Close();
+            }
+        }
         [DllImport("user32.dll")]
         private static extern uint GetGuiResources(IntPtr islem, uint tur);
 

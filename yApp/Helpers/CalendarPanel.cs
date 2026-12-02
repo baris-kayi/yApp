@@ -129,7 +129,13 @@ namespace yApp.Helpers
 
         public void Build()
         {
-            Controls.Clear();
+            // Controls.Clear() kontrolleri listeden çıkarır ama
+            // ATMAZ: pencere tanıtıcıları kontroller toplanana
+            // kadar duruyor ve tekrar tekrar çizince süreç USER
+            // tanıtıcı kotasını aşıyor. MonthlyTaskForm her renk
+            // tıklamasında burayı çağırıyor; ölçüldü (2026-12-02):
+            // çizim başına ~69 tanıtıcı, 150. çizimde çökme.
+            Kirpma.Temizle(this);
 
             int ilkSutun = IlkSutun();
             int gunSayisi = GunSayisi();

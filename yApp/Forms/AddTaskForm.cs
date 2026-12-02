@@ -324,7 +324,11 @@ namespace yApp.Forms
 
         private void BuildCalendar()
         {
-            pnlCalendar.Controls.Clear();
+            // Temizlemek atmak demek: Controls.Clear() tek başına
+            // eski takvimi ve ay düğmelerini listeden çıkarır ama
+            // bırakmaz, pencere tanıtıcıları birikir. Burası AyDegistir ay gezinmesinde
+            // her çağrıldığı için yeni bir CalendarPanel kuruluyor.
+            Kirpma.Temizle(pnlCalendar);
 
             int kareBoyutu = Olcek.P(34);
             int baslangicX = Olcek.P(5);
