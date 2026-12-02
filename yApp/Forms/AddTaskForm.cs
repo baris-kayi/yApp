@@ -102,7 +102,7 @@ namespace yApp.Forms
             // ── HEADER ───────────────────────────────
             Panel headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
-            headerPanel.Height = 50;
+            headerPanel.Height = Olcek.P(50);
             headerPanel.BackColor = Theme.Header;
             this.Controls.Add(headerPanel);
 
@@ -111,13 +111,13 @@ namespace yApp.Forms
             lblHeader.Font = Yazi.Baslik;
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
-            lblHeader.Location = new Point(20, 12);
+            lblHeader.Location = Olcek.P(new Point(20, 12));
             headerPanel.Controls.Add(lblHeader);
 
             // ── SOL KISIM — GÖREV BİLGİLERİ ─────────
             Panel solPanel = new Panel();
-            solPanel.Location = new Point(0, 55);
-            solPanel.Size = new Size(280, 480);
+            solPanel.Location = Olcek.P(new Point(0, 55));
+            solPanel.Size = Olcek.P(new Size(280, 480));
             solPanel.BackColor = Theme.Background;
             this.Controls.Add(solPanel);
 
@@ -126,22 +126,22 @@ namespace yApp.Forms
             lblTitleSmall.Text = "TASK NAME";
             lblTitleSmall.Font = Yazi.Etiket;
             lblTitleSmall.ForeColor = Theme.SubText;
-            lblTitleSmall.Location = new Point(20, 15);
+            lblTitleSmall.Location = Olcek.P(new Point(20, 15));
             lblTitleSmall.AutoSize = true;
             solPanel.Controls.Add(lblTitleSmall);
 
             txtTitle = new TextBox();
             txtTitle.Font = Yazi.Govde;
-            txtTitle.Location = new Point(20, 33);
-            txtTitle.Size = new Size(240, 24);
+            txtTitle.Location = Olcek.P(new Point(20, 33));
+            txtTitle.Size = Olcek.P(new Size(240, 24));
             txtTitle.BorderStyle = BorderStyle.None;
             txtTitle.BackColor = Theme.Background;
             txtTitle.ForeColor = Theme.Text;
             solPanel.Controls.Add(txtTitle);
 
             Panel titleCizgi = new Panel();
-            titleCizgi.Location = new Point(20, 58);
-            titleCizgi.Size = new Size(240, 1);
+            titleCizgi.Location = Olcek.P(new Point(20, 58));
+            titleCizgi.Size = Olcek.P(new Size(240, 1));
             titleCizgi.BackColor = Theme.Accent;
             solPanel.Controls.Add(titleCizgi);
 
@@ -150,14 +150,14 @@ namespace yApp.Forms
             lblDescSmall.Text = "DESCRIPTION";
             lblDescSmall.Font = Yazi.Etiket;
             lblDescSmall.ForeColor = Theme.SubText;
-            lblDescSmall.Location = new Point(20, 75);
+            lblDescSmall.Location = Olcek.P(new Point(20, 75));
             lblDescSmall.AutoSize = true;
             solPanel.Controls.Add(lblDescSmall);
 
             txtDescription = new TextBox();
             txtDescription.Font = Yazi.Govde;
-            txtDescription.Location = new Point(20, 93);
-            txtDescription.Size = new Size(240, 60);
+            txtDescription.Location = Olcek.P(new Point(20, 93));
+            txtDescription.Size = Olcek.P(new Size(240, 60));
             txtDescription.Multiline = true;
             txtDescription.BorderStyle = BorderStyle.None;
             txtDescription.BackColor = Theme.Background;
@@ -165,8 +165,8 @@ namespace yApp.Forms
             solPanel.Controls.Add(txtDescription);
 
             Panel descCizgi = new Panel();
-            descCizgi.Location = new Point(20, 155);
-            descCizgi.Size = new Size(240, 1);
+            descCizgi.Location = Olcek.P(new Point(20, 155));
+            descCizgi.Size = Olcek.P(new Size(240, 1));
             descCizgi.BackColor = Theme.Border;
             solPanel.Controls.Add(descCizgi);
 
@@ -176,8 +176,8 @@ namespace yApp.Forms
             chkIsRecurring.Font = Yazi.KucukKalin;
             chkIsRecurring.ForeColor = Theme.Text;
             chkIsRecurring.BackColor = Theme.Background;
-            chkIsRecurring.Location = new Point(20, 175);
-            chkIsRecurring.Size = new Size(150, 24);
+            chkIsRecurring.Location = Olcek.P(new Point(20, 175));
+            chkIsRecurring.Size = Olcek.P(new Size(150, 24));
             chkIsRecurring.CheckedChanged += ChkIsRecurring_CheckedChanged;
             solPanel.Controls.Add(chkIsRecurring);
 
@@ -186,15 +186,15 @@ namespace yApp.Forms
             lblRecurringDays.Text = "SELECT DAYS";
             lblRecurringDays.Font = Yazi.Etiket;
             lblRecurringDays.ForeColor = Theme.SubText;
-            lblRecurringDays.Location = new Point(20, 210);
+            lblRecurringDays.Location = Olcek.P(new Point(20, 210));
             lblRecurringDays.AutoSize = true;
             lblRecurringDays.Visible = false;
             solPanel.Controls.Add(lblRecurringDays);
 
             clbRecurringDays = new CheckedListBox();
             clbRecurringDays.Font = Yazi.Kucuk;
-            clbRecurringDays.Location = new Point(20, 228);
-            clbRecurringDays.Size = new Size(240, 200);
+            clbRecurringDays.Location = Olcek.P(new Point(20, 228));
+            clbRecurringDays.Size = Olcek.P(new Size(240, 200));
             clbRecurringDays.BorderStyle = BorderStyle.None;
             clbRecurringDays.BackColor = Theme.Background;
             clbRecurringDays.ForeColor = Theme.Text;
@@ -211,8 +211,8 @@ namespace yApp.Forms
 
             // ── SAĞ KISIM — TAKVİM ───────────────────
             Panel sagPanel = new Panel();
-            sagPanel.Location = new Point(275, 55);
-            sagPanel.Size = new Size(280, 480);
+            sagPanel.Location = Olcek.P(new Point(275, 55));
+            sagPanel.Size = Olcek.P(new Size(280, 480));
             sagPanel.BackColor = Theme.Background;
             this.Controls.Add(sagPanel);
 
@@ -221,7 +221,7 @@ namespace yApp.Forms
             lblTakvim.Text = "SELECT DATE";
             lblTakvim.Font = Yazi.Etiket;
             lblTakvim.ForeColor = Theme.SubText;
-            lblTakvim.Location = new Point(5, 15);
+            lblTakvim.Location = Olcek.P(new Point(5, 15));
             lblTakvim.AutoSize = true;
             sagPanel.Controls.Add(lblTakvim);
 
@@ -230,14 +230,14 @@ namespace yApp.Forms
                 Kultur.Arayuz);
             lblSecilenGun.Font = Yazi.KucukKalin;
             lblSecilenGun.ForeColor = Theme.Header;
-            lblSecilenGun.Location = new Point(5, 30);
+            lblSecilenGun.Location = Olcek.P(new Point(5, 30));
             lblSecilenGun.AutoSize = true;
             sagPanel.Controls.Add(lblSecilenGun);
 
             // Takvim paneli
             pnlCalendar = new Panel();
-            pnlCalendar.Location = new Point(0, 55);
-            pnlCalendar.Size = new Size(275, 250);
+            pnlCalendar.Location = Olcek.P(new Point(0, 55));
+            pnlCalendar.Size = Olcek.P(new Size(275, 250));
             pnlCalendar.BackColor = Theme.Background;
             sagPanel.Controls.Add(pnlCalendar);
 
@@ -251,8 +251,8 @@ namespace yApp.Forms
             chkBitis.Font = Yazi.KucukKalin;
             chkBitis.ForeColor = Theme.Text;
             chkBitis.BackColor = Theme.Background;
-            chkBitis.Location = new Point(5, 325);
-            chkBitis.Size = new Size(85, 24);
+            chkBitis.Location = Olcek.P(new Point(5, 325));
+            chkBitis.Size = Olcek.P(new Size(85, 24));
             chkBitis.Visible = false;
             chkBitis.CheckedChanged += (s, e) => dtpBitis.Enabled = chkBitis.Checked;
             sagPanel.Controls.Add(chkBitis);
@@ -269,8 +269,8 @@ namespace yApp.Forms
             // İngilizce tarihlerle uyuşmaz. Sayısal biçim her yerde aynı.
             dtpBitis.Format = DateTimePickerFormat.Custom;
             dtpBitis.CustomFormat = "dd.MM.yyyy";
-            dtpBitis.Location = new Point(95, 325);
-            dtpBitis.Size = new Size(170, 24);
+            dtpBitis.Location = Olcek.P(new Point(95, 325));
+            dtpBitis.Size = Olcek.P(new Size(170, 24));
             dtpBitis.Value = DateTime.Today.AddMonths(3);
             dtpBitis.Enabled = false;
             dtpBitis.Visible = false;
@@ -278,15 +278,15 @@ namespace yApp.Forms
 
             // ── AYIRICI ──────────────────────────────
             Panel ayirici = new Panel();
-            ayirici.Location = new Point(272, 55);
-            ayirici.Size = new Size(1, 510);
+            ayirici.Location = Olcek.P(new Point(272, 55));
+            ayirici.Size = Olcek.P(new Size(1, 510));
             ayirici.BackColor = Theme.Border;
             this.Controls.Add(ayirici);
 
             // ── ALT BUTONLAR ─────────────────────────
             Panel altPanel = new Panel();
-            altPanel.Location = new Point(0, 565);
-            altPanel.Size = new Size(560, 55);
+            altPanel.Location = Olcek.P(new Point(0, 565));
+            altPanel.Size = Olcek.P(new Size(560, 55));
             altPanel.BackColor = Theme.Card;
             this.Controls.Add(altPanel);
 
@@ -294,8 +294,8 @@ namespace yApp.Forms
             Button btnCancel = new Button();
             btnCancel.Text = "Cancel";
             btnCancel.Font = Yazi.Kucuk;
-            btnCancel.Size = new Size(90, 32);
-            btnCancel.Location = new Point(15, 11);
+            btnCancel.Size = Olcek.P(new Size(90, 32));
+            btnCancel.Location = Olcek.P(new Point(15, 11));
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.FlatAppearance.BorderSize = 0;
             btnCancel.BackColor = Theme.Card;
@@ -308,8 +308,8 @@ namespace yApp.Forms
             btnSave = new RoundedButton();
             btnSave.Text = "Add Task";
             btnSave.Font = Yazi.GovdeKalin;
-            btnSave.Size = new Size(120, 36);
-            btnSave.Location = new Point(425, 9);
+            btnSave.Size = Olcek.P(new Size(120, 36));
+            btnSave.Location = Olcek.P(new Point(425, 9));
             btnSave.BackColor = Theme.Header;
             btnSave.Click += BtnSave_Click;
             altPanel.Controls.Add(btnSave);
@@ -326,14 +326,14 @@ namespace yApp.Forms
         {
             pnlCalendar.Controls.Clear();
 
-            int kareBoyutu = 34;
-            int baslangicX = 5;
+            int kareBoyutu = Olcek.P(34);
+            int baslangicX = Olcek.P(5);
 
             // Önceki ay butonu
             Button btnOncekiAy = new Button();
             btnOncekiAy.Text = "‹";
             btnOncekiAy.Font = Yazi.SimgeKucuk;
-            btnOncekiAy.Size = new Size(26, 24);
+            btnOncekiAy.Size = Olcek.P(new Size(26, 24));
             btnOncekiAy.Location = new Point(baslangicX, 0);
             btnOncekiAy.FlatStyle = FlatStyle.Flat;
             btnOncekiAy.FlatAppearance.BorderSize = 0;
@@ -349,8 +349,8 @@ namespace yApp.Forms
                 Kultur.Arayuz).ToUpper();
             lblAy.Font = Yazi.Etiket;
             lblAy.ForeColor = Theme.Text;
-            lblAy.Size = new Size(180, 24);
-            lblAy.Location = new Point(baslangicX + 28, 2);
+            lblAy.Size = Olcek.P(new Size(180, 24));
+            lblAy.Location = new Point(baslangicX + Olcek.P(28), Olcek.P(2));
             lblAy.TextAlign = ContentAlignment.MiddleCenter;
             pnlCalendar.Controls.Add(lblAy);
 
@@ -358,8 +358,8 @@ namespace yApp.Forms
             Button btnSonrakiAy = new Button();
             btnSonrakiAy.Text = "›";
             btnSonrakiAy.Font = Yazi.SimgeKucuk;
-            btnSonrakiAy.Size = new Size(26, 24);
-            btnSonrakiAy.Location = new Point(baslangicX + 210, 0);
+            btnSonrakiAy.Size = Olcek.P(new Size(26, 24));
+            btnSonrakiAy.Location = new Point(baslangicX + Olcek.P(210), 0);
             btnSonrakiAy.FlatStyle = FlatStyle.Flat;
             btnSonrakiAy.FlatAppearance.BorderSize = 0;
             btnSonrakiAy.BackColor = Theme.Background;
@@ -370,14 +370,14 @@ namespace yApp.Forms
 
             // Gün ızgarası
             CalendarPanel takvim = new CalendarPanel();
-            takvim.Location = new Point(baslangicX, 28);
+            takvim.Location = new Point(baslangicX, Olcek.P(28));
             takvim.BackColor = Theme.Background;
             takvim.Month = secilenTarih;
             takvim.CellSize = kareBoyutu;
-            takvim.CellPadding = 3;
-            takvim.DayGridTop = 20;
+            takvim.CellPadding = Olcek.P(3);
+            takvim.DayGridTop = Olcek.P(20);
             takvim.DayHeaders = new[] { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" };
-            takvim.HeaderHeight = 18;
+            takvim.HeaderHeight = Olcek.P(18);
             takvim.HeaderFont = Yazi.Etiket;
             takvim.HeaderForeColor = Theme.SubText;
             takvim.DayFont = Yazi.Mikro;
@@ -394,7 +394,7 @@ namespace yApp.Forms
             pnlCalendar.Controls.Add(takvim);
 
             // Panel yüksekliğini dinamik ayarla
-            pnlCalendar.Height = 28 + takvim.Height + 10;
+            pnlCalendar.Height = Olcek.P(28) + takvim.Height + Olcek.P(10);
 
             // Ay değiştirildiğinde etiket takvimle aynı tarihi göstermeli.
             SecilenGunuYaz();

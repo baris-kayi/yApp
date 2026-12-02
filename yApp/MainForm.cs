@@ -116,7 +116,7 @@ namespace yApp.Forms
             // ── HEADER CONTAINER (şeffaf, boydan boya) ──
             headerContainer = new Panel();
             headerContainer.Dock = DockStyle.Top;
-            headerContainer.Height = 80;
+            headerContainer.Height = Olcek.P(80);
             headerContainer.BackColor = Theme.Background;
 
             // ── HEADER ŞERİDİ (daraltılmış, sağa dayalı) ──
@@ -145,7 +145,7 @@ namespace yApp.Forms
             contentPanel.Dock = DockStyle.Fill;
             contentPanel.AutoScroll = true;
             contentPanel.BackColor = Theme.Background;
-            contentPanel.Padding = new Padding(10);
+            contentPanel.Padding = new Padding(Olcek.P(10));
 
             this.Controls.Add(contentPanel);
             this.Controls.Add(headerContainer);
@@ -442,7 +442,7 @@ namespace yApp.Forms
                 // ── GÜN BAŞLIĞI ─────────────────────────
                 Panel baslikPanel = new Panel();
                 baslikPanel.Dock = DockStyle.Top;
-                baslikPanel.Height = 60;
+                baslikPanel.Height = Olcek.P(60);
                 baslikPanel.BackColor = bugunMu
                     ? Theme.Accent //clrYesil 
                     : Theme.DayHeader;
@@ -480,7 +480,8 @@ namespace yApp.Forms
                     lblBugun.BackColor = Theme.TodayBadge;
                     lblBugun.AutoSize = true;
                     lblBugun.Location = new Point(kolonGenisligi - Olcek.P(70), Olcek.P(8));
-                    lblBugun.Padding = new Padding(4, 2, 4, 2);
+                    lblBugun.Padding = new Padding(
+                        Olcek.P(4), Olcek.P(2), Olcek.P(4), Olcek.P(2));
                     baslikPanel.Controls.Add(lblBugun);
                 }
 
@@ -835,7 +836,7 @@ namespace yApp.Forms
             Panel kart = new Panel();
             kart.Size = new Size(genislik, Olcek.P(80));
             kart.BackColor = cardBg;
-            kart.Margin = new Padding(4);
+            kart.Margin = new Padding(Olcek.P(4));
 
             // Kart gölge efekti
             kart.Paint += (s, e) =>

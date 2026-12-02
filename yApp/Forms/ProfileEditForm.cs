@@ -40,7 +40,7 @@ namespace yApp.Forms
             // ── HEADER ───────────────────────────────
             Panel headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
-            headerPanel.Height = 50;
+            headerPanel.Height = Olcek.P(50);
             headerPanel.BackColor = Theme.Header;
             this.Controls.Add(headerPanel);
 
@@ -49,7 +49,7 @@ namespace yApp.Forms
             lblHeader.Font = Yazi.Baslik;
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
-            lblHeader.Location = new Point(20, 12);
+            lblHeader.Location = Olcek.P(new Point(20, 12));
             headerPanel.Controls.Add(lblHeader);
 
             // ── İSİM ─────────────────────────────────
@@ -57,22 +57,22 @@ namespace yApp.Forms
             lblFirstSmall.Text = "FIRST NAME";
             lblFirstSmall.Font = Yazi.Etiket;
             lblFirstSmall.ForeColor = Theme.SubText;
-            lblFirstSmall.Location = new Point(25, 70);
+            lblFirstSmall.Location = Olcek.P(new Point(25, 70));
             lblFirstSmall.AutoSize = true;
             this.Controls.Add(lblFirstSmall);
 
             txtFirstName = new TextBox();
             txtFirstName.Font = Yazi.Giris;
-            txtFirstName.Location = new Point(25, 88);
-            txtFirstName.Size = new Size(340, 28);
+            txtFirstName.Location = Olcek.P(new Point(25, 88));
+            txtFirstName.Size = Olcek.P(new Size(340, 28));
             txtFirstName.BorderStyle = BorderStyle.None;
             txtFirstName.BackColor = Theme.Background;
             txtFirstName.ForeColor = Theme.Text;
             this.Controls.Add(txtFirstName);
 
             Panel firstCizgi = new Panel();
-            firstCizgi.Location = new Point(25, 118);
-            firstCizgi.Size = new Size(340, 1);
+            firstCizgi.Location = Olcek.P(new Point(25, 118));
+            firstCizgi.Size = Olcek.P(new Size(340, 1));
             firstCizgi.BackColor = Theme.Accent;
             this.Controls.Add(firstCizgi);
 
@@ -81,37 +81,37 @@ namespace yApp.Forms
             lblLastSmall.Text = "LAST NAME";
             lblLastSmall.Font = Yazi.Etiket;
             lblLastSmall.ForeColor = Theme.SubText;
-            lblLastSmall.Location = new Point(25, 135);
+            lblLastSmall.Location = Olcek.P(new Point(25, 135));
             lblLastSmall.AutoSize = true;
             this.Controls.Add(lblLastSmall);
 
             txtLastName = new TextBox();
             txtLastName.Font = Yazi.Giris;
-            txtLastName.Location = new Point(25, 153);
-            txtLastName.Size = new Size(340, 28);
+            txtLastName.Location = Olcek.P(new Point(25, 153));
+            txtLastName.Size = Olcek.P(new Size(340, 28));
             txtLastName.BorderStyle = BorderStyle.None;
             txtLastName.BackColor = Theme.Background;
             txtLastName.ForeColor = Theme.Text;
             this.Controls.Add(txtLastName);
 
             Panel lastCizgi = new Panel();
-            lastCizgi.Location = new Point(25, 183);
-            lastCizgi.Size = new Size(340, 1);
+            lastCizgi.Location = Olcek.P(new Point(25, 183));
+            lastCizgi.Size = Olcek.P(new Size(340, 1));
             lastCizgi.BackColor = Theme.Accent;
             this.Controls.Add(lastCizgi);
 
             // ── ALT BUTONLAR ─────────────────────────
             Panel altPanel = new Panel();
-            altPanel.Location = new Point(0, 230);
-            altPanel.Size = new Size(400, 55);
+            altPanel.Location = Olcek.P(new Point(0, 230));
+            altPanel.Size = Olcek.P(new Size(400, 55));
             altPanel.BackColor = Theme.Card;
             this.Controls.Add(altPanel);
 
             Button btnCancel = new Button();
             btnCancel.Text = "Cancel";
             btnCancel.Font = Yazi.Kucuk;
-            btnCancel.Size = new Size(90, 32);
-            btnCancel.Location = new Point(15, 11);
+            btnCancel.Size = Olcek.P(new Size(90, 32));
+            btnCancel.Location = Olcek.P(new Point(15, 11));
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.FlatAppearance.BorderSize = 0;
             btnCancel.BackColor = Theme.Card;
@@ -123,8 +123,8 @@ namespace yApp.Forms
             RoundedButton btnSave = new RoundedButton();
             btnSave.Text = "Save";
             btnSave.Font = Yazi.GovdeKalin;
-            btnSave.Size = new Size(110, 36);
-            btnSave.Location = new Point(275, 9);
+            btnSave.Size = Olcek.P(new Size(110, 36));
+            btnSave.Location = Olcek.P(new Point(275, 9));
             btnSave.BackColor = Theme.Header;
             btnSave.Click += BtnSave_Click;
             altPanel.Controls.Add(btnSave);

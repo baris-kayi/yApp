@@ -530,7 +530,7 @@ namespace yApp.Forms
                 lblOkunamadi.Location = Olcek.P(new Point(20, 20));
                 lblOkunamadi.AutoSize = true;
                 icPanel.Controls.Add(lblOkunamadi);
-                icPanel.Height = 80;
+                icPanel.Height = Olcek.P(80);
                 return;
             }
 

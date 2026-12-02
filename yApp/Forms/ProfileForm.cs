@@ -57,7 +57,7 @@ namespace yApp.Forms
             // ── HEADER ───────────────────────────────
             Panel headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
-            headerPanel.Height = 55;
+            headerPanel.Height = Olcek.P(55);
             headerPanel.BackColor = Theme.Header;
             this.Controls.Add(headerPanel);
 

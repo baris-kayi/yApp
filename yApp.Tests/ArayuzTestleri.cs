@@ -651,6 +651,48 @@ namespace yApp.Tests
             }
         }
 
+        // Takvim ızgarası: CalendarPanel'in matematiği CellSize,
+        // CellPadding, DayGridTop ve HeaderHeight'tan türüyor. Bu
+        // özelliklere ölçekli değer gelmezse bütün ızgara ölçeksiz
+        // kalır — zincirin en kolay kopacağı yeri.
+        //
+        // MonthlyTaskForm'un takvimi: kareBoyutu = Olcek.P(46),
+        // CellPadding = Olcek.P(4), HeaderHeight = Olcek.P(20).
+        [STATestMethod]
+        public void TakvimIzgarasiOlcekleBuyuyor()
+        {
+            Olcek.KatsayiAyarla(1.5);
+
+            Assert.AreNotEqual(46, Olcek.P(46),
+                "Kurgu geçersiz: katsayı uygulanmıyor.");
+
+            using (MonthlyTaskForm form =
+                       Ac(new MonthlyTaskForm(DateTime.Today.ToString("yyyy-MM", EnUs))))
+            {
+                CalendarPanel takvim = null;
+                foreach (Control c in Hepsi(form))
+                {
+                    CalendarPanel panel = c as CalendarPanel;
+                    if (panel != null) takvim = panel;
+                }
+
+                Assert.IsNotNull(takvim, "Takvim bulunamadı.");
+
+                Assert.AreEqual(Olcek.P(46), takvim.CellSize,
+                    "Hücre boyutu ölçekten geçmiyor.");
+                Assert.AreEqual(Olcek.P(4), takvim.CellPadding,
+                    "Hücre payı ölçekten geçmiyor.");
+                Assert.AreEqual(Olcek.P(20), takvim.HeaderHeight,
+                    "Gün başlığı yüksekliği ölçekten geçmiyor.");
+
+                // Izgara genişliği hücrelerden türüyor: 7 * kareBoyutu
+                Assert.AreEqual(7 * Olcek.P(46), takvim.Width,
+                    "Izgara genişliği hücre boyutundan türemiyor.");
+
+                form.Close();
+            }
+        }
+
         // ── 4b) AUTOSIZE ETİKETLER: KESİLMEZ, BÜYÜR ──────────────
 
         // AutoSize etiketin kutusu metne göre oluşuyor, yani kırpılacak

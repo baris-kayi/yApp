@@ -43,7 +43,7 @@ namespace yApp.Forms
             // ── HEADER ───────────────────────────────
             Panel headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
-            headerPanel.Height = 50;
+            headerPanel.Height = Olcek.P(50);
             headerPanel.BackColor = Theme.Header;
             this.Controls.Add(headerPanel);
 
@@ -52,7 +52,7 @@ namespace yApp.Forms
             lblHeader.Font = Yazi.Baslik;
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
-            lblHeader.Location = new Point(20, 12);
+            lblHeader.Location = Olcek.P(new Point(20, 12));
             headerPanel.Controls.Add(lblHeader);
 
             // ── BAŞLIK ────────────────────────────────
@@ -60,22 +60,22 @@ namespace yApp.Forms
             lblTitleSmall.Text = "TITLE";
             lblTitleSmall.Font = Yazi.Etiket;
             lblTitleSmall.ForeColor = Theme.SubText;
-            lblTitleSmall.Location = new Point(25, 70);
+            lblTitleSmall.Location = Olcek.P(new Point(25, 70));
             lblTitleSmall.AutoSize = true;
             this.Controls.Add(lblTitleSmall);
 
             txtTitle = new TextBox();
             txtTitle.Font = Yazi.Giris;
-            txtTitle.Location = new Point(25, 88);
-            txtTitle.Size = new Size(360, 28);
+            txtTitle.Location = Olcek.P(new Point(25, 88));
+            txtTitle.Size = Olcek.P(new Size(360, 28));
             txtTitle.BorderStyle = BorderStyle.None;
             txtTitle.BackColor = Theme.Background;
             txtTitle.ForeColor = Theme.Text;
             this.Controls.Add(txtTitle);
 
             Panel titleCizgi = new Panel();
-            titleCizgi.Location = new Point(25, 118);
-            titleCizgi.Size = new Size(360, 1);
+            titleCizgi.Location = Olcek.P(new Point(25, 118));
+            titleCizgi.Size = Olcek.P(new Size(360, 1));
             titleCizgi.BackColor = Theme.Accent;
             this.Controls.Add(titleCizgi);
 
@@ -84,14 +84,14 @@ namespace yApp.Forms
             lblTypeSmall.Text = "TYPE";
             lblTypeSmall.Font = Yazi.Etiket;
             lblTypeSmall.ForeColor = Theme.SubText;
-            lblTypeSmall.Location = new Point(25, 135);
+            lblTypeSmall.Location = Olcek.P(new Point(25, 135));
             lblTypeSmall.AutoSize = true;
             this.Controls.Add(lblTypeSmall);
 
             cmbType = new ComboBox();
             cmbType.Font = Yazi.Govde;
-            cmbType.Location = new Point(25, 153);
-            cmbType.Size = new Size(170, 28);
+            cmbType.Location = Olcek.P(new Point(25, 153));
+            cmbType.Size = Olcek.P(new Size(170, 28));
             cmbType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbType.BackColor = Color.White;
             cmbType.Items.AddRange(new object[] { "Movie", "TV Show" });
@@ -103,14 +103,14 @@ namespace yApp.Forms
             lblStatusSmall.Text = "STATUS";
             lblStatusSmall.Font = Yazi.Etiket;
             lblStatusSmall.ForeColor = Theme.SubText;
-            lblStatusSmall.Location = new Point(25, 200);
+            lblStatusSmall.Location = Olcek.P(new Point(25, 200));
             lblStatusSmall.AutoSize = true;
             this.Controls.Add(lblStatusSmall);
 
             cmbStatus = new ComboBox();
             cmbStatus.Font = Yazi.Govde;
-            cmbStatus.Location = new Point(25, 218);
-            cmbStatus.Size = new Size(170, 28);
+            cmbStatus.Location = Olcek.P(new Point(25, 218));
+            cmbStatus.Size = Olcek.P(new Size(170, 28));
             cmbStatus.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbStatus.BackColor = Color.White;
             cmbStatus.Items.AddRange(LibraryStatus.Movies);
@@ -122,14 +122,14 @@ namespace yApp.Forms
             lblRatingSmall.Text = "RATING";
             lblRatingSmall.Font = Yazi.Etiket;
             lblRatingSmall.ForeColor = Theme.SubText;
-            lblRatingSmall.Location = new Point(215, 200);
+            lblRatingSmall.Location = Olcek.P(new Point(215, 200));
             lblRatingSmall.AutoSize = true;
             this.Controls.Add(lblRatingSmall);
 
             cmbRating = new ComboBox();
             cmbRating.Font = Yazi.Govde;
-            cmbRating.Location = new Point(215, 218);
-            cmbRating.Size = new Size(170, 28);
+            cmbRating.Location = Olcek.P(new Point(215, 218));
+            cmbRating.Size = Olcek.P(new Size(170, 28));
             cmbRating.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbRating.BackColor = Color.White;
             cmbRating.Items.AddRange(new object[]
@@ -140,16 +140,16 @@ namespace yApp.Forms
 
             // ── ALT BUTONLAR ─────────────────────────
             Panel altPanel = new Panel();
-            altPanel.Location = new Point(0, 330);
-            altPanel.Size = new Size(420, 55);
+            altPanel.Location = Olcek.P(new Point(0, 330));
+            altPanel.Size = Olcek.P(new Size(420, 55));
             altPanel.BackColor = Theme.Card;
             this.Controls.Add(altPanel);
 
             Button btnCancel = new Button();
             btnCancel.Text = "Cancel";
             btnCancel.Font = Yazi.Kucuk;
-            btnCancel.Size = new Size(90, 32);
-            btnCancel.Location = new Point(15, 11);
+            btnCancel.Size = Olcek.P(new Size(90, 32));
+            btnCancel.Location = Olcek.P(new Point(15, 11));
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.FlatAppearance.BorderSize = 0;
             btnCancel.BackColor = Theme.Card;
@@ -161,8 +161,8 @@ namespace yApp.Forms
             RoundedButton btnSave = new RoundedButton();
             btnSave.Text = "Add";
             btnSave.Font = Yazi.GovdeKalin;
-            btnSave.Size = new Size(110, 36);
-            btnSave.Location = new Point(295, 9);
+            btnSave.Size = Olcek.P(new Size(110, 36));
+            btnSave.Location = Olcek.P(new Point(295, 9));
             btnSave.BackColor = Theme.Header;
             btnSave.Click += BtnSave_Click;
             altPanel.Controls.Add(btnSave);
