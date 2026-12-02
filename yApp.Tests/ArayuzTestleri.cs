@@ -807,70 +807,99 @@ namespace yApp.Tests
 
         // ── 4c) ÖLÇEK DAYANIKLILIĞI ──────────────────────────────
 
-        // Yazı tipleri punto cinsinden, yerleşim sabit piksel. Yani metin
-        // büyürse (Windows ölçeği, daha uzun veri, başka bir dil) kutular
-        // aynı kalıyor. Bu test metni %150 büyütüp ciddi taşan bir etiket
-        // kalıp kalmadığına bakıyor.
+        // Gerçek DPI durumunun tam taklidi: İKİSİ birlikte ölçekleniyor.
+        //   - kutular: Olcek katsayısı enjekte edilerek
+        //   - yazı:    punto cinsinden olduğu için DPI'da kendiliğinden
+        //              büyür; ölçümde font katsayıyla büyütülerek taklit
         //
-        // Pay bilerek 8px: takvim gün hücrelerinde iki haneli sayılar
-        // 3px, gün kısaltmaları 1px taşıyor. Onlara "…" koymak "13"ü
-        // "1…" yapar, yani kırpmadan daha kötü olur.
+        // Bu test 2. adımın (335 koordinatın Olcek.P'den geçirilmesi)
+        // asıl bekçisi. Ölçülen gelişme:
         //
-        // İlk yazıldığında MainForm'un hafta etiketi düşüyordu: kutu
-        // 250px, %150'de metin 321px, yani 71px taşma ve ellipsis yok.
+        //   katsayı   2. adım öncesi   sonrası
+        //   %100      0 / 141          0 / 141
+        //   %125      2 / 141          0 / 141
+        //   %150     11 / 141          2 / 141
+        //   %175     37 / 141          2 / 141
+        //
+        // Kalan ikisi gün kolonundaki görev başlıkları: kutuları
+        // kırpılmış pencereden türüyor (katsayı 1,5'te 141px, ideal
+        // ~193px) çünkü 1300x750 mantıksal ölçü bu ekranda %150'de
+        // sığmıyor. Dönüşüm eksiği değil, sığmama sonucu — ve ikisi de
+        // AutoEllipsis taşıyor, yani "…" ile kırpılıp tamamı ipucunda
+        // okunuyor.
+        //
+        // Dolayısıyla iddia "hiç taşma olmasın" değil: taşan her etiket
+        // GÖRÜNÜR biçimde kırpılsın. Pay 8px, çünkü takvim gün
+        // hücrelerinde iki haneli sayılar 1-3px taşıyor ve "13"ü "1…"
+        // yapmak kırpmadan kötü olur.
         [STATestMethod]
         public void OlcekBuyuyunceCiddiKirpmaKalmiyor()
         {
             const int pay = 8;
-            const double olcek = 1.5;
 
             Gorev("Matematik tekrar", DateTime.Today);
-
-            List<Func<Form>> fabrikalar = new List<Func<Form>>
-            {
-                () => new MainForm(),
-                () => new MonthlyView(),
-                () => new ProfileForm(),
-                () => new AddTaskForm(DateTime.Today)
-            };
+            LibraryService.SaveProfile("Barış", "Kayı");
 
             List<string> korumasizlar = new List<string>();
+            int tasanSayisi = 0;
 
-            foreach (Func<Form> fabrika in fabrikalar)
+            foreach (double olcek in new[] { 1.25, 1.50, 1.75 })
             {
-                using (Form form = Ac(fabrika()))
+                Olcek.KatsayiAyarla(olcek);
+
+                List<Func<Form>> fabrikalar = new List<Func<Form>>
                 {
-                    foreach (Control c in Hepsi(form))
+                    () => new MainForm(),
+                    () => new MonthlyView(),
+                    () => new ProfileForm(),
+                    () => new AddTaskForm(DateTime.Today)
+                };
+
+                foreach (Func<Form> fabrika in fabrikalar)
+                {
+                    using (Form form = Ac(fabrika()))
                     {
-                        Label etiket = c as Label;
-                        if (etiket == null || !etiket.Visible) continue;
-                        if (etiket.AutoSize) continue;
-                        if (string.IsNullOrEmpty(etiket.Text)) continue;
-                        if (etiket.AutoEllipsis) continue;
-
-                        using (Font buyuk = new Font(etiket.Font.FontFamily,
-                                   (float)(etiket.Font.Size * olcek),
-                                   etiket.Font.Style))
+                        foreach (Control c in Hepsi(form))
                         {
-                            int olcu = TextRenderer.MeasureText(
-                                etiket.Text, buyuk).Width;
+                            Label etiket = c as Label;
+                            if (etiket == null || !etiket.Visible) continue;
+                            if (etiket.AutoSize) continue;
+                            if (string.IsNullOrEmpty(etiket.Text)) continue;
 
-                            if (olcu - etiket.Width > pay)
-                                korumasizlar.Add(form.GetType().Name
-                                    + "  kutu=" + etiket.Width + "px  %150'de="
-                                    + olcu + "px  taşma="
-                                    + (olcu - etiket.Width) + "px  '"
-                                    + etiket.Text + "'");
+                            using (Font buyuk = new Font(etiket.Font.FontFamily,
+                                       (float)(etiket.Font.Size * olcek),
+                                       etiket.Font.Style))
+                            {
+                                int olcu = TextRenderer.MeasureText(
+                                    etiket.Text, buyuk).Width;
+
+                                if (olcu - etiket.Width <= pay) continue;
+
+                                tasanSayisi++;
+
+                                if (!etiket.AutoEllipsis)
+                                    korumasizlar.Add("x" + olcek + "  "
+                                        + form.GetType().Name + "  kutu="
+                                        + etiket.Width + "px  metin=" + olcu
+                                        + "px  taşma=" + (olcu - etiket.Width)
+                                        + "px  '" + etiket.Text + "'");
+                            }
                         }
-                    }
 
-                    form.Close();
+                        form.Close();
+                    }
+                    Application.DoEvents();
                 }
-                Application.DoEvents();
             }
 
+            // Kurgunun geçerliliği: hiç taşma yoksa test bir şey ölçmedi.
+            // (Katsayı 1,75'te gün kolonu başlıkları taşıyor.)
+            Assert.IsTrue(tasanSayisi > 0,
+                "Kurgu geçersiz: hiçbir ölçekte taşma olmadı, test bir şey "
+                + "ölçmedi.");
+
             Assert.AreEqual(0, korumasizlar.Count,
-                "Ölçek büyüyünce ciddi kırpılacak, korumasız etiket(ler):\n"
+                "Ölçek büyüyünce görünmeden kesilecek etiket(ler):\n"
                 + string.Join("\n", korumasizlar.ToArray()));
         }
 
