@@ -14,6 +14,7 @@ namespace yApp.Helpers
     internal static class FormOlcusu
     {
         // Sığmayan pencerede küçülmeye izin verilen alt sınır.
+        // Mantıksal piksel; kullanılırken Olcek'ten geçiyor.
         private static readonly Size enKucuk = new Size(480, 400);
 
         // İstenen ölçüyü uygular. Ekrana sığıyorsa sabit boyut ve
@@ -28,19 +29,24 @@ namespace yApp.Helpers
         // taşıyordu. En görünür örnek: aylık plan formunun başlık kutusu
         // sağdan 46 piksel kesiliyordu. Yerleşim kodu zaten bu sayıları
         // kullanılabilir alan sayıyor, doğrusu ClientSize.
+        // Verilen ölçü MANTIKSAL piksel (96 DPI varsayımı); burada aygıt
+        // pikseline çevriliyor. Çalışma alanı zaten aygıt pikseli, o
+        // yüzden karşılaştırma çeviriden SONRA yapılıyor.
         public static void Uygula(Form form, int genislik, int yukseklik)
         {
             Rectangle alan = CalismaAlani();
+
+            Size istenen = Olcek.P(new Size(genislik, yukseklik));
 
             // Kenarlık payı kenarlık biçimine göre değişiyor; biçim önce
             // belirlenir, iç alan sonra yazılır.
             form.FormBorderStyle = FormBorderStyle.FixedDialog;
             Size pay = Pay(form);
 
-            if (genislik <= alan.Width - pay.Width
-                && yukseklik <= alan.Height - pay.Height)
+            if (istenen.Width <= alan.Width - pay.Width
+                && istenen.Height <= alan.Height - pay.Height)
             {
-                form.ClientSize = new Size(genislik, yukseklik);
+                form.ClientSize = istenen;
                 form.MinimumSize = form.Size;
                 return;
             }
@@ -49,12 +55,13 @@ namespace yApp.Helpers
             pay = Pay(form);
 
             form.ClientSize = new Size(
-                Math.Min(genislik, alan.Width - pay.Width),
-                Math.Min(yukseklik, alan.Height - pay.Height));
+                Math.Min(istenen.Width, alan.Width - pay.Width),
+                Math.Min(istenen.Height, alan.Height - pay.Height));
 
+            Size altSinir = Olcek.P(enKucuk);
             form.MinimumSize = new Size(
-                Math.Min(enKucuk.Width, form.Width),
-                Math.Min(enKucuk.Height, form.Height));
+                Math.Min(altSinir.Width, form.Width),
+                Math.Min(altSinir.Height, form.Height));
             form.AutoScroll = true;
         }
 

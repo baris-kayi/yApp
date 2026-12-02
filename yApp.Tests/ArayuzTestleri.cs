@@ -229,8 +229,9 @@ namespace yApp.Tests
         {
             using (MainForm form = Ac(new MainForm()))
             {
-                Assert.AreEqual(new Size(1300, 750), form.ClientSize,
-                    "MainForm 1300x750 iç alan istiyor.");
+                Assert.AreEqual(Olcek.P(new Size(1300, 750)),
+                    form.ClientSize,
+                    "MainForm 1300x750 mantıksal iç alan istiyor.");
                 Assert.IsTrue(form.Width > form.ClientSize.Width,
                     "Dış boyut kenarlık kadar büyük olmalı.");
                 form.Close();
@@ -238,7 +239,8 @@ namespace yApp.Tests
 
             using (MonthlyTaskForm form = Ac(new MonthlyTaskForm("2026-06")))
             {
-                Assert.AreEqual(new Size(440, 640), form.ClientSize);
+                Assert.AreEqual(Olcek.P(new Size(440, 640)),
+                    form.ClientSize);
                 form.Close();
             }
         }
@@ -251,7 +253,8 @@ namespace yApp.Tests
             {
                 FormOlcusu.Uygula(form, 400, 300);
 
-                Assert.AreEqual(new Size(400, 300), form.ClientSize);
+                Assert.AreEqual(Olcek.P(new Size(400, 300)),
+                    form.ClientSize);
                 Assert.AreEqual(FormBorderStyle.FixedDialog, form.FormBorderStyle);
                 Assert.AreEqual(form.Size, form.MinimumSize,
                     "Sığan pencere kendi boyutunda kilitlenmeli.");
