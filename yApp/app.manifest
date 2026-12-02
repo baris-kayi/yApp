@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <assemblyIdentity version="1.0.0.0" name="yApp.app" />
+
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
+    <security>
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <!-- Uygulama yönetici hakkı istemiyor; verisi kullanıcı
+             klasöründe (AppPaths). Manifesto olmayan exe'lerde Windows
+             dosya adına bakıp "kurulum programı" sanabildiği için bu
+             satır açıkça yazılıyor. -->
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <!-- DPI farkındalığı (akışkan yerleşim yol haritasının 4. adımı).
+           Bu bildirim olmadan Windows pencereyi 96 DPI'de çizip sonra
+           bitmap olarak geriyordu: yazı bulanık çıkıyor ve uygulama
+           ekranı gerçekte olduğundan küçük görüyordu (%150'de
+           1440x900 yerine 960x600). Bildirimle yazı net çiziliyor ve
+           ekranın tamamı kullanılabiliyor.
+
+           Değer bilerek "true" (sistem DPI farkındalığı), PerMonitorV2
+           değil. Sebebi: Helpers/Olcek.cs katsayıyı süreç başında BİR
+           KEZ okuyor ve 335 koordinat o katsayıyla kuruluyor. Monitör
+           başına farkındalık, çalışırken farklı ölçekli bir monitöre
+           taşındığında yerleşimin yeniden hesaplanmasını (DpiChanged)
+           şart koşar; o iş yapılmadan PerMonitorV2 bildirmek pencereyi
+           ikinci monitörde bozuk gösterirdi. Sistem farkındalığında
+           Windows bu durumda eskisi gibi gerip bulanıklaştırır —
+           bozulmaz.
+
+           Eşlik eden karar: App.config'e WinForms 4.7'nin
+           ApplicationConfigurationSection/DpiAwareness anahtarı
+           EKLENMEDİ. O anahtar WinForms'un kendi ölçeklemesini açar ve
+           Olcek ile çakışırdı; ölçekleme bu projede Olcek'in işi. -->
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true</dpiAware>
+    </windowsSettings>
+  </application>
+</assembly>

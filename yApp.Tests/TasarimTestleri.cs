@@ -1,8 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -243,6 +245,138 @@ namespace yApp.Tests
             Assert.AreEqual(0, bulunanlar.Count,
                 "GDI+ nesnesi using içinde olmalı:\n"
                 + string.Join("\n", bulunanlar.ToArray()));
+        }
+
+        // ── DPI FARKINDALIĞI (4. adım) ────────────────────────────
+
+        // yApp/app.manifest süreç başında Windows'a DPI farkındalığı
+        // bildiriyor. Bu bildirim kaynak kodda değil, exe'ye gömülü bir
+        // Win32 kaynağında (RT_MANIFEST) yaşıyor; csproj'dan
+        // <ApplicationManifest> satırı düşerse derleme sessizce başarılı
+        // olur ve uygulama eski bulanık haline döner. Bu yüzden testler
+        // kaynağı değil, derlenmiş exe'nin içini okuyor.
+        //
+        // Not: test sürecinin kendi manifestosu olduğu için bu bildirim
+        // testleri koşarken etkili DEĞİL — Olcek.Katsayi testlerde 1,0
+        // kalır. Dolayısıyla manifestoyu başka hiçbir test göremez.
+
+        private const uint YUKLE_VERI_OLARAK = 0x00000002;
+        private const int RT_MANIFEST = 24;
+        private const int ILK_MANIFEST = 1;
+
+        [DllImport("kernel32.dll", SetLastError = true,
+            CharSet = CharSet.Unicode)]
+        private static extern IntPtr LoadLibraryEx(
+            string dosya, IntPtr ayrilmis, uint bayraklar);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr FindResource(
+            IntPtr modul, IntPtr ad, IntPtr tur);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr LoadResource(IntPtr modul, IntPtr kaynak);
+
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr LockResource(IntPtr veri);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint SizeofResource(IntPtr modul, IntPtr kaynak);
+
+        [DllImport("kernel32.dll")]
+        private static extern bool FreeLibrary(IntPtr modul);
+
+        // Derlenmiş yApp.exe'nin içine gömülü manifestoyu metin olarak
+        // döndürür; kaynak yoksa null.
+        private static string GomuluManifesto()
+        {
+            string exe = typeof(yApp.Helpers.Olcek).Assembly.Location;
+            Assert.IsTrue(File.Exists(exe),
+                "yApp.exe bulunamadı: " + exe);
+
+            IntPtr modul = LoadLibraryEx(exe, IntPtr.Zero, YUKLE_VERI_OLARAK);
+            if (modul == IntPtr.Zero)
+                Assert.Fail("yApp.exe veri olarak açılamadı; Win32 hata "
+                    + Marshal.GetLastWin32Error());
+
+            try
+            {
+                IntPtr kaynak = FindResource(modul,
+                    new IntPtr(ILK_MANIFEST), new IntPtr(RT_MANIFEST));
+                if (kaynak == IntPtr.Zero) return null;
+
+                IntPtr yuk = LoadResource(modul, kaynak);
+                IntPtr isaretci = LockResource(yuk);
+                uint uzunluk = SizeofResource(modul, kaynak);
+
+                byte[] baytlar = new byte[uzunluk];
+                Marshal.Copy(isaretci, baytlar, 0, (int)uzunluk);
+                return Encoding.UTF8.GetString(baytlar);
+            }
+            finally
+            {
+                FreeLibrary(modul);
+            }
+        }
+
+        // Manifestonun XML yorumları (kararın gerekçesi) metinde
+        // "dpiAwareness" gibi kelimeler geçiriyor; eleman aranırken
+        // yorumlar çıkarılmalı, yoksa kontrol kendi açıklamasına takılır.
+        private static string YorumsuzManifesto()
+        {
+            string ham = GomuluManifesto();
+            Assert.IsNotNull(ham,
+                "yApp.exe'de RT_MANIFEST kaynağı yok. csproj'da "
+                + "<ApplicationManifest>app.manifest</ApplicationManifest> "
+                + "satırı duruyor mu?");
+
+            return Regex.Replace(ham, "<!--.*?-->", string.Empty,
+                RegexOptions.Singleline);
+        }
+
+        [TestMethod]
+        public void ExeSistemDpiFarkindaligiBildiriyor()
+        {
+            string manifesto = YorumsuzManifesto();
+
+            // Kurgu geçerliliği: yorum ayıklaması manifestoyu boşaltmasın.
+            Assert.IsTrue(manifesto.Contains("<assembly"),
+                "Yorumlar ayıklandıktan sonra manifesto tanınmaz hale "
+                + "geldi:" + "\n" + manifesto);
+
+            Assert.IsTrue(
+                Regex.IsMatch(manifesto, @"<dpiAware[^>]*>\s*true\s*</dpiAware>"),
+                "Manifesto <dpiAware>true</dpiAware> bildirmiyor:" + "\n"
+                + manifesto);
+        }
+
+        [TestMethod]
+        public void ExeMonitorBasinaDpiBildirmiyor()
+        {
+            // Olcek.Katsayi süreç başında bir kez okunuyor ve 335
+            // koordinat o katsayıyla kuruluyor. Monitör başına
+            // farkındalık, çalışırken farklı ölçekli monitöre taşınınca
+            // yerleşimin yeniden hesaplanmasını şart koşar; o iş
+            // yapılmadan PerMonitorV2 bildirmek ikinci monitörde bozuk
+            // pencere demek. Bilinçli olarak bildirilmiyor.
+            string manifesto = YorumsuzManifesto();
+
+            Assert.IsFalse(manifesto.Contains("<dpiAwareness"),
+                "Manifesto <dpiAwareness> bildiriyor. Monitör başına DPI "
+                + "için önce DpiChanged ile yerleşimin yeniden "
+                + "hesaplanması gerekir:" + "\n" + manifesto);
+
+            // Aynı karar App.config tarafında da geçerli: WinForms 4.7'nin
+            // DpiAwareness anahtarı kendi ölçeklemesini açar ve Olcek ile
+            // çakışır.
+            string yapilandirma = Path.Combine(DepoKoku(), "yApp", "App.config");
+            Assert.IsTrue(File.Exists(yapilandirma),
+                "App.config bulunamadı: " + yapilandirma);
+
+            Assert.IsFalse(
+                File.ReadAllText(yapilandirma).Contains("DpiAwareness"),
+                "App.config'de DpiAwareness anahtarı var. WinForms'un "
+                + "kendi ölçeklemesi Olcek ile çakışır; ölçekleme bu "
+                + "projede Olcek'in işi.");
         }
     }
 }
