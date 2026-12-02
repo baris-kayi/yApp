@@ -63,6 +63,17 @@ namespace yApp.Tests
             return null;
         }
 
+        // Formun private alanına erişir. Arayüz kontrolleri kodla
+        // kurulduğu için çoğu alan private; test onlara buradan bakıyor.
+        private static object Alan(Form form, string ad)
+        {
+            FieldInfo alan = form.GetType().GetField(ad,
+                BindingFlags.NonPublic | BindingFlags.Instance);
+
+            Assert.IsNotNull(alan, "'" + ad + "' alanı bulunamadı.");
+            return alan.GetValue(form);
+        }
+
         // Kontrol ağacının tamamı, kökün kendisi hariç.
         private static List<Control> Hepsi(Control kok)
         {
@@ -486,6 +497,187 @@ namespace yApp.Tests
             Assert.AreEqual(0, sessizler.Count,
                 "Sessizce kesilen etiket(ler):\n"
                 + string.Join("\n", sessizler.ToArray()));
+        }
+
+        // ── 4b) AUTOSIZE ETİKETLER: KESİLMEZ, BÜYÜR ──────────────
+
+        // AutoSize etiketin kutusu metne göre oluşuyor, yani kırpılacak
+        // bir kutu yok: uzun metin kesilmiyor, etiket büyüyüp komşusunun
+        // üstüne biniyor ya da panelin dışına taşıyor. Kirpma.MetniSigdir
+        // metnin kendisini kısaltıyor.
+        //
+        // Karşılama kullanıcının adını taşıyor ve saatin solunda duruyor.
+        // Ölçüldü (2026-12-02): "Abdurrahman Muhammeddin" ile payı 76px
+        // kalıyordu — birkaç harf daha uzun bir ad saatin üstüne binerdi.
+        [STATestMethod]
+        public void UzunKarsilamaSaatinUstuneBinmiyor()
+        {
+            string uzunAd = "Abdurrahman Muhammeddin Seyfullah Nureddin";
+            LibraryService.SaveProfile(uzunAd, "Kayı");
+            string tam = "Good day, " + uzunAd + "!";
+
+            using (MainForm form = Ac(new MainForm()))
+            {
+                Label karsilama = (Label)Bul(form, "lblHosgeldin");
+                Label saat = (Label)Alan(form, "lblSaat");
+                ToolTip ipucu = (ToolTip)Alan(form, "ipucu");
+
+                // Kurgunun geçerliliği: bu ad gerçekten taşıyor mu?
+                int tamGenislik = TextRenderer.MeasureText(
+                    tam, karsilama.Font).Width;
+                Assert.IsTrue(karsilama.Left + tamGenislik > saat.Left,
+                    "Kurgu geçersiz: bu ad kısaltmadan da sığıyor "
+                    + "(x=" + karsilama.Left + " + metin=" + tamGenislik
+                    + "px, saat=" + saat.Left + "px). Daha uzun bir ad gerek.");
+
+                Assert.AreNotEqual(tam, karsilama.Text,
+                    "Taşan karşılama kısaltılmalı.");
+                Assert.IsTrue(karsilama.Text.EndsWith("…"),
+                    "Kısaltılan metin '…' ile bitmeli: " + karsilama.Text);
+                Assert.IsTrue(karsilama.Left + karsilama.Width <= saat.Left,
+                    "Karşılama saatin üstüne biniyor.");
+                Assert.AreEqual(tam, ipucu.GetToolTip(karsilama),
+                    "Tamamı ipucunda olmalı.");
+
+                form.Close();
+            }
+        }
+
+        // Ters yön: kısa metin bozulmamalı ve gereksiz ipucu açılmamalı.
+        [STATestMethod]
+        public void KisaKarsilamaBozulmuyor()
+        {
+            LibraryService.SaveProfile("Barış", "Kayı");
+
+            using (MainForm form = Ac(new MainForm()))
+            {
+                Label karsilama = (Label)Bul(form, "lblHosgeldin");
+                ToolTip ipucu = (ToolTip)Alan(form, "ipucu");
+
+                Assert.AreEqual("Good day, Barış!", karsilama.Text,
+                    "Sığan metne dokunulmamalı.");
+                Assert.IsTrue(
+                    string.IsNullOrEmpty(ipucu.GetToolTip(karsilama)),
+                    "Sığan metne ipucu bağlanmamalı.");
+
+                form.Close();
+            }
+        }
+
+        // Aylık plan adı da AutoSize ve 520px'lik sol panelde duruyor.
+        // Ölçüldü: 79 harflik bir başlıkta payı 50px kalıyordu.
+        //
+        // Kutuyu sabitlemek yerine metin kısaltılıyor, çünkü bu etiket
+        // tıklanabilir (sağ tık menüsü) ve sabit geniş bir kutu boş alana
+        // tıklayınca da menüyü açardı.
+        [STATestMethod]
+        public void UzunAylikPlanAdiPaneliTasmiyor()
+        {
+            string uzunBaslik = "Dönem projesinin sunum slaytlarını hazırla, "
+                + "provasını yap, kaynakçayı düzenle ve danışmana gönder";
+
+            MonthlyTaskService.MonthlyTaskItem plan =
+                new MonthlyTaskService.MonthlyTaskItem();
+            plan.Title = uzunBaslik;
+            plan.Color = "#6366F1";
+            plan.Days = new List<int> { Math.Min(28, DateTime.Today.Day) };
+            plan.YearMonth = DateTime.Today.ToString("yyyy-MM", EnUs);
+            MonthlyTaskService.AddMonthlyTask(plan);
+
+            using (MonthlyView form = Ac(new MonthlyView()))
+            {
+                Panel sol = (Panel)Alan(form, "leftPanel");
+                ToolTip ipucu = (ToolTip)Alan(form, "ipucu");
+
+                Label kisaltilan = null;
+                foreach (Control c in Hepsi(sol))
+                {
+                    Label etiket = c as Label;
+                    if (etiket != null && etiket.AutoSize
+                        && etiket.Text.EndsWith("…"))
+                        kisaltilan = etiket;
+                }
+
+                Assert.IsNotNull(kisaltilan,
+                    "Uzun plan adı kısaltılmalıydı.");
+                Assert.IsTrue(
+                    kisaltilan.Left + kisaltilan.Width <= sol.Width,
+                    "Kısaltılan etiket hâlâ panelin dışına taşıyor: "
+                    + (kisaltilan.Left + kisaltilan.Width) + " > " + sol.Width);
+                Assert.AreEqual(uzunBaslik, ipucu.GetToolTip(kisaltilan),
+                    "Plan adının tamamı ipucunda olmalı.");
+
+                form.Close();
+            }
+        }
+
+        // ── 4c) ÖLÇEK DAYANIKLILIĞI ──────────────────────────────
+
+        // Yazı tipleri punto cinsinden, yerleşim sabit piksel. Yani metin
+        // büyürse (Windows ölçeği, daha uzun veri, başka bir dil) kutular
+        // aynı kalıyor. Bu test metni %150 büyütüp ciddi taşan bir etiket
+        // kalıp kalmadığına bakıyor.
+        //
+        // Pay bilerek 8px: takvim gün hücrelerinde iki haneli sayılar
+        // 3px, gün kısaltmaları 1px taşıyor. Onlara "…" koymak "13"ü
+        // "1…" yapar, yani kırpmadan daha kötü olur.
+        //
+        // İlk yazıldığında MainForm'un hafta etiketi düşüyordu: kutu
+        // 250px, %150'de metin 321px, yani 71px taşma ve ellipsis yok.
+        [STATestMethod]
+        public void OlcekBuyuyunceCiddiKirpmaKalmiyor()
+        {
+            const int pay = 8;
+            const double olcek = 1.5;
+
+            Gorev("Matematik tekrar", DateTime.Today);
+
+            List<Func<Form>> fabrikalar = new List<Func<Form>>
+            {
+                () => new MainForm(),
+                () => new MonthlyView(),
+                () => new ProfileForm(),
+                () => new AddTaskForm(DateTime.Today)
+            };
+
+            List<string> korumasizlar = new List<string>();
+
+            foreach (Func<Form> fabrika in fabrikalar)
+            {
+                using (Form form = Ac(fabrika()))
+                {
+                    foreach (Control c in Hepsi(form))
+                    {
+                        Label etiket = c as Label;
+                        if (etiket == null || !etiket.Visible) continue;
+                        if (etiket.AutoSize) continue;
+                        if (string.IsNullOrEmpty(etiket.Text)) continue;
+                        if (etiket.AutoEllipsis) continue;
+
+                        using (Font buyuk = new Font(etiket.Font.FontFamily,
+                                   (float)(etiket.Font.Size * olcek),
+                                   etiket.Font.Style))
+                        {
+                            int olcu = TextRenderer.MeasureText(
+                                etiket.Text, buyuk).Width;
+
+                            if (olcu - etiket.Width > pay)
+                                korumasizlar.Add(form.GetType().Name
+                                    + "  kutu=" + etiket.Width + "px  %150'de="
+                                    + olcu + "px  taşma="
+                                    + (olcu - etiket.Width) + "px  '"
+                                    + etiket.Text + "'");
+                        }
+                    }
+
+                    form.Close();
+                }
+                Application.DoEvents();
+            }
+
+            Assert.AreEqual(0, korumasizlar.Count,
+                "Ölçek büyüyünce ciddi kırpılacak, korumasız etiket(ler):\n"
+                + string.Join("\n", korumasizlar.ToArray()));
         }
 
         // ── 5) İPUCU KAYITLARI BİRİKMİYOR ────────────────────────

@@ -12,10 +12,16 @@ gidilir, "This Week" düğmesi bugüne döndürür. Tekrarlayan görev seçilen
 hafta günlerinde, başlangıç tarihinden itibaren ve varsa bitiş tarihine
 kadar görünür.
 
-Gün kolonu dar olduğu için uzun görev başlığı "…" ile kırpılır; tamamı
-imleci üstünde bekleterek okunur. Kırpılmayan başlığa ipucu bağlanmaz.
-Aynısı profil adı ve kütüphane kartlarındaki kitap/film adları için de
-geçerli (`Helpers/Kirpma.cs`).
+Kutusuna sığmayan metin hiçbir yerde sessizce kesilmez: "…" ile kırpılır
+ve tamamı imleci üstünde bekleterek okunur. Kırpılmayan metne ipucu
+bağlanmaz. Kapsadığı yerler: görev başlığı ve açıklaması, arama sonucu
+başlığı, hafta aralığı etiketi, başlıktaki karşılama (kullanıcının adını
+taşıyor), aylık plan adları, profil adı, kütüphane kartlarındaki
+kitap/film adları.
+
+`AutoSize` etiketlerde kutu metne göre oluştuğu için kırpılacak bir kutu
+yoktur — onlar kesilmez, büyüyüp komşusunun üstüne biner. Orada metnin
+kendisi kısaltılır (`Helpers/Kirpma.cs`).
 
 Sağ üstte haftanın ilerlemesi ("3 of 8 done") ve her gün başlığında o günün
 sayacı durur. Soldaki **FIND** kutusuna yazıldığında hafta yerine tüm

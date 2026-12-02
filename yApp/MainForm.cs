@@ -49,6 +49,10 @@ namespace yApp.Forms
         // ToolTip bir bileşen, her etiket için yenisini kurmak gereksiz.
         private readonly ToolTip ipucu = new ToolTip();
 
+        // Karşılamanın kırpılmamış hali; kullanılabilir genişlik
+        // değiştiğinde yeniden sığdırmak için saklanıyor.
+        private string karsilamaTamMetni = "Good day!";
+
         public MainForm()
         {
             InitializeComponent();
@@ -358,6 +362,9 @@ namespace yApp.Forms
             btnAdd.Location = new Point(genislik - 150, 15);
             btnMonth.Location = new Point(genislik - 312, 15);
             lblSaat.Location = new Point(genislik - 425, 18);
+
+            // Kullanılabilir genişlik değişti; karşılama yeniden sığsın.
+            KarsilamayiSigdir();
         }
 
         private void BuildWeekView(CultureInfo enUs)
@@ -541,6 +548,10 @@ namespace yApp.Forms
             lblHafta.Size = new Size(etiketGenisligi, 30);
             lblHafta.Location = new Point(grupX + 38, 3);
             lblHafta.TextAlign = ContentAlignment.MiddleCenter;
+            // Kutu 250px. Bu etiket bir kez zaten kırpılmıştı (metin
+            // 215px'ti, kutu 210px) ve Windows ölçeği %150 olsa metin
+            // 321px'e çıkıp 71px taşıyor. Taşarsa "…" göstersin.
+            Kirpma.Isaretle(ipucu, lblHafta, lblHafta.Text);
             NavEkle(lblHafta);
 
             Button btnSonraki = HaftaOkButonu("›",
@@ -997,10 +1008,30 @@ namespace yApp.Forms
 
             string isim = profil == null ? "" : profil[0].Trim();
 
-            if (string.IsNullOrEmpty(isim))
-                lblHosgeldin.Text = "Good day!";
-            else
-                lblHosgeldin.Text = "Good day, " + isim + "!";
+            karsilamaTamMetni = string.IsNullOrEmpty(isim)
+                ? "Good day!"
+                : "Good day, " + isim + "!";
+
+            KarsilamayiSigdir();
+        }
+
+        // Karşılama kullanıcının adını taşıyor ve AutoSize: uzun bir adda
+        // büyüyüp saatin üstüne biner. Ölçüldü — "Abdurrahman Muhammeddin"
+        // ile sağ kenarı 299px, saat 375px'te başlıyor; yani payı 76px.
+        //
+        // Hem metin hem de kullanılabilir genişlik değişebildiği için
+        // (ad güncellenince, pencere boyutlanınca) iki yerden de buraya
+        // geliniyor.
+        private void KarsilamayiSigdir()
+        {
+            if (lblHosgeldin == null || headerPanel == null) return;
+
+            // Saat genislik-425'te başlıyor; etiket x=10'da duruyor.
+            // Aralarında 12px nefes bırakılıyor.
+            int kullanilabilir = headerPanel.Width - 425 - 10 - 12;
+
+            Kirpma.MetniSigdir(ipucu, lblHosgeldin,
+                karsilamaTamMetni, kullanilabilir);
         }
 
         private void BtnAdd_Click(object sender, EventArgs e)

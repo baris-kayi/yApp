@@ -21,6 +21,40 @@ namespace yApp.Helpers
                 ipucu.SetToolTip(etiket, tamMetin);
         }
 
+        // AutoSize etiketler için. Onlarda kutu metne göre oluştuğu için
+        // kırpılacak bir kutu yok: etiket kesilmez, BÜYÜR. Hata türü de
+        // farklı — komşusunun üstüne biner ya da panelin dışına taşar.
+        //
+        // Çözüm kutuyu sabitlemek değil, metnin kendisini kısaltmak.
+        // Böylece etiketin kutusu daralmış metne yapışık kalıyor; bu
+        // önemli, çünkü bu etiketlerden biri (aylık plan adı) tıklanabilir
+        // ve sabit geniş bir kutu boş alana tıklayınca da menüyü açardı.
+        //
+        // enFazlaGenislik 0 ya da negatifse ölçü henüz bilinmiyor
+        // demektir (pencere daha yerleşmemiş); metin olduğu gibi kalır.
+        public static void MetniSigdir(ToolTip ipucu, Label etiket,
+            string tamMetin, int enFazlaGenislik)
+        {
+            etiket.Text = tamMetin;
+            ipucu.SetToolTip(etiket, null);
+
+            if (string.IsNullOrEmpty(tamMetin) || enFazlaGenislik <= 0) return;
+
+            if (TextRenderer.MeasureText(tamMetin, etiket.Font).Width
+                    <= enFazlaGenislik)
+                return;
+
+            string kisa = tamMetin;
+
+            while (kisa.Length > 1
+                   && TextRenderer.MeasureText(kisa + "…", etiket.Font).Width
+                          > enFazlaGenislik)
+                kisa = kisa.Substring(0, kisa.Length - 1);
+
+            etiket.Text = kisa + "…";
+            ipucu.SetToolTip(etiket, tamMetin);
+        }
+
         // Kabın çocuklarını atarak temizler ve onlara bağlı ipucu
         // kayıtlarını bırakır.
         //

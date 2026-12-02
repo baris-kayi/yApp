@@ -41,6 +41,9 @@ namespace yApp.Forms
         private List<MonthlyTaskItem> aylikGorevler = new List<MonthlyTaskItem>();
         private List<GoalService.GoalItem> aylikHedefler;   // null: okunamadı
 
+        // Kırpılan plan adlarının tamamını gösteren ipucu. Tek örnek.
+        private readonly ToolTip ipucu = new ToolTip();
+
         public MonthlyView()
         {
             InitializeComponent();
@@ -61,6 +64,8 @@ namespace yApp.Forms
 
                 if (cevap == DialogResult.No) e.Cancel = true;
             };
+
+            this.FormClosed += (s, e) => ipucu.Dispose();
         }
 
         // Gösterilen ayın görevlerini ve hedeflerini okur. Paneller çizilmeden
@@ -115,7 +120,7 @@ namespace yApp.Forms
 
             BuildLeftPanel();
 
-            rightPanel.Controls.Clear();
+            Kirpma.Temizle(ipucu, rightPanel);
             BuildRightPanel();
         }
 
@@ -160,7 +165,7 @@ namespace yApp.Forms
 
         private void BuildLeftPanel()
         {
-            leftPanel.Controls.Clear();
+            Kirpma.Temizle(ipucu, leftPanel);
             DateTime bugun = DateTime.Today;
             DateTime gosterilen = new DateTime(gosterilenAy.Year, gosterilenAy.Month, 1);
             string yearMonth = gosterilen.ToString("yyyy-MM", CultureInfo.InvariantCulture);
@@ -352,12 +357,20 @@ namespace yApp.Forms
                 leftPanel.Controls.Add(noktaAciklama);
 
                 Label lblGorevAdi = new Label();
-                lblGorevAdi.Text = gorev.Title;
                 lblGorevAdi.Font = Yazi.Kucuk;
                 lblGorevAdi.ForeColor = Theme.MonthlyInk;
                 lblGorevAdi.Location = new Point(33, aciklamaY);
                 lblGorevAdi.AutoSize = true;
                 lblGorevAdi.Cursor = Cursors.Hand;
+
+                // AutoSize olduğu için uzun başlık kesilmiyor, büyüyüp
+                // panelin dışına taşıyor. Ölçüldü: 79 harflik bir başlıkta
+                // sağ kenar 470px, panel 520px — payı 50px. Kutuyu
+                // sabitlemek yerine metin kısaltılıyor; etiket tıklanabilir
+                // (sağ tık menüsü) ve sabit geniş bir kutu boş alana
+                // tıklayınca da menüyü açardı.
+                Kirpma.MetniSigdir(ipucu, lblGorevAdi, gorev.Title,
+                    leftPanel.Width - 33 - 12);
 
                 ContextMenuStrip menu = new ContextMenuStrip();
 
