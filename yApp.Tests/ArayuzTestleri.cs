@@ -43,6 +43,14 @@ namespace yApp.Tests
             DatabaseManager.InitializeDatabase();
         }
 
+        // Ölçek katsayısı paylaşılan statik; sızarsa buradaki bütün
+        // yerleşim testlerini bozar.
+        [TestCleanup]
+        public void OlcegiSifirla()
+        {
+            Olcek.KatsayiSifirla();
+        }
+
         // ── YARDIMCILAR ──────────────────────────────────────────
 
         private static T Ac<T>(T form) where T : Form
@@ -500,6 +508,95 @@ namespace yApp.Tests
             Assert.AreEqual(0, sessizler.Count,
                 "Sessizce kesilen etiket(ler):\n"
                 + string.Join("\n", sessizler.ToArray()));
+        }
+
+        // ── 4a) MAINFORM ÖLÇEKLE BÜYÜYOR ─────────────────────────
+
+        // 2. adımın sınavı: MainForm'un koordinatları artık Olcek.P'den
+        // geçiyor mu?
+        //
+        // Katsayı 1,0'da Olcek.P(x) == x olduğu için piksel
+        // karşılaştırması bunu yakalayamaz — ölçekli ölçmek gerek.
+        //
+        // Buradaki ölçüler kartın ve etiketin kendi sabitlerinden
+        // geliyor, pencerenin ekrana sığmasına bağlı değil; o yüzden
+        // katsayı 1,5 güvenle kullanılabiliyor. (Pencere 1,5'te
+        // kırpılıyor, ama kart düğmesinin boyutu bundan etkilenmiyor.)
+        [STATestMethod]
+        public void MainFormOlculeriOlcekleBuyuyor()
+        {
+            Olcek.KatsayiAyarla(1.5);
+
+            // Kurgunun geçerliliği: katsayı gerçekten uygulanıyor mu?
+            Assert.AreNotEqual(28, Olcek.P(28),
+                "Kurgu geçersiz: katsayı 1,5'te ölçek çalışmıyor.");
+
+            Gorev("Ölçek denemesi", DateTime.Today);
+
+            using (MainForm form = Ac(new MainForm()))
+            {
+                // Görev kartındaki üç düğme: Olcek.P(new Size(28, 24))
+                List<Button> dugmeler = new List<Button>();
+                foreach (Control c in Hepsi(form))
+                {
+                    Button btn = c as Button;
+                    if (btn == null) continue;
+                    if (btn.Text == "✎" || btn.Text == "✔" || btn.Text == "✕")
+                        dugmeler.Add(btn);
+                }
+
+                Assert.AreEqual(3, dugmeler.Count,
+                    "Görev kartında üç düğme beklenir.");
+
+                foreach (Button btn in dugmeler)
+                    Assert.AreEqual(Olcek.P(new Size(28, 24)), btn.Size,
+                        btn.Text + " düğmesi ölçekten geçmiyor.");
+
+                // Görev kartı yüksekliği ve sol şeridi
+                Control kart = dugmeler[0].Parent;
+                Assert.AreEqual(Olcek.P(80), kart.Height,
+                    "Kart yüksekliği ölçekten geçmiyor.");
+
+                // Hafta etiketi: etiketGenisligi = Olcek.P(250)
+                Label hafta = (Label)Bul(form, "lblHafta");
+                Assert.AreEqual(Olcek.P(250), hafta.Width,
+                    "Hafta etiketinin kutusu ölçekten geçmiyor.");
+                Assert.AreEqual(Olcek.P(30), hafta.Height,
+                    "Hafta etiketinin yüksekliği ölçekten geçmiyor.");
+
+                form.Close();
+            }
+        }
+
+        // Ters yön: katsayı 1,0'da bugünkü ölçüler birebir korunmalı.
+        // Bu, 335 koordinatın çevrilmesinin görünümü değiştirmediğinin
+        // teste bağlı garantisi.
+        [STATestMethod]
+        public void KatsayiBirdeMainFormOlculeriDegismiyor()
+        {
+            Olcek.KatsayiAyarla(1.0);
+
+            Gorev("Ölçek denemesi", DateTime.Today);
+
+            using (MainForm form = Ac(new MainForm()))
+            {
+                foreach (Control c in Hepsi(form))
+                {
+                    Button btn = c as Button;
+                    if (btn == null) continue;
+                    if (btn.Text != "✎" && btn.Text != "✔" && btn.Text != "✕")
+                        continue;
+
+                    Assert.AreEqual(new Size(28, 24), btn.Size,
+                        "Katsayı 1,0'da düğme 28x24 kalmalı.");
+                }
+
+                Label hafta = (Label)Bul(form, "lblHafta");
+                Assert.AreEqual(250, hafta.Width,
+                    "Katsayı 1,0'da hafta etiketi 250px kalmalı.");
+
+                form.Close();
+            }
         }
 
         // ── 4b) AUTOSIZE ETİKETLER: KESİLMEZ, BÜYÜR ──────────────

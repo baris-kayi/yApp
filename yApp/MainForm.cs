@@ -121,8 +121,8 @@ namespace yApp.Forms
 
             // ── HEADER ŞERİDİ (daraltılmış, sağa dayalı) ──
             headerPanel = new Panel();
-            headerPanel.Size = new Size(800, 80);
-            headerPanel.Location = new Point(455, 5);
+            headerPanel.Size = Olcek.P(new Size(800, 80));
+            headerPanel.Location = Olcek.P(new Point(455, 5));
             headerPanel.BackColor = Theme.Header;
             headerContainer.Controls.Add(headerPanel);
 
@@ -130,8 +130,8 @@ namespace yApp.Forms
             try
             {
                 PictureBox pbLogo = new PictureBox();
-                pbLogo.Size = new Size(120, 90);
-                pbLogo.Location = new Point(2,0);
+                pbLogo.Size = Olcek.P(new Size(120, 90));
+                pbLogo.Location = Olcek.P(new Point(2, 0));
                 pbLogo.SizeMode = PictureBoxSizeMode.Zoom;
                 pbLogo.BackColor = Color.Transparent;
                 pbLogo.Image = Image.FromFile(
@@ -160,8 +160,8 @@ namespace yApp.Forms
         private void BuildContentCerceve()
         {
             navPanel = new Panel();
-            navPanel.Location = new Point(10, 8);
-            navPanel.Size = new Size(contentPanel.Width - 30, 36);
+            navPanel.Location = Olcek.P(new Point(10, 8));
+            navPanel.Size = new Size(contentPanel.Width - Olcek.P(30), Olcek.P(36));
             navPanel.BackColor = Theme.Background;
             navPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left
                 | AnchorStyles.Right;
@@ -171,14 +171,14 @@ namespace yApp.Forms
             lblAra.Text = "FIND";
             lblAra.Font = Yazi.Etiket;
             lblAra.ForeColor = Theme.SubText;
-            lblAra.Location = new Point(0, 12);
+            lblAra.Location = Olcek.P(new Point(0, 12));
             lblAra.AutoSize = true;
             navPanel.Controls.Add(lblAra);
 
             txtArama = new TextBox();
             txtArama.Font = Yazi.Govde;
-            txtArama.Location = new Point(34, 6);
-            txtArama.Size = new Size(170, 22);
+            txtArama.Location = Olcek.P(new Point(34, 6));
+            txtArama.Size = Olcek.P(new Size(170, 22));
             txtArama.BorderStyle = BorderStyle.None;
             txtArama.BackColor = Theme.Background;
             txtArama.ForeColor = Theme.Text;
@@ -197,15 +197,15 @@ namespace yApp.Forms
             navPanel.Controls.Add(txtArama);
 
             Panel aramaCizgi = new Panel();
-            aramaCizgi.Location = new Point(34, 28);
-            aramaCizgi.Size = new Size(170, 1);
+            aramaCizgi.Location = Olcek.P(new Point(34, 28));
+            aramaCizgi.Size = Olcek.P(new Size(170, 1));
             aramaCizgi.BackColor = Theme.Accent;
             navPanel.Controls.Add(aramaCizgi);
 
             bodyPanel = new Panel();
-            bodyPanel.Location = new Point(0, 52);
+            bodyPanel.Location = Olcek.P(new Point(0, 52));
             bodyPanel.Size = new Size(contentPanel.Width,
-                contentPanel.Height - 52);
+                contentPanel.Height - Olcek.P(52));
             bodyPanel.BackColor = Theme.Background;
             bodyPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left
                 | AnchorStyles.Right | AnchorStyles.Bottom;
@@ -264,7 +264,7 @@ namespace yApp.Forms
             lblSaat.Font = Yazi.Saat;
             lblSaat.ForeColor = Color.White;
             lblSaat.AutoSize = true;
-            //lblSaat.Location = new Point(15, 18);
+            //lblSaat.Location = Olcek.P(new Point(15, 18));
             headerPanel.Controls.Add(lblSaat);
 
             // ── AY BUTONU ────────────────────────────
@@ -273,7 +273,7 @@ namespace yApp.Forms
             btnMonth.Text = DateTime.Now.ToString("MMMM yyyy",
                 Kultur.Arayuz).ToUpper();
             btnMonth.Font = Yazi.GovdeKalin;
-            btnMonth.Size = new Size(150, 36);
+            btnMonth.Size = Olcek.P(new Size(150, 36));
             btnMonth.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnMonth.FlatStyle = FlatStyle.Flat;
             btnMonth.FlatAppearance.BorderSize = 1;
@@ -289,7 +289,7 @@ namespace yApp.Forms
             btnAdd.Name = "btnAdd";
             btnAdd.Text = "+ Add Task";
             btnAdd.Font = Yazi.GovdeKalin;
-            btnAdd.Size = new Size(120, 36);
+            btnAdd.Size = Olcek.P(new Size(120, 36));
             btnAdd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.FlatAppearance.BorderSize = 0;
@@ -304,7 +304,7 @@ namespace yApp.Forms
             btnProfil.Name = "btnProfil";
             btnProfil.Text = "👤";
             btnProfil.Font = Yazi.ProfilSimge;
-            btnProfil.Size = new Size(45, 45);
+            btnProfil.Size = Olcek.P(new Size(45, 45));
             // Sol taraftaki bir düğme; sağa yaslı olsaydı pencere
             // daraldığında sola kayıp ekran dışında kalırdı.
             btnProfil.Anchor = AnchorStyles.Top | AnchorStyles.Left;
@@ -324,10 +324,10 @@ namespace yApp.Forms
             lblHosgeldin.Font = Yazi.Selamlama;
             lblHosgeldin.ForeColor = Color.White;
             lblHosgeldin.AutoSize = true;
-            lblHosgeldin.Location = new Point(10, 20);  
+            lblHosgeldin.Location = Olcek.P(new Point(10, 20));  
             headerPanel.Controls.Add(lblHosgeldin);  
 
-            btnProfil.Location = new Point(140, 24);
+            btnProfil.Location = Olcek.P(new Point(140, 24));
 
             this.Shown += (s, e) =>
             {
@@ -347,21 +347,21 @@ namespace yApp.Forms
         {
             if (headerPanel == null || btnAdd == null) return;
 
-            int sagBosluk = 29;
-            int enSol = 190;
-            int istenen = 800;
+            int sagBosluk = Olcek.P(29);
+            int enSol = Olcek.P(190);
+            int istenen = Olcek.P(800);
 
             int sag = headerContainer.Width - sagBosluk;
             int sol = Math.Max(enSol, sag - istenen);
-            int genislik = Math.Max(120, sag - sol);
+            int genislik = Math.Max(Olcek.P(120), sag - sol);
 
-            headerPanel.Location = new Point(sol, 5);
-            headerPanel.Size = new Size(genislik, 80);
+            headerPanel.Location = new Point(sol, Olcek.P(5));
+            headerPanel.Size = new Size(genislik, Olcek.P(80));
 
             // Sağdan sola 12/16 piksellik boşluklarla.
-            btnAdd.Location = new Point(genislik - 150, 15);
-            btnMonth.Location = new Point(genislik - 312, 15);
-            lblSaat.Location = new Point(genislik - 425, 18);
+            btnAdd.Location = new Point(genislik - Olcek.P(150), Olcek.P(15));
+            btnMonth.Location = new Point(genislik - Olcek.P(312), Olcek.P(15));
+            lblSaat.Location = new Point(genislik - Olcek.P(425), Olcek.P(18));
 
             // Kullanılabilir genişlik değişti; karşılama yeniden sığsın.
             KarsilamayiSigdir();
@@ -375,7 +375,7 @@ namespace yApp.Forms
             string[] gunIsimleri = { "Monday", "Tuesday", "Wednesday",
                 "Thursday", "Friday", "Saturday", "Sunday" };
 
-            int kolonGenisligi = (bodyPanel.Width - 30) / 7;
+            int kolonGenisligi = (bodyPanel.Width - Olcek.P(30)) / 7;
 
             // Yedi günün görevleri tek blokta okunur. Gün gün okunsaydı
             // veritabanı okunamadığında kullanıcı yedi ayrı hata penceresiyle
@@ -420,9 +420,9 @@ namespace yApp.Forms
 
                 // ── GÜN KOLONU ──────────────────────────
                 Panel gunPanel = new Panel();
-                gunPanel.Location = new Point(i * kolonGenisligi + 10, 0);
-                gunPanel.Size = new Size(kolonGenisligi - 5,
-                    bodyPanel.Height - 20);
+                gunPanel.Location = new Point(i * kolonGenisligi + Olcek.P(10), 0);
+                gunPanel.Size = new Size(kolonGenisligi - Olcek.P(5),
+                    bodyPanel.Height - Olcek.P(20));
                 gunPanel.BackColor = bugunMu
                     ? Theme.TodayColumn
                     : Color.White;
@@ -455,7 +455,7 @@ namespace yApp.Forms
                 lblGunAdi.ForeColor = bugunMu
                     ? Color.White
                     : Theme.TaskSubText;
-                lblGunAdi.Location = new Point(8, 8);
+                lblGunAdi.Location = Olcek.P(new Point(8, 8));
                 lblGunAdi.AutoSize = true;
                 baslikPanel.Controls.Add(lblGunAdi);
 
@@ -466,7 +466,7 @@ namespace yApp.Forms
                 lblTarih.ForeColor = bugunMu
                     ? Color.White
                     : Theme.DayHeaderText;
-                lblTarih.Location = new Point(8, 26);
+                lblTarih.Location = Olcek.P(new Point(8, 26));
                 lblTarih.AutoSize = true;
                 baslikPanel.Controls.Add(lblTarih);
 
@@ -479,7 +479,7 @@ namespace yApp.Forms
                     lblBugun.ForeColor = Color.White;
                     lblBugun.BackColor = Theme.TodayBadge;
                     lblBugun.AutoSize = true;
-                    lblBugun.Location = new Point(kolonGenisligi - 70, 8);
+                    lblBugun.Location = new Point(kolonGenisligi - Olcek.P(70), Olcek.P(8));
                     lblBugun.Padding = new Padding(4, 2, 4, 2);
                     baslikPanel.Controls.Add(lblBugun);
                 }
@@ -494,30 +494,30 @@ namespace yApp.Forms
                     lblSayac.ForeColor = bugunMu
                         ? Color.White
                         : Theme.DayHeaderText;
-                    lblSayac.Size = new Size(60, 16);
-                    lblSayac.Location = new Point(gunPanel.Width - 66, 36);
+                    lblSayac.Size = Olcek.P(new Size(60, 16));
+                    lblSayac.Location = new Point(gunPanel.Width - Olcek.P(66), Olcek.P(36));
                     lblSayac.TextAlign = ContentAlignment.MiddleRight;
                     baslikPanel.Controls.Add(lblSayac);
                 }
 
                 // ── GÖREVLER PANELİ ──────────────────────
                 Panel gorevlerPanel = new Panel();
-                gorevlerPanel.Location = new Point(0, 65);
-                gorevlerPanel.Size = new Size(gunPanel.Width, gunPanel.Height - 65);
+                gorevlerPanel.Location = Olcek.P(new Point(0, 65));
+                gorevlerPanel.Size = new Size(gunPanel.Width, gunPanel.Height - Olcek.P(65));
                 gorevlerPanel.AutoScroll = true;
                 gorevlerPanel.BackColor = Color.Transparent;
                 gunPanel.Controls.Add(gorevlerPanel);
 
                 // Görevleri yükle
                 List<yappItem> gorevler = gunlukGorevler[i];
-                int gorevY = 8;
+                int gorevY = Olcek.P(8);
 
                 foreach (yappItem gorev in gorevler)
                 {
                     Panel gorevKart = CreateDayTaskCard(gorev, gun, kolonGenisligi - 20);
-                    gorevKart.Location = new Point(5, gorevY);
+                    gorevKart.Location = new Point(Olcek.P(5), gorevY);
                     gorevlerPanel.Controls.Add(gorevKart);
-                    gorevY += gorevKart.Height + 8;
+                    gorevY += gorevKart.Height + Olcek.P(8);
                 }
             }
         }
@@ -532,8 +532,9 @@ namespace yApp.Forms
         {
             // Metin en uzun halinde 215px ("29 Dec - 04 Jan 2027",
             // Georgia 13 Bold); kutu 210px'ti ve her hafta satir atliyordu.
-            int etiketGenisligi = 250;
-            int grupGenisligi = 32 + 6 + etiketGenisligi + 6 + 32;
+            int etiketGenisligi = Olcek.P(250);
+            int grupGenisligi = Olcek.P(32 + 6) + etiketGenisligi
+                + Olcek.P(6 + 32);
             int grupX = (navPanel.Width - grupGenisligi) / 2;
 
             Button btnOnceki = HaftaOkButonu("‹", grupX);
@@ -545,8 +546,8 @@ namespace yApp.Forms
                 + haftaBaslangic.AddDays(6).ToString("dd MMM yyyy", kultur);
             lblHafta.Font = Yazi.Tarih;
             lblHafta.ForeColor = Theme.Text;
-            lblHafta.Size = new Size(etiketGenisligi, 30);
-            lblHafta.Location = new Point(grupX + 38, 3);
+            lblHafta.Size = new Size(etiketGenisligi, Olcek.P(30));
+            lblHafta.Location = new Point(grupX + Olcek.P(38), Olcek.P(3));
             lblHafta.TextAlign = ContentAlignment.MiddleCenter;
             // Kutu 250px. Bu etiket bir kez zaten kırpılmıştı (metin
             // 215px'ti, kutu 210px) ve Windows ölçeği %150 olsa metin
@@ -566,8 +567,8 @@ namespace yApp.Forms
             Button btnBuHafta = new Button();
             btnBuHafta.Text = "This Week";
             btnBuHafta.Font = Yazi.KucukKalin;
-            btnBuHafta.Size = new Size(100, 30);
-            btnBuHafta.Location = new Point(grupX + grupGenisligi + 14, 3);
+            btnBuHafta.Size = Olcek.P(new Size(100, 30));
+            btnBuHafta.Location = new Point(grupX + grupGenisligi + Olcek.P(14), Olcek.P(3));
             btnBuHafta.FlatStyle = FlatStyle.Flat;
             btnBuHafta.FlatAppearance.BorderSize = 0;
             btnBuHafta.BackColor = Theme.Accent;
@@ -588,23 +589,23 @@ namespace yApp.Forms
             // Görev yoksa gösterilecek bir ilerleme de yok.
             if (toplam == 0) return;
 
-            int genislik = 160;
+            int genislik = Olcek.P(160);
             int x = navPanel.Width - genislik;
 
             Label lblSayi = new Label();
             lblSayi.Text = biten + " of " + toplam + " done";
             lblSayi.Font = Yazi.Mikro;
             lblSayi.ForeColor = Theme.SubText;
-            lblSayi.Size = new Size(genislik, 14);
-            lblSayi.Location = new Point(x, 3);
+            lblSayi.Size = new Size(genislik, Olcek.P(14));
+            lblSayi.Location = new Point(x, Olcek.P(3));
             lblSayi.TextAlign = ContentAlignment.MiddleRight;
             // Pencere daralınca sağ kenarı takip etsin.
             lblSayi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             NavEkle(lblSayi);
 
             Panel yuva = new Panel();
-            yuva.Size = new Size(genislik, 6);
-            yuva.Location = new Point(x, 21);
+            yuva.Size = new Size(genislik, Olcek.P(6));
+            yuva.Location = new Point(x, Olcek.P(21));
             yuva.BackColor = Theme.Card;
             yuva.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             NavEkle(yuva);
@@ -612,13 +613,13 @@ namespace yApp.Forms
             // Bir görev bile bitmişse çubuk görünsün diye en az 2 piksel.
             int dolu = biten == 0
                 ? 0
-                : Math.Max(2, genislik * biten / toplam);
+                : Math.Max(Olcek.P(2), genislik * biten / toplam);
 
             if (dolu > 0)
             {
                 Panel doluParca = new Panel();
-                doluParca.Size = new Size(dolu, 6);
-                doluParca.Location = new Point(0, 0);
+                doluParca.Size = new Size(dolu, Olcek.P(6));
+                doluParca.Location = Olcek.P(new Point(0, 0));
                 doluParca.BackColor = biten == toplam
                     ? Theme.Accent
                     : Theme.TaskAccent;
@@ -631,8 +632,8 @@ namespace yApp.Forms
             Button btn = new Button();
             btn.Text = yazi;
             btn.Font = Yazi.Simge;
-            btn.Size = new Size(32, 30);
-            btn.Location = new Point(x, 3);
+            btn.Size = Olcek.P(new Size(32, 30));
+            btn.Location = new Point(x, Olcek.P(3));
             btn.FlatStyle = FlatStyle.Flat;
             btn.FlatAppearance.BorderSize = 0;
             btn.BackColor = Theme.Card;
@@ -662,13 +663,13 @@ namespace yApp.Forms
                   + terim + "\"";
             lblOzet.Font = Yazi.TarihOrta;
             lblOzet.ForeColor = Theme.Text;
-            lblOzet.Location = new Point(12, 4);
+            lblOzet.Location = Olcek.P(new Point(12, 4));
             lblOzet.AutoSize = true;
             bodyPanel.Controls.Add(lblOzet);
 
             Panel liste = new Panel();
-            liste.Location = new Point(10, 36);
-            liste.Size = new Size(bodyPanel.Width - 20, bodyPanel.Height - 56);
+            liste.Location = Olcek.P(new Point(10, 36));
+            liste.Size = new Size(bodyPanel.Width - Olcek.P(20), bodyPanel.Height - Olcek.P(56));
             liste.AutoScroll = true;
             liste.BackColor = Theme.Background;
             bodyPanel.Controls.Add(liste);
@@ -679,14 +680,14 @@ namespace yApp.Forms
                 Panel satir = AramaSatiri(gorev, kultur, liste.Width - 30);
                 satir.Location = new Point(0, y);
                 liste.Controls.Add(satir);
-                y += satir.Height + 6;
+                y += satir.Height + Olcek.P(6);
             }
         }
 
         private Panel AramaSatiri(yappItem gorev, CultureInfo kultur, int genislik)
         {
             Panel kart = new Panel();
-            kart.Size = new Size(genislik, 56);
+            kart.Size = new Size(genislik, Olcek.P(56));
             kart.BackColor = Color.White;
 
             kart.Paint += (s, e) =>
@@ -697,8 +698,8 @@ namespace yApp.Forms
             };
 
             Panel serit = new Panel();
-            serit.Size = new Size(4, 56);
-            serit.Location = new Point(0, 0);
+            serit.Size = Olcek.P(new Size(4, 56));
+            serit.Location = Olcek.P(new Point(0, 0));
             serit.BackColor = gorev.IsRecurring
                 ? Theme.Accent
                 : Theme.TaskAccent;
@@ -708,8 +709,8 @@ namespace yApp.Forms
             lblBaslik.Text = gorev.Title;
             lblBaslik.Font = Yazi.GovdeKalin;
             lblBaslik.ForeColor = Theme.Text;
-            lblBaslik.Location = new Point(14, 8);
-            lblBaslik.Size = new Size(genislik - 380, 20);
+            lblBaslik.Location = Olcek.P(new Point(14, 8));
+            lblBaslik.Size = new Size(genislik - Olcek.P(380), Olcek.P(20));
             Kirpma.Isaretle(ipucu, lblBaslik, gorev.Title);
             kart.Controls.Add(lblBaslik);
 
@@ -719,8 +720,8 @@ namespace yApp.Forms
                 lblAciklama.Text = gorev.Description;
                 lblAciklama.Font = Yazi.Kucuk;
                 lblAciklama.ForeColor = Theme.TaskSubText;
-                lblAciklama.Location = new Point(14, 30);
-                lblAciklama.Size = new Size(genislik - 380, 18);
+                lblAciklama.Location = Olcek.P(new Point(14, 30));
+                lblAciklama.Size = new Size(genislik - Olcek.P(380), Olcek.P(18));
                 kart.Controls.Add(lblAciklama);
             }
 
@@ -728,16 +729,16 @@ namespace yApp.Forms
             lblNe.Text = NeZaman(gorev, kultur);
             lblNe.Font = Yazi.Kucuk;
             lblNe.ForeColor = Theme.SubText;
-            lblNe.Size = new Size(260, 20);
-            lblNe.Location = new Point(genislik - 365, 18);
+            lblNe.Size = Olcek.P(new Size(260, 20));
+            lblNe.Location = new Point(genislik - Olcek.P(365), Olcek.P(18));
             lblNe.TextAlign = ContentAlignment.MiddleRight;
             kart.Controls.Add(lblNe);
 
             Button btnGit = new Button();
             btnGit.Text = "Go to week";
             btnGit.Font = Yazi.Etiket;
-            btnGit.Size = new Size(80, 26);
-            btnGit.Location = new Point(genislik - 95, 15);
+            btnGit.Size = Olcek.P(new Size(80, 26));
+            btnGit.Location = new Point(genislik - Olcek.P(95), Olcek.P(15));
             btnGit.FlatStyle = FlatStyle.Flat;
             btnGit.FlatAppearance.BorderSize = 0;
             btnGit.BackColor = Theme.Accent;
@@ -832,7 +833,7 @@ namespace yApp.Forms
                 : Theme.TaskAccent;
 
             Panel kart = new Panel();
-            kart.Size = new Size(genislik, 80);
+            kart.Size = new Size(genislik, Olcek.P(80));
             kart.BackColor = cardBg;
             kart.Margin = new Padding(4);
 
@@ -846,8 +847,8 @@ namespace yApp.Forms
 
             // Sol renkli şerit
             Panel solSerit = new Panel();
-            solSerit.Size = new Size(4, 80);
-            solSerit.Location = new Point(0, 0);
+            solSerit.Size = Olcek.P(new Size(4, 80));
+            solSerit.Location = Olcek.P(new Point(0, 0));
             solSerit.BackColor = gorev.IsCompleted
                 ? Theme.DoneAccent
                 : Theme.TaskAccent;
@@ -858,8 +859,8 @@ namespace yApp.Forms
             lblBaslik.Text = gorev.Title;
             lblBaslik.Font = gorev.IsCompleted ? Yazi.GovdeCizili : Yazi.Govde;
             lblBaslik.ForeColor = textColor;
-            lblBaslik.Location = new Point(14, 8);
-            lblBaslik.Size = new Size(genislik - 24, 20);
+            lblBaslik.Location = Olcek.P(new Point(14, 8));
+            lblBaslik.Size = new Size(genislik - Olcek.P(24), Olcek.P(20));
             Kirpma.Isaretle(ipucu, lblBaslik, gorev.Title);
             kart.Controls.Add(lblBaslik);
 
@@ -870,8 +871,8 @@ namespace yApp.Forms
                 lblDesc.Text = gorev.Description;
                 lblDesc.Font = Yazi.Kucuk;
                 lblDesc.ForeColor = Theme.TaskSubText;
-                lblDesc.Location = new Point(14, 29);
-                lblDesc.Size = new Size(genislik - 24, 16);
+                lblDesc.Location = Olcek.P(new Point(14, 29));
+                lblDesc.Size = new Size(genislik - Olcek.P(24), Olcek.P(16));
                 Kirpma.Isaretle(ipucu, lblDesc, gorev.Description);
                 kart.Controls.Add(lblDesc);
             }
@@ -879,15 +880,15 @@ namespace yApp.Forms
             // Üç düğme kartın sağ kenarına yaslanır: kolon genişliği
             // değiştiğinde dışarı taşmasınlar. 28x24, aralarında 4px —
             // önceki 25x20 rahat tıklama hedefinin altındaydı.
-            int dugmeY = 50;
-            int dugmeAdim = 32;
+            int dugmeY = Olcek.P(50);
+            int dugmeAdim = Olcek.P(32);
             int dugmeSag = genislik - dugmeAdim;
 
             // Düzenle butonu
             Button btnDuzenle = new Button();
             btnDuzenle.Text = "✎";
             btnDuzenle.Font = Yazi.KucukKalin;
-            btnDuzenle.Size = new Size(28, 24);
+            btnDuzenle.Size = Olcek.P(new Size(28, 24));
             btnDuzenle.Location = new Point(dugmeSag - dugmeAdim * 2, dugmeY);
             btnDuzenle.FlatStyle = FlatStyle.Flat;
             btnDuzenle.FlatAppearance.BorderSize = 0;
@@ -912,7 +913,7 @@ namespace yApp.Forms
             Button btnToggle = new Button();
             btnToggle.Text = gorev.IsCompleted ? "↩" : "✔";
             btnToggle.Font = Yazi.KucukKalin;
-            btnToggle.Size = new Size(28, 24);
+            btnToggle.Size = Olcek.P(new Size(28, 24));
             btnToggle.Location = new Point(dugmeSag - dugmeAdim, dugmeY);
             btnToggle.FlatStyle = FlatStyle.Flat;
             btnToggle.FlatAppearance.BorderSize = 0;
@@ -942,7 +943,7 @@ namespace yApp.Forms
             Button btnSil = new Button();
             btnSil.Text = "✕";
             btnSil.Font = Yazi.Kucuk;
-            btnSil.Size = new Size(28, 24);
+            btnSil.Size = Olcek.P(new Size(28, 24));
             btnSil.Location = new Point(dugmeSag, dugmeY);
             btnSil.FlatStyle = FlatStyle.Flat;
             btnSil.FlatAppearance.BorderSize = 0;
@@ -1028,7 +1029,7 @@ namespace yApp.Forms
 
             // Saat genislik-425'te başlıyor; etiket x=10'da duruyor.
             // Aralarında 12px nefes bırakılıyor.
-            int kullanilabilir = headerPanel.Width - 425 - 10 - 12;
+            int kullanilabilir = headerPanel.Width - Olcek.P(425 + 10 + 12);
 
             Kirpma.MetniSigdir(ipucu, lblHosgeldin,
                 karsilamaTamMetni, kullanilabilir);
