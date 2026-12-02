@@ -11,7 +11,10 @@ namespace yApp.Helpers
     // Burada bölge yalnızca boyut değiştiğinde yeniden hesaplanıyor.
     internal class RoundedButton : Button
     {
-        private int koseYaricapi = 16;
+        // Mantıksal 16 piksel. Düğme ölçekle büyürken yarıçap sabit
+        // kalsa köşeler oransız görünürdü. Dışarıdan ayarlanmıyor;
+        // ayarlanacak olursa aygıt pikseli beklenir.
+        private int koseYaricapi = Olcek.P(16);
         private Region mevcutBolge;
 
         public int CornerRadius

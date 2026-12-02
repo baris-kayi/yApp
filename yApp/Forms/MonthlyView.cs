@@ -136,22 +136,22 @@ namespace yApp.Forms
 
             // ── SOL PANEL ────────────────────────────
             leftPanel = new Panel();
-            leftPanel.Location = new Point(0, 0);
-            leftPanel.Size = new Size(520, this.ClientSize.Height);
+            leftPanel.Location = Olcek.P(new Point(0, 0));
+            leftPanel.Size = new Size(Olcek.P(520), this.ClientSize.Height);
             leftPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Bottom;
             this.Controls.Add(leftPanel);
 
             // ── SAĞ PANEL ────────────────────────────
             rightPanel = new Panel();
-            rightPanel.Location = new Point(520, 0);
-            rightPanel.Size = new Size(this.ClientSize.Width - 520, this.ClientSize.Height);
+            rightPanel.Location = Olcek.P(new Point(520, 0));
+            rightPanel.Size = new Size(this.ClientSize.Width - Olcek.P(520), this.ClientSize.Height);
             rightPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Bottom | AnchorStyles.Right;
             this.Controls.Add(rightPanel);
 
             // Ayırıcı çizgi ======= bu kısım silinebilir daha sonra kontrol et çünkü gölge efekti ekledik sağ panelin soluna
             Panel ayirici = new Panel();
-            ayirici.Location = new Point(519, 0);
-            ayirici.Size = new Size(1, this.ClientSize.Height);
+            ayirici.Location = Olcek.P(new Point(519, 0));
+            ayirici.Size = new Size(Olcek.P(1), this.ClientSize.Height);
             ayirici.BackColor = Theme.MonthlyBorder;
             this.Controls.Add(ayirici);
 
@@ -174,8 +174,8 @@ namespace yApp.Forms
 
             // ── TAKVİM KARTI ─────────────────────────
             Panel takvimCard = new Panel();
-            takvimCard.Location = new Point(13, 15);
-            //takvimCard.Size = new Size(leftPanel.Width - 20, takvimAlti); //430
+            takvimCard.Location = Olcek.P(new Point(13, 15));
+            //takvimCard.Size = new Size(leftPanel.Width - Olcek.P(20), takvimAlti); //430
             takvimCard.BackColor = Theme.MonthlyCard;
             takvimCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             leftPanel.Controls.Add(takvimCard);
@@ -183,7 +183,7 @@ namespace yApp.Forms
             // Kart gölgesi efekti
             takvimCard.Paint += (s, e) =>
             {
-                int radius = 12;
+                int radius = Olcek.P(12);
                 Rectangle rect = new Rectangle(0, 0,
                     takvimCard.Width - 1, takvimCard.Height - 1);
 
@@ -209,22 +209,22 @@ namespace yApp.Forms
             lblAy.Text = gosterilen.ToString("MMMM yyyy", Kultur.Arayuz).ToUpper();
             lblAy.Font = Yazi.AltBaslik;
             lblAy.ForeColor = Theme.MonthlyInk;
-            lblAy.Location = new Point(20, 10);
+            lblAy.Location = Olcek.P(new Point(20, 10));
             lblAy.AutoSize = true;
             takvimCard.Controls.Add(lblAy);
 
             // ── GÜN BAŞLIKLARI ───────────────────────
             string[] gunBasliklari = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
-            int kareBoyutu = 70;
-            int baslangicX = 5;
-            int baslangicY = 40;
+            int kareBoyutu = Olcek.P(70);
+            int baslangicX = Olcek.P(5);
+            int baslangicY = Olcek.P(40);
 
             // Sol ok butonu — önceki ay
             Button btnOncekiAy = new Button();
             btnOncekiAy.Text = "‹";
             btnOncekiAy.Font = Yazi.Simge;
-            btnOncekiAy.Size = new Size(32, 32);
-            btnOncekiAy.Location = new Point(420, 12);
+            btnOncekiAy.Size = Olcek.P(new Size(32, 32));
+            btnOncekiAy.Location = Olcek.P(new Point(420, 12));
             btnOncekiAy.FlatStyle = FlatStyle.Flat;
             btnOncekiAy.FlatAppearance.BorderSize = 0;
             btnOncekiAy.BackColor = Theme.Border;
@@ -237,8 +237,8 @@ namespace yApp.Forms
             Button btnSonrakiAy = new Button();
             btnSonrakiAy.Text = "›";
             btnSonrakiAy.Font = Yazi.Simge;
-            btnSonrakiAy.Size = new Size(32, 32);
-            btnSonrakiAy.Location = new Point(460, 12);
+            btnSonrakiAy.Size = Olcek.P(new Size(32, 32));
+            btnSonrakiAy.Location = Olcek.P(new Point(460, 12));
             btnSonrakiAy.FlatStyle = FlatStyle.Flat;
             btnSonrakiAy.FlatAppearance.BorderSize = 0;
             btnSonrakiAy.BackColor = Theme.Border;
@@ -256,10 +256,10 @@ namespace yApp.Forms
             takvim.BackColor = Theme.MonthlyCard;
             takvim.Month = gosterilen;
             takvim.CellSize = kareBoyutu;
-            takvim.CellPadding = 4;
-            takvim.DayGridTop = 30;
+            takvim.CellPadding = Olcek.P(4);
+            takvim.DayGridTop = Olcek.P(30);
             takvim.DayHeaders = gunBasliklari;
-            takvim.HeaderHeight = 20;
+            takvim.HeaderHeight = Olcek.P(20);
             takvim.HeaderFont = Yazi.Etiket;
             takvim.HeaderForeColor = Theme.MonthlySubText;
             takvim.DayFont = Yazi.Govde;
@@ -272,24 +272,24 @@ namespace yApp.Forms
             // Her günün altına o güne düşen görevlerin renkli noktaları
             takvim.DayCellCreated += (s, e) =>
             {
-                int noktaX = 4;
-                int noktaY = e.Cell.Height - 12;
+                int noktaX = Olcek.P(4);
+                int noktaY = e.Cell.Height - Olcek.P(12);
 
                 foreach (var gorev in gorevler)
                 {
                     if (!gorev.Days.Contains(e.Day)) continue;
 
                     Panel nokta = new Panel();
-                    nokta.Size = new Size(8, 8);
+                    nokta.Size = Olcek.P(new Size(8, 8));
                     nokta.Location = new Point(noktaX, noktaY);
                     nokta.BackColor = ColorTranslator.FromHtml(gorev.Color);
                     using (GraphicsPath noktaPath = new GraphicsPath())
                     {
-                        noktaPath.AddEllipse(0, 0, 8, 8);
+                        noktaPath.AddEllipse(0, 0, Olcek.P(8), Olcek.P(8));
                         nokta.Region = new Region(noktaPath);
                     }
                     e.Cell.Controls.Add(nokta);
-                    noktaX += 11;
+                    noktaX += Olcek.P(11);
                 }
             };
 
@@ -299,28 +299,28 @@ namespace yApp.Forms
             takvimCard.Controls.Add(takvim);
 
             int toplamSatir = takvim.RowCount;
-            int gunY = baslangicY + 28;
+            int gunY = baslangicY + Olcek.P(28);
 
             // ── TAKVİM ALTI ──────────────────────────
-            int takvimAlti = gunY + toplamSatir * kareBoyutu + 15;
+            int takvimAlti = gunY + toplamSatir * kareBoyutu + Olcek.P(15);
 
             // Ayırıcı çizği
             Panel cizgi = new Panel();
-            cizgi.Location = new Point(15, takvimAlti + 20);
-            cizgi.Size = new Size(leftPanel.Width - 60, 1);
+            cizgi.Location = new Point(Olcek.P(15), takvimAlti + Olcek.P(20));
+            cizgi.Size = new Size(leftPanel.Width - Olcek.P(60), Olcek.P(1));
             cizgi.BackColor = Theme.Border;
             leftPanel.Controls.Add(cizgi);
 
             // Takvim kartının yüksekliğini değişken aylara göre dinamik ayarla
-            takvimCard.Size = new Size(leftPanel.Width - 20, takvimAlti); //430
+            takvimCard.Size = new Size(leftPanel.Width - Olcek.P(20), takvimAlti); //430
             
 
             // ── GÖREV EKLE BUTONU ────────────────────
             Button btnGorevEkle = new Button();
             btnGorevEkle.Text = "+ Add Task";
             btnGorevEkle.Font = Yazi.KucukKalin;
-            btnGorevEkle.Size = new Size(130, 34);
-            btnGorevEkle.Location = new Point(15, takvimAlti + 30);
+            btnGorevEkle.Size = Olcek.P(new Size(130, 34));
+            btnGorevEkle.Location = new Point(Olcek.P(15), takvimAlti + Olcek.P(30));
             btnGorevEkle.FlatStyle = FlatStyle.Flat;
             btnGorevEkle.FlatAppearance.BorderSize = 0;
             btnGorevEkle.BackColor = Theme.MonthlyToday;
@@ -339,19 +339,19 @@ namespace yApp.Forms
             leftPanel.Controls.Add(btnGorevEkle);
 
             // ── GÖREV AÇIKLAMALARI ───────────────────
-            int aciklamaY = takvimAlti + 75;
+            int aciklamaY = takvimAlti + Olcek.P(75);
 
             foreach (var gorev in gorevler)
             {
                 var gorevKopyasi = gorev;
 
                 Panel noktaAciklama = new Panel();
-                noktaAciklama.Size = new Size(12, 12);
-                noktaAciklama.Location = new Point(15, aciklamaY + 4);
+                noktaAciklama.Size = Olcek.P(new Size(12, 12));
+                noktaAciklama.Location = new Point(Olcek.P(15), aciklamaY + Olcek.P(4));
                 noktaAciklama.BackColor = ColorTranslator.FromHtml(gorev.Color);
                 using (GraphicsPath path2 = new GraphicsPath())
                 {
-                    path2.AddEllipse(0, 0, 12, 12);
+                    path2.AddEllipse(0, 0, Olcek.P(12), Olcek.P(12));
                     noktaAciklama.Region = new Region(path2);
                 }
                 leftPanel.Controls.Add(noktaAciklama);
@@ -359,7 +359,7 @@ namespace yApp.Forms
                 Label lblGorevAdi = new Label();
                 lblGorevAdi.Font = Yazi.Kucuk;
                 lblGorevAdi.ForeColor = Theme.MonthlyInk;
-                lblGorevAdi.Location = new Point(33, aciklamaY);
+                lblGorevAdi.Location = new Point(Olcek.P(33), aciklamaY);
                 lblGorevAdi.AutoSize = true;
                 lblGorevAdi.Cursor = Cursors.Hand;
 
@@ -416,7 +416,7 @@ namespace yApp.Forms
                 };
 
                 leftPanel.Controls.Add(lblGorevAdi);
-                aciklamaY += 25;
+                aciklamaY += Olcek.P(25);
             }
         }
 
@@ -424,8 +424,8 @@ namespace yApp.Forms
         {
             // ── SAĞ TARAF SOL KENAR GÖLGESİ ─────────────
             Panel golgePanel = new Panel();
-            golgePanel.Location = new Point(0, 0);
-            golgePanel.Size = new Size(18, rightPanel.Height);
+            golgePanel.Location = Olcek.P(new Point(0, 0));
+            golgePanel.Size = new Size(Olcek.P(18), rightPanel.Height);
             golgePanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
             golgePanel.BackColor = Color.Transparent;
             rightPanel.Controls.Add(golgePanel);
@@ -434,7 +434,7 @@ namespace yApp.Forms
             {
                 using (System.Drawing.Drawing2D.LinearGradientBrush brush =
                     new System.Drawing.Drawing2D.LinearGradientBrush(
-                        new Point(0, 0),
+                        Olcek.P(new Point(0, 0)),
                         new Point(golgePanel.Width, 0),
                         Theme.Golge,
                         Color.Transparent))
@@ -448,7 +448,7 @@ namespace yApp.Forms
             lblBaslik.Text = "Monthly Goals / Plans";
             lblBaslik.Font = Yazi.Gosterim;
             lblBaslik.ForeColor = Theme.MonthlyInk;
-            lblBaslik.Location = new Point(150, 15);
+            lblBaslik.Location = Olcek.P(new Point(150, 15));
             lblBaslik.AutoSize = true;
             rightPanel.Controls.Add(lblBaslik);
 
@@ -458,22 +458,22 @@ namespace yApp.Forms
                 Kultur.Arayuz).ToUpper();
             lblAltBaslik.Font = Yazi.GosterimAlt;
             lblAltBaslik.ForeColor = Theme.NoteSubInk; // Mürekkep rengi tonu
-            lblAltBaslik.Location = new Point(260, 48);
+            lblAltBaslik.Location = Olcek.P(new Point(260, 48));
             lblAltBaslik.AutoSize = true;
             rightPanel.Controls.Add(lblAltBaslik);
 
             // Üst ayırıcı çizgi
             Panel ustCizgi = new Panel();
-            ustCizgi.Location = new Point(15, 72);
-            ustCizgi.Size = new Size(rightPanel.Width - 30, 1);
+            ustCizgi.Location = Olcek.P(new Point(15, 72));
+            ustCizgi.Size = new Size(rightPanel.Width - Olcek.P(30), Olcek.P(1));
             ustCizgi.BackColor = Theme.MonthlyBorder;
             rightPanel.Controls.Add(ustCizgi);
 
             Button btnOncekiAySag = new Button();
             btnOncekiAySag.Text = "‹";
             btnOncekiAySag.Font = Yazi.Simge;
-            btnOncekiAySag.Size = new Size(32, 32);
-            btnOncekiAySag.Location = new Point(20, 30);
+            btnOncekiAySag.Size = Olcek.P(new Size(32, 32));
+            btnOncekiAySag.Location = Olcek.P(new Point(20, 30));
             btnOncekiAySag.FlatStyle = FlatStyle.Flat;
             btnOncekiAySag.FlatAppearance.BorderSize = 0;
             btnOncekiAySag.BackColor = Theme.MonthlyNavButton;
@@ -486,8 +486,8 @@ namespace yApp.Forms
             Button btnSonrakiAySag = new Button();
             btnSonrakiAySag.Text = "›";
             btnSonrakiAySag.Font = Yazi.Simge;
-            btnSonrakiAySag.Size = new Size(32, 32);
-            btnSonrakiAySag.Location = new Point(510, 30);
+            btnSonrakiAySag.Size = Olcek.P(new Size(32, 32));
+            btnSonrakiAySag.Location = Olcek.P(new Point(510, 30));
             btnSonrakiAySag.FlatStyle = FlatStyle.Flat;
             btnSonrakiAySag.FlatAppearance.BorderSize = 0;
             btnSonrakiAySag.BackColor = Theme.MonthlyNavButton;
@@ -499,8 +499,8 @@ namespace yApp.Forms
             // ── KAYDIRILAN ALAN ──────────────────────
             Panel scrollPanel = new Panel();
             //this.ActiveControl = null;
-            scrollPanel.Location = new Point(10, 82);
-            scrollPanel.Size = new Size(rightPanel.Width - 20, rightPanel.Height - 92);
+            scrollPanel.Location = Olcek.P(new Point(10, 82));
+            scrollPanel.Size = new Size(rightPanel.Width - Olcek.P(20), rightPanel.Height - Olcek.P(92));
             scrollPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             scrollPanel.BackColor = Theme.NotePaper;
             scrollPanel.AutoScroll = true;
@@ -508,7 +508,7 @@ namespace yApp.Forms
 
             // ── İÇ PANEL (satırlar buraya eklenecek) ──
             Panel icPanel = new Panel();
-            icPanel.Location = new Point(0, 0);
+            icPanel.Location = Olcek.P(new Point(0, 0));
             icPanel.Width = scrollPanel.Width - 20;
             icPanel.BackColor = Theme.NotePaper;
             icPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -527,7 +527,7 @@ namespace yApp.Forms
                     + "Nothing was changed — close this window and try again.";
                 lblOkunamadi.Font = Yazi.Govde;
                 lblOkunamadi.ForeColor = Theme.MonthlySubText;
-                lblOkunamadi.Location = new Point(20, 20);
+                lblOkunamadi.Location = Olcek.P(new Point(20, 20));
                 lblOkunamadi.AutoSize = true;
                 icPanel.Controls.Add(lblOkunamadi);
                 icPanel.Height = 80;
@@ -538,7 +538,7 @@ namespace yApp.Forms
 
             // 15 satır başlangıç
             int satirSayisi = Math.Max(15, kayitliHedefler.Count + 1);
-            int satirYuksekligi = 38;
+            int satirYuksekligi = Olcek.P(38);
 
             for (int i = 0; i < satirSayisi; i++)
             {
@@ -557,8 +557,8 @@ namespace yApp.Forms
 
             // Alt çizgi
             Panel altCizgi = new Panel();
-            altCizgi.Location = new Point(0, satirY + satirYuksekligi - 1);
-            altCizgi.Size = new Size(icPanel.Width, 1);
+            altCizgi.Location = new Point(0, satirY + satirYuksekligi - Olcek.P(1));
+            altCizgi.Size = new Size(icPanel.Width, Olcek.P(1));
             altCizgi.BackColor = Theme.NoteLine;
             altCizgi.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             icPanel.Controls.Add(altCizgi);
@@ -568,16 +568,16 @@ namespace yApp.Forms
             lblNo.Text = (index + 1).ToString();
             lblNo.Font = Yazi.Mikro;
             lblNo.ForeColor = Theme.NoteLine;
-            lblNo.Size = new Size(25, satirYuksekligi - 2);
-            lblNo.Location = new Point(5, satirY + 2);
+            lblNo.Size = new Size(Olcek.P(25), satirYuksekligi - Olcek.P(2));
+            lblNo.Location = new Point(Olcek.P(5), satirY + Olcek.P(2));
             lblNo.TextAlign = ContentAlignment.MiddleCenter;
             icPanel.Controls.Add(lblNo);
 
             // Hedef yazı kutusu
             TextBox txtHedef = new TextBox();
             txtHedef.Font = Yazi.Govde;
-            txtHedef.Location = new Point(35, satirY + 6);
-            txtHedef.Size = new Size(icPanel.Width - 75, 24);
+            txtHedef.Location = new Point(Olcek.P(35), satirY + Olcek.P(6));
+            txtHedef.Size = new Size(icPanel.Width - Olcek.P(75), Olcek.P(24));
             txtHedef.BorderStyle = BorderStyle.None;
             txtHedef.BackColor = Theme.NotePaper;
             txtHedef.ForeColor = tamamlandi
@@ -602,8 +602,8 @@ namespace yApp.Forms
 
             // Tik kutucuğu
             CheckBox chkTamamla = new CheckBox();
-            chkTamamla.Size = new Size(20, 20);
-            chkTamamla.Location = new Point(icPanel.Width - 30, satirY + 9);
+            chkTamamla.Size = Olcek.P(new Size(20, 20));
+            chkTamamla.Location = new Point(icPanel.Width - Olcek.P(30), satirY + Olcek.P(9));
             chkTamamla.Checked = tamamlandi;
             chkTamamla.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             icPanel.Controls.Add(chkTamamla);

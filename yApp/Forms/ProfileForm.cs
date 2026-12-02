@@ -66,13 +66,13 @@ namespace yApp.Forms
             lblHeader.Font = Yazi.Baslik;
             lblHeader.ForeColor = Color.White;
             lblHeader.AutoSize = true;
-            lblHeader.Location = new Point(20, 13);
+            lblHeader.Location = Olcek.P(new Point(20, 13));
             headerPanel.Controls.Add(lblHeader);
 
             // ── SOL PANEL ────────────────────────────
             solPanel = new Panel();
-            solPanel.Location = new Point(0, 55);
-            solPanel.Size = new Size(250, 625);
+            solPanel.Location = Olcek.P(new Point(0, 55));
+            solPanel.Size = Olcek.P(new Size(250, 625));
             solPanel.BackColor = Theme.Card;
             this.Controls.Add(solPanel);
 
@@ -80,8 +80,8 @@ namespace yApp.Forms
 
             // ── SAĞ PANEL ────────────────────────────
             sagPanel = new Panel();
-            sagPanel.Location = new Point(250, 55);
-            sagPanel.Size = new Size(700, 625);
+            sagPanel.Location = Olcek.P(new Point(250, 55));
+            sagPanel.Size = Olcek.P(new Size(700, 625));
             sagPanel.BackColor = Theme.Background;
             this.Controls.Add(sagPanel);
 
@@ -96,12 +96,12 @@ namespace yApp.Forms
 
             // Profil ikonu
             Panel profilIkon = new Panel();
-            profilIkon.Size = new Size(80, 80);
-            profilIkon.Location = new Point(85, 25);
+            profilIkon.Size = Olcek.P(new Size(80, 80));
+            profilIkon.Location = Olcek.P(new Point(85, 25));
             profilIkon.BackColor = Theme.Header;
             using (GraphicsPath dairePath = new GraphicsPath())
             {
-                dairePath.AddEllipse(0, 0, 80, 80);
+                dairePath.AddEllipse(0, 0, Olcek.P(80), Olcek.P(80));
                 profilIkon.Region = new Region(dairePath);
             }
             solPanel.Controls.Add(profilIkon);
@@ -110,7 +110,8 @@ namespace yApp.Forms
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 using (SolidBrush brush = new SolidBrush(Theme.Header))
-                    e.Graphics.FillEllipse(brush, 0, 0, 79, 79);
+                    e.Graphics.FillEllipse(brush, 0, 0,
+                        Olcek.P(79), Olcek.P(79));
                 using (SolidBrush tb = new SolidBrush(Color.White))
                 using (StringFormat sf = new StringFormat())
                 {
@@ -118,7 +119,7 @@ namespace yApp.Forms
                     sf.LineAlignment = StringAlignment.Center;
                     e.Graphics.DrawString("👤",
                         Yazi.Avatar, tb,
-                        new Rectangle(0, 0, 80, 80), sf);
+                        new Rectangle(0, 0, Olcek.P(80), Olcek.P(80)), sf);
                 }
             };
 
@@ -127,8 +128,8 @@ namespace yApp.Forms
             lblIsim.Text = "Your Name";
             lblIsim.Font = Yazi.TarihOrta;
             lblIsim.ForeColor = Theme.Text;
-            lblIsim.Size = new Size(230, 25);
-            lblIsim.Location = new Point(10, 115);
+            lblIsim.Size = Olcek.P(new Size(230, 25));
+            lblIsim.Location = Olcek.P(new Point(10, 115));
             lblIsim.TextAlign = ContentAlignment.MiddleCenter;
             solPanel.Controls.Add(lblIsim);
 
@@ -136,8 +137,8 @@ namespace yApp.Forms
             Button btnDuzenle = new Button();
             btnDuzenle.Text = "Edit Profile";
             btnDuzenle.Font = Yazi.Mikro;
-            btnDuzenle.Size = new Size(100, 28);
-            btnDuzenle.Location = new Point(75, 145);
+            btnDuzenle.Size = Olcek.P(new Size(100, 28));
+            btnDuzenle.Location = Olcek.P(new Point(75, 145));
             btnDuzenle.FlatStyle = FlatStyle.Flat;
             btnDuzenle.FlatAppearance.BorderColor = Theme.Accent;
             btnDuzenle.FlatAppearance.BorderSize = 1;
@@ -149,8 +150,8 @@ namespace yApp.Forms
 
             // Ayırıcı
             Panel cizgi1 = new Panel();
-            cizgi1.Location = new Point(15, 185);
-            cizgi1.Size = new Size(220, 1);
+            cizgi1.Location = Olcek.P(new Point(15, 185));
+            cizgi1.Size = Olcek.P(new Size(220, 1));
             cizgi1.BackColor = Theme.Border;
             solPanel.Controls.Add(cizgi1);
 
@@ -159,20 +160,20 @@ namespace yApp.Forms
             lblYilBaslik.Text = "YEAR";
             lblYilBaslik.Font = Yazi.Etiket;
             lblYilBaslik.ForeColor = Theme.SubText;
-            lblYilBaslik.Location = new Point(15, 200);
+            lblYilBaslik.Location = Olcek.P(new Point(15, 200));
             lblYilBaslik.AutoSize = true;
             solPanel.Controls.Add(lblYilBaslik);
 
             Panel pillYil = new Panel();
-            pillYil.Size = new Size(220, 36);
-            pillYil.Location = new Point(15, 218);
+            pillYil.Size = Olcek.P(new Size(220, 36));
+            pillYil.Location = Olcek.P(new Point(15, 218));
             pillYil.BackColor = Theme.Background;
             solPanel.Controls.Add(pillYil);
 
             pillYil.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                int r = 18;
+                int r = Olcek.P(18);
 
                 // Yol her çizimde yeniden kuruluyor; atılması gerek.
                 // Region kontrole ait, onu atmıyoruz.
@@ -196,8 +197,8 @@ namespace yApp.Forms
             Button btnOncekiYil = new Button();
             btnOncekiYil.Text = "‹";
             btnOncekiYil.Font = Yazi.SimgeKucuk;
-            btnOncekiYil.Size = new Size(36, 36);
-            btnOncekiYil.Location = new Point(0, 0);
+            btnOncekiYil.Size = Olcek.P(new Size(36, 36));
+            btnOncekiYil.Location = Olcek.P(new Point(0, 0));
             btnOncekiYil.FlatStyle = FlatStyle.Flat;
             btnOncekiYil.FlatAppearance.BorderSize = 0;
             btnOncekiYil.BackColor = Color.Transparent;
@@ -215,16 +216,16 @@ namespace yApp.Forms
             lblYil.Text = secilenYil.ToString();
             lblYil.Font = Yazi.TarihKucuk;
             lblYil.ForeColor = Theme.Text;
-            lblYil.Size = new Size(148, 36);
-            lblYil.Location = new Point(36, 0);
+            lblYil.Size = Olcek.P(new Size(148, 36));
+            lblYil.Location = Olcek.P(new Point(36, 0));
             lblYil.TextAlign = ContentAlignment.MiddleCenter;
             pillYil.Controls.Add(lblYil);
 
             Button btnSonrakiYil = new Button();
             btnSonrakiYil.Text = "›";
             btnSonrakiYil.Font = Yazi.SimgeKucuk;
-            btnSonrakiYil.Size = new Size(36, 36);
-            btnSonrakiYil.Location = new Point(184, 0);
+            btnSonrakiYil.Size = Olcek.P(new Size(36, 36));
+            btnSonrakiYil.Location = Olcek.P(new Point(184, 0));
             btnSonrakiYil.FlatStyle = FlatStyle.Flat;
             btnSonrakiYil.FlatAppearance.BorderSize = 0;
             btnSonrakiYil.BackColor = Color.Transparent;
@@ -239,8 +240,8 @@ namespace yApp.Forms
 
             // Ayırıcı
             Panel cizgi2 = new Panel();
-            cizgi2.Location = new Point(15, 270);
-            cizgi2.Size = new Size(220, 1);
+            cizgi2.Location = Olcek.P(new Point(15, 270));
+            cizgi2.Size = Olcek.P(new Size(220, 1));
             cizgi2.BackColor = Theme.Border;
             solPanel.Controls.Add(cizgi2);
 
@@ -249,21 +250,21 @@ namespace yApp.Forms
             lblIstatBaslik.Text = "STATISTICS";
             lblIstatBaslik.Font = Yazi.Etiket;
             lblIstatBaslik.ForeColor = Theme.SubText;
-            lblIstatBaslik.Location = new Point(15, 285);
+            lblIstatBaslik.Location = Olcek.P(new Point(15, 285));
             lblIstatBaslik.AutoSize = true;
             solPanel.Controls.Add(lblIstatBaslik);
 
             // Kitap istatistiği
             Panel kitapKart = new Panel();
-            kitapKart.Location = new Point(15, 308);
-            kitapKart.Size = new Size(220, 60);
+            kitapKart.Location = Olcek.P(new Point(15, 308));
+            kitapKart.Size = Olcek.P(new Size(220, 60));
             kitapKart.BackColor = Theme.Background;
             solPanel.Controls.Add(kitapKart);
 
             Label lblKitapIkon = new Label();
             lblKitapIkon.Text = "📚";
             lblKitapIkon.Font = Yazi.Ikon;
-            lblKitapIkon.Location = new Point(10, 10);
+            lblKitapIkon.Location = Olcek.P(new Point(10, 10));
             lblKitapIkon.AutoSize = true;
             kitapKart.Controls.Add(lblKitapIkon);
 
@@ -271,7 +272,7 @@ namespace yApp.Forms
             lblKitapSayisi.Text = "0 Books";
             lblKitapSayisi.Font = Yazi.TarihKucuk;
             lblKitapSayisi.ForeColor = Theme.Text;
-            lblKitapSayisi.Location = new Point(65, 8);
+            lblKitapSayisi.Location = Olcek.P(new Point(65, 8));
             lblKitapSayisi.AutoSize = true;
             kitapKart.Controls.Add(lblKitapSayisi);
 
@@ -279,21 +280,21 @@ namespace yApp.Forms
             lblKitapAlt.Text = "Read this year";
             lblKitapAlt.Font = Yazi.Mikro;
             lblKitapAlt.ForeColor = Theme.SubText;
-            lblKitapAlt.Location = new Point(65, 28);
+            lblKitapAlt.Location = Olcek.P(new Point(65, 28));
             lblKitapAlt.AutoSize = true;
             kitapKart.Controls.Add(lblKitapAlt);
 
             // Film istatistiği
             Panel filmKart = new Panel();
-            filmKart.Location = new Point(15, 375);
-            filmKart.Size = new Size(220, 60);
+            filmKart.Location = Olcek.P(new Point(15, 375));
+            filmKart.Size = Olcek.P(new Size(220, 60));
             filmKart.BackColor = Theme.Background;
             solPanel.Controls.Add(filmKart);
 
             Label lblFilmIkon = new Label();
             lblFilmIkon.Text = "🎬";
             lblFilmIkon.Font = Yazi.Ikon;
-            lblFilmIkon.Location = new Point(10, 10);
+            lblFilmIkon.Location = Olcek.P(new Point(10, 10));
             lblFilmIkon.AutoSize = true;
             filmKart.Controls.Add(lblFilmIkon);
 
@@ -301,7 +302,7 @@ namespace yApp.Forms
             lblFilmSayisi.Text = "0 Movies & Shows";
             lblFilmSayisi.Font = Yazi.TarihKucuk;
             lblFilmSayisi.ForeColor = Theme.Text;
-            lblFilmSayisi.Location = new Point(65, 8);
+            lblFilmSayisi.Location = Olcek.P(new Point(65, 8));
             lblFilmSayisi.AutoSize = true;
             filmKart.Controls.Add(lblFilmSayisi);
 
@@ -309,14 +310,14 @@ namespace yApp.Forms
             lblFilmAlt.Text = "Watched this year";
             lblFilmAlt.Font = Yazi.Mikro;
             lblFilmAlt.ForeColor = Theme.SubText;
-            lblFilmAlt.Location = new Point(65, 28);
+            lblFilmAlt.Location = Olcek.P(new Point(65, 28));
             lblFilmAlt.AutoSize = true;
             filmKart.Controls.Add(lblFilmAlt);
 
             // ── VERİ ─────────────────────────────────
             Panel cizgi3 = new Panel();
-            cizgi3.Location = new Point(15, 450);
-            cizgi3.Size = new Size(220, 1);
+            cizgi3.Location = Olcek.P(new Point(15, 450));
+            cizgi3.Size = Olcek.P(new Size(220, 1));
             cizgi3.BackColor = Theme.Border;
             solPanel.Controls.Add(cizgi3);
 
@@ -324,7 +325,7 @@ namespace yApp.Forms
             lblVeriBaslik.Text = "DATA";
             lblVeriBaslik.Font = Yazi.Etiket;
             lblVeriBaslik.ForeColor = Theme.SubText;
-            lblVeriBaslik.Location = new Point(15, 465);
+            lblVeriBaslik.Location = Olcek.P(new Point(15, 465));
             lblVeriBaslik.AutoSize = true;
             solPanel.Controls.Add(lblVeriBaslik);
 
@@ -335,18 +336,19 @@ namespace yApp.Forms
             lblVeriAlt.Text = "A copy is kept automatically\r\nbefore data updates.";
             lblVeriAlt.Font = Yazi.Mikro;
             lblVeriAlt.ForeColor = Theme.SubText;
-            lblVeriAlt.Location = new Point(15, 525);
+            lblVeriAlt.Location = Olcek.P(new Point(15, 525));
             lblVeriAlt.AutoSize = true;
             solPanel.Controls.Add(lblVeriAlt);
         }
 
+        // x mantıksal piksel; çağıranlar literal veriyor.
         private Button VeriButonu(string yazi, int x, EventHandler tiklama)
         {
             Button btn = new Button();
             btn.Text = yazi;
             btn.Font = Yazi.Mikro;
-            btn.Size = new Size(105, 30);
-            btn.Location = new Point(x, 488);
+            btn.Size = Olcek.P(new Size(105, 30));
+            btn.Location = new Point(Olcek.P(x), Olcek.P(488));
             btn.FlatStyle = FlatStyle.Flat;
             btn.FlatAppearance.BorderSize = 1;
             btn.FlatAppearance.BorderColor = Theme.Accent;
@@ -418,16 +420,16 @@ namespace yApp.Forms
 
             // ── SEKME BUTONLARI ──────────────────────
             Panel sekmePanel = new Panel();
-            sekmePanel.Location = new Point(0, 0);
-            sekmePanel.Size = new Size(700, 50);
+            sekmePanel.Location = Olcek.P(new Point(0, 0));
+            sekmePanel.Size = Olcek.P(new Size(700, 50));
             sekmePanel.BackColor = Theme.Background;
             sagPanel.Controls.Add(sekmePanel);
 
             Button btnKitaplar = new Button();
             btnKitaplar.Text = "📚  Books";
             btnKitaplar.Font = Yazi.GovdeKalin;
-            btnKitaplar.Size = new Size(150, 40);
-            btnKitaplar.Location = new Point(15, 5);
+            btnKitaplar.Size = Olcek.P(new Size(150, 40));
+            btnKitaplar.Location = Olcek.P(new Point(15, 5));
             btnKitaplar.FlatStyle = FlatStyle.Flat;
             btnKitaplar.FlatAppearance.BorderSize = 0;
             btnKitaplar.BackColor = aktifSekme == "Books"
@@ -446,8 +448,8 @@ namespace yApp.Forms
             Button btnFilmler = new Button();
             btnFilmler.Text = "🎬  Movies & Shows";
             btnFilmler.Font = Yazi.GovdeKalin;
-            btnFilmler.Size = new Size(180, 40);
-            btnFilmler.Location = new Point(170, 5);
+            btnFilmler.Size = Olcek.P(new Size(180, 40));
+            btnFilmler.Location = Olcek.P(new Point(170, 5));
             btnFilmler.FlatStyle = FlatStyle.Flat;
             btnFilmler.FlatAppearance.BorderSize = 0;
             btnFilmler.BackColor = aktifSekme == "Movies"
@@ -468,8 +470,8 @@ namespace yApp.Forms
             btnEkle.Text = aktifSekme == "Books"
                 ? "+ Add Book" : "+ Add Movie";
             btnEkle.Font = Yazi.KucukKalin;
-            btnEkle.Size = new Size(120, 34);
-            btnEkle.Location = new Point(560, 8);
+            btnEkle.Size = Olcek.P(new Size(120, 34));
+            btnEkle.Location = Olcek.P(new Point(560, 8));
             btnEkle.FlatStyle = FlatStyle.Flat;
             btnEkle.FlatAppearance.BorderSize = 0;
             btnEkle.BackColor = Theme.Header;
@@ -480,15 +482,15 @@ namespace yApp.Forms
 
             // Ayırıcı
             Panel sekmeCizgi = new Panel();
-            sekmeCizgi.Location = new Point(0, 50);
-            sekmeCizgi.Size = new Size(700, 1);
+            sekmeCizgi.Location = Olcek.P(new Point(0, 50));
+            sekmeCizgi.Size = Olcek.P(new Size(700, 1));
             sekmeCizgi.BackColor = Theme.Border;
             sagPanel.Controls.Add(sekmeCizgi);
 
             // İçerik paneli
             icerikPanel = new Panel();
-            icerikPanel.Location = new Point(0, 55);
-            icerikPanel.Size = new Size(700, 565);
+            icerikPanel.Location = Olcek.P(new Point(0, 55));
+            icerikPanel.Size = Olcek.P(new Size(700, 565));
             icerikPanel.BackColor = Theme.Background;
             icerikPanel.AutoScroll = true;
             sagPanel.Controls.Add(icerikPanel);
@@ -540,13 +542,14 @@ namespace yApp.Forms
         }
 
         // İçerik panelinin ortasında duran bilgi yazısı.
+        // solKenar mantıksal piksel; çağıranlar literal veriyor.
         private Label OrtaMesaj(string metin, int solKenar)
         {
             Label lbl = new Label();
             lbl.Text = metin;
             lbl.Font = Yazi.Giris;
             lbl.ForeColor = Theme.SubText;
-            lbl.Location = new Point(solKenar, 150);
+            lbl.Location = new Point(Olcek.P(solKenar), Olcek.P(150));
             lbl.AutoSize = true;
             return lbl;
         }
@@ -560,7 +563,7 @@ namespace yApp.Forms
                 return;
             }
 
-            int kartY = 10;
+            int kartY = Olcek.P(10);
             foreach (BookItem kitap in kitaplar)
                 kartY = KartYerlestir(KitapKartiOlustur(kitap), kartY);
         }
@@ -574,7 +577,7 @@ namespace yApp.Forms
                 return;
             }
 
-            int kartY = 10;
+            int kartY = Olcek.P(10);
             foreach (MovieItem film in filmler)
                 kartY = KartYerlestir(FilmKartiOlustur(film), kartY);
         }
@@ -582,9 +585,9 @@ namespace yApp.Forms
         // Kartı içerik panelinde sıradaki yere koyar, bir sonrakinin Y'sini döner.
         private int KartYerlestir(Panel kart, int y)
         {
-            kart.Location = new Point(10, y);
+            kart.Location = new Point(Olcek.P(10), y);
             icerikPanel.Controls.Add(kart);
-            return y + kart.Height + 8;
+            return y + kart.Height + Olcek.P(8);
         }
 
         // ── KÜTÜPHANE KARTLARI ───────────────────────────────────
@@ -651,7 +654,7 @@ namespace yApp.Forms
         private Panel KartOlustur(KartTanimi tanim)
         {
             Panel kart = new Panel();
-            kart.Size = new Size(660, 80);
+            kart.Size = Olcek.P(new Size(660, 80));
             kart.BackColor = Theme.Card;
 
             kart.Paint += (s, e) =>
@@ -663,26 +666,26 @@ namespace yApp.Forms
 
             // Sol şerit
             Panel solSerit = new Panel();
-            solSerit.Size = new Size(4, 80);
-            solSerit.Location = new Point(0, 0);
+            solSerit.Size = Olcek.P(new Size(4, 80));
+            solSerit.Location = Olcek.P(new Point(0, 0));
             solSerit.BackColor = tanim.SeritRengi;
             kart.Controls.Add(solSerit);
 
             // İkon varsa metinler sağa kayıyor, başlık da o kadar daralıyor.
-            int metinX = 15;
-            int baslikGenisligi = 350;
+            int metinX = Olcek.P(15);
+            int baslikGenisligi = Olcek.P(350);
 
             if (tanim.Ikon != null)
             {
                 Label lblIkon = new Label();
                 lblIkon.Text = tanim.Ikon;
                 lblIkon.Font = Yazi.Ikon;
-                lblIkon.Location = new Point(10, 8);
+                lblIkon.Location = Olcek.P(new Point(10, 8));
                 lblIkon.AutoSize = true;
                 kart.Controls.Add(lblIkon);
 
-                metinX = 50;
-                baslikGenisligi = 320;
+                metinX = Olcek.P(50);
+                baslikGenisligi = Olcek.P(320);
             }
 
             // Başlık
@@ -690,8 +693,8 @@ namespace yApp.Forms
             lblBaslik.Text = tanim.Baslik;
             lblBaslik.Font = Yazi.TarihKucuk;
             lblBaslik.ForeColor = Theme.Text;
-            lblBaslik.Location = new Point(metinX, 8);
-            lblBaslik.Size = new Size(baslikGenisligi, 22);
+            lblBaslik.Location = new Point(metinX, Olcek.P(8));
+            lblBaslik.Size = new Size(baslikGenisligi, Olcek.P(22));
             // Uzun kitap/film adı bu kutuya sığmıyordu ve sessizce
             // kesiliyordu (ölçüldü: 57 harflik bir ad 492px, kutu 350px).
             Kirpma.Isaretle(ipucu, lblBaslik, tanim.Baslik);
@@ -702,7 +705,7 @@ namespace yApp.Forms
             lblAlt.Text = tanim.AltSatir;
             lblAlt.Font = Yazi.Kucuk;
             lblAlt.ForeColor = Theme.SubText;
-            lblAlt.Location = new Point(metinX, 32);
+            lblAlt.Location = new Point(metinX, Olcek.P(32));
             lblAlt.AutoSize = true;
             kart.Controls.Add(lblAlt);
 
@@ -711,15 +714,15 @@ namespace yApp.Forms
             lblYildiz.Text = YildizOlustur(tanim.Puan);
             lblYildiz.Font = Yazi.Govde;
             lblYildiz.ForeColor = Theme.Star;
-            lblYildiz.Location = new Point(metinX, 52);
+            lblYildiz.Location = new Point(metinX, Olcek.P(52));
             lblYildiz.AutoSize = true;
             kart.Controls.Add(lblYildiz);
 
             // Durum kutusu
             ComboBox cmbDurum = new ComboBox();
             cmbDurum.Font = Yazi.Mikro;
-            cmbDurum.Size = new Size(130, 24);
-            cmbDurum.Location = new Point(390, 15);
+            cmbDurum.Size = Olcek.P(new Size(130, 24));
+            cmbDurum.Location = Olcek.P(new Point(390, 15));
             cmbDurum.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbDurum.Items.AddRange(tanim.Durumlar);
             cmbDurum.SelectedItem = tanim.Durum;
@@ -734,8 +737,8 @@ namespace yApp.Forms
             // Puan kutusu
             ComboBox cmbPuan = new ComboBox();
             cmbPuan.Font = Yazi.Mikro;
-            cmbPuan.Size = new Size(70, 24);
-            cmbPuan.Location = new Point(390, 48);
+            cmbPuan.Size = Olcek.P(new Size(70, 24));
+            cmbPuan.Location = Olcek.P(new Point(390, 48));
             cmbPuan.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPuan.Items.AddRange(new object[]
                 { "☆ 0", "★ 1", "★ 2", "★ 3", "★ 4", "★ 5" });
@@ -752,8 +755,8 @@ namespace yApp.Forms
             Button btnSil = new Button();
             btnSil.Text = "✕";
             btnSil.Font = Yazi.Kucuk;
-            btnSil.Size = new Size(30, 30);
-            btnSil.Location = new Point(620, 25);
+            btnSil.Size = Olcek.P(new Size(30, 30));
+            btnSil.Location = Olcek.P(new Point(620, 25));
             btnSil.FlatStyle = FlatStyle.Flat;
             btnSil.FlatAppearance.BorderSize = 0;
             btnSil.BackColor = Theme.Danger;

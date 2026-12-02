@@ -77,12 +77,12 @@ namespace yApp.Helpers
         public CalendarPanel()
         {
             Month = DateTime.Today;
-            CellSize = 34;
-            CellPadding = 3;
-            DayGridTop = 20;
+            CellSize = Olcek.P(34);
+            CellPadding = Olcek.P(3);
+            DayGridTop = Olcek.P(20);
             ShowDayHeaders = true;
             DayHeaders = new[] { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" };
-            HeaderHeight = 18;
+            HeaderHeight = Olcek.P(18);
             HeaderFont = Yazi.Etiket;
             HeaderForeColor = Theme.SubText;
             DayFont = Yazi.Mikro;
@@ -174,7 +174,7 @@ namespace yApp.Helpers
                 if (DayLabelHeight > 0)
                 {
                     lblGunNo.Size = new Size(kareBoyutu, DayLabelHeight);
-                    lblGunNo.Location = new Point(0, 2);
+                    lblGunNo.Location = new Point(0, Olcek.P(2));
                 }
                 else
                 {

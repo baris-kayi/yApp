@@ -599,6 +599,58 @@ namespace yApp.Tests
             }
         }
 
+        // ProfileForm'un ölçüleri de ölçekten geçiyor mu? Kütüphane
+        // kartı, sol şerit ve profil dairesi kendi sabitlerinden geliyor,
+        // pencerenin sığmasına bağlı değil.
+        [STATestMethod]
+        public void ProfileFormOlculeriOlcekleBuyuyor()
+        {
+            Olcek.KatsayiAyarla(1.5);
+
+            Assert.AreNotEqual(660, Olcek.P(660),
+                "Kurgu geçersiz: katsayı uygulanmıyor.");
+
+            BookItem kitap = new BookItem();
+            kitap.Title = "Ölçek denemesi";
+            kitap.Author = "Yazar";
+            kitap.Year = DateTime.Today.Year;
+            kitap.Status = LibraryStatus.Books[0];
+            kitap.Rating = 3;
+            LibraryService.AddBook(kitap);
+
+            using (ProfileForm form = Ac(new ProfileForm()))
+            {
+                // Kütüphane kartı: Olcek.P(new Size(660, 80))
+                Control kart = null;
+                foreach (Control c in Hepsi(form))
+                {
+                    Panel panel = c as Panel;
+                    if (panel == null) continue;
+                    if (panel.Size == Olcek.P(new Size(660, 80))) kart = panel;
+                }
+
+                Assert.IsNotNull(kart,
+                    "Kütüphane kartı ölçekli boyutta bulunamadı; beklenen "
+                    + Olcek.P(new Size(660, 80)));
+
+                // Kart başlığının kutusu: baslikGenisligi = Olcek.P(350)
+                Label baslik = null;
+                foreach (Control c in Hepsi(kart))
+                {
+                    Label etiket = c as Label;
+                    if (etiket != null && !etiket.AutoSize
+                        && etiket.Width == Olcek.P(350))
+                        baslik = etiket;
+                }
+
+                Assert.IsNotNull(baslik,
+                    "Kart başlığının kutusu ölçekten geçmiyor; beklenen "
+                    + Olcek.P(350) + "px");
+
+                form.Close();
+            }
+        }
+
         // ── 4b) AUTOSIZE ETİKETLER: KESİLMEZ, BÜYÜR ──────────────
 
         // AutoSize etiketin kutusu metne göre oluşuyor, yani kırpılacak
