@@ -190,7 +190,7 @@ namespace yApp.Forms
             btn.Location = new Point(Olcek.P(15), takvimAlti + Olcek.P(30));
             btn.FlatStyle = FlatStyle.Flat;
             btn.FlatAppearance.BorderSize = 0;
-            btn.BackColor = Theme.MonthlyToday;
+            btn.BackColor = Theme.ButonBirincil;
             btn.ForeColor = Color.White;
             btn.Cursor = Cursors.Hand;
             btn.Click += (s, e) =>

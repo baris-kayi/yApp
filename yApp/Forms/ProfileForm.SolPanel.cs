@@ -101,7 +101,7 @@ namespace yApp.Forms
             btnDuzenle.FlatStyle = FlatStyle.Flat;
             btnDuzenle.FlatAppearance.BorderColor = Theme.Accent;
             btnDuzenle.FlatAppearance.BorderSize = 1;
-            btnDuzenle.BackColor = Theme.Background;
+            btnDuzenle.BackColor = Theme.Canvas;
             btnDuzenle.ForeColor = Theme.Accent;
             btnDuzenle.Cursor = Cursors.Hand;
             btnDuzenle.Click += BtnDuzenle_Click;
@@ -114,7 +114,7 @@ namespace yApp.Forms
             Panel pillYil = new Panel();
             pillYil.Size = Olcek.P(new Size(220, 36));
             pillYil.Location = Olcek.P(new Point(15, 218));
-            pillYil.BackColor = Theme.Background;
+            pillYil.BackColor = Theme.Canvas;
             solPanel.Controls.Add(pillYil);
 
             pillYil.Paint += (s, e) =>
@@ -134,7 +134,7 @@ namespace yApp.Forms
                     path.CloseAllFigures();
                     pillYil.Region = new Region(path);
 
-                    using (SolidBrush brush = new SolidBrush(Theme.Background))
+                    using (SolidBrush brush = new SolidBrush(Theme.Canvas))
                         e.Graphics.FillPath(brush, path);
                     using (Pen pen = new Pen(Theme.Border, 1))
                         e.Graphics.DrawPath(pen, path);
@@ -208,7 +208,7 @@ namespace yApp.Forms
             Panel kart = new Panel();
             kart.Location = Olcek.P(new Point(15, y));
             kart.Size = Olcek.P(new Size(220, 60));
-            kart.BackColor = Theme.Background;
+            kart.BackColor = Theme.Canvas;
             solPanel.Controls.Add(kart);
 
             Label lblIkon = new Label();
@@ -248,7 +248,7 @@ namespace yApp.Forms
             btn.FlatStyle = FlatStyle.Flat;
             btn.FlatAppearance.BorderSize = 1;
             btn.FlatAppearance.BorderColor = Theme.Accent;
-            btn.BackColor = Theme.Background;
+            btn.BackColor = Theme.Canvas;
             btn.ForeColor = Theme.Accent;
             btn.Cursor = Cursors.Hand;
             btn.Click += tiklama;

@@ -52,13 +52,13 @@ namespace yApp.Forms
             this.StartPosition = FormStartPosition.CenterParent;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.BackColor = Theme.Background;
+            this.BackColor = Theme.Canvas;
 
             // ── HEADER ───────────────────────────────
             Panel headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
             headerPanel.Height = Olcek.P(55);
-            headerPanel.BackColor = Theme.Header;
+            headerPanel.BackColor = Theme.HeaderBar;
             this.Controls.Add(headerPanel);
 
             Label lblHeader = new Label();
@@ -73,7 +73,7 @@ namespace yApp.Forms
             solPanel = new Panel();
             solPanel.Location = Olcek.P(new Point(0, 55));
             solPanel.Size = Olcek.P(new Size(250, 625));
-            solPanel.BackColor = Theme.Card;
+            solPanel.BackColor = Theme.Surface;
             this.Controls.Add(solPanel);
 
             BuildSolPanel();
@@ -82,7 +82,7 @@ namespace yApp.Forms
             sagPanel = new Panel();
             sagPanel.Location = Olcek.P(new Point(250, 55));
             sagPanel.Size = Olcek.P(new Size(700, 625));
-            sagPanel.BackColor = Theme.Background;
+            sagPanel.BackColor = Theme.Canvas;
             this.Controls.Add(sagPanel);
 
             BuildSagPanel();

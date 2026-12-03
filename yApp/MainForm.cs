@@ -111,19 +111,19 @@ namespace yApp.Forms
             this.Text = "yApp";
             FormOlcusu.Uygula(this, 1300, 750);
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.BackColor = Theme.Background;
+            this.BackColor = Theme.Canvas;
 
             // ── HEADER CONTAINER (şeffaf, boydan boya) ──
             headerContainer = new Panel();
             headerContainer.Dock = DockStyle.Top;
             headerContainer.Height = Olcek.P(80);
-            headerContainer.BackColor = Theme.Background;
+            headerContainer.BackColor = Theme.Canvas;
 
             // ── HEADER ŞERİDİ (daraltılmış, sağa dayalı) ──
             headerPanel = new Panel();
             headerPanel.Size = Olcek.P(new Size(800, 80));
             headerPanel.Location = Olcek.P(new Point(455, 5));
-            headerPanel.BackColor = Theme.Header;
+            headerPanel.BackColor = Theme.HeaderBar;
             headerContainer.Controls.Add(headerPanel);
 
             // ── LOGO (header dışında sol üstte) ──────────
@@ -144,7 +144,7 @@ namespace yApp.Forms
             contentPanel = new Panel();
             contentPanel.Dock = DockStyle.Fill;
             contentPanel.AutoScroll = true;
-            contentPanel.BackColor = Theme.Background;
+            contentPanel.BackColor = Theme.Canvas;
             contentPanel.Padding = new Padding(Olcek.P(10));
 
             this.Controls.Add(contentPanel);
@@ -162,7 +162,7 @@ namespace yApp.Forms
             navPanel = new Panel();
             navPanel.Location = Olcek.P(new Point(10, 8));
             navPanel.Size = new Size(contentPanel.Width - Olcek.P(30), Olcek.P(36));
-            navPanel.BackColor = Theme.Background;
+            navPanel.BackColor = Theme.Canvas;
             navPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left
                 | AnchorStyles.Right;
             contentPanel.Controls.Add(navPanel);
@@ -180,7 +180,7 @@ namespace yApp.Forms
             txtArama.Location = Olcek.P(new Point(34, 6));
             txtArama.Size = Olcek.P(new Size(170, 22));
             txtArama.BorderStyle = BorderStyle.None;
-            txtArama.BackColor = Theme.Background;
+            txtArama.BackColor = Theme.Canvas;
             txtArama.ForeColor = Theme.Text;
             txtArama.TextChanged += (s, e) =>
             {
@@ -206,7 +206,7 @@ namespace yApp.Forms
             bodyPanel.Location = Olcek.P(new Point(0, 52));
             bodyPanel.Size = new Size(contentPanel.Width,
                 contentPanel.Height - Olcek.P(52));
-            bodyPanel.BackColor = Theme.Background;
+            bodyPanel.BackColor = Theme.Canvas;
             bodyPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left
                 | AnchorStyles.Right | AnchorStyles.Bottom;
             contentPanel.Controls.Add(bodyPanel);
@@ -278,7 +278,10 @@ namespace yApp.Forms
             btnMonth.FlatStyle = FlatStyle.Flat;
             btnMonth.FlatAppearance.BorderSize = 1;
             btnMonth.FlatAppearance.BorderColor = Color.White;
-            btnMonth.BackColor = Theme.Accent;
+            // İkincil eylem: dolgu şeridin kendisi, tanımı beyaz
+            // kenarlık veriyor. Dolgulu olsaydı birincil düğmeyle
+            // aynı ağırlıkta görünürdü.
+            btnMonth.BackColor = Theme.HeaderBar;
             btnMonth.ForeColor = Color.White;
             btnMonth.Cursor = Cursors.Hand;
             btnMonth.Click += BtnMonth_Click;
@@ -293,7 +296,10 @@ namespace yApp.Forms
             btnAdd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.FlatAppearance.BorderSize = 0;
-            btnAdd.BackColor = Theme.Accent;
+            // Başlık şeridinin tek turuncu ögesi: ekrandaki birincil
+            // eylem bu. Şerit nötr olduğu için turuncu burada hem
+            // görünür hem anlamlı (beyaz yazıyla 5,48:1).
+            btnAdd.BackColor = Theme.ButonBirincil;
             btnAdd.ForeColor = Color.White;
             btnAdd.Cursor = Cursors.Hand;
             btnAdd.Click += BtnAdd_Click;
@@ -369,9 +375,9 @@ namespace yApp.Forms
 
         private void ApplyTheme()
         {
-            this.BackColor = Theme.Background;
-            headerPanel.BackColor = Theme.Header;
-            contentPanel.BackColor = Theme.Background;
+            this.BackColor = Theme.Canvas;
+            headerPanel.BackColor = Theme.HeaderBar;
+            contentPanel.BackColor = Theme.Canvas;
         }
 
         // ── EVENT HANDLER'LAR ─────────────────────────────────────

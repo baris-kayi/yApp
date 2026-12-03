@@ -41,7 +41,7 @@ namespace yApp.Forms
             liste.Location = Olcek.P(new Point(10, 36));
             liste.Size = new Size(bodyPanel.Width - Olcek.P(20), bodyPanel.Height - Olcek.P(56));
             liste.AutoScroll = true;
-            liste.BackColor = Theme.Background;
+            liste.BackColor = Theme.Canvas;
             bodyPanel.Controls.Add(liste);
 
             int y = 0;

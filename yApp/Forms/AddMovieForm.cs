@@ -38,13 +38,13 @@ namespace yApp.Forms
             this.StartPosition = FormStartPosition.CenterParent;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.BackColor = Theme.Background;
+            this.BackColor = Theme.Canvas;
 
             // ── HEADER ───────────────────────────────
             Panel headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
             headerPanel.Height = Olcek.P(50);
-            headerPanel.BackColor = Theme.Header;
+            headerPanel.BackColor = Theme.HeaderBar;
             this.Controls.Add(headerPanel);
 
             Label lblHeader = new Label();
@@ -69,7 +69,7 @@ namespace yApp.Forms
             txtTitle.Location = Olcek.P(new Point(25, 88));
             txtTitle.Size = Olcek.P(new Size(360, 28));
             txtTitle.BorderStyle = BorderStyle.None;
-            txtTitle.BackColor = Theme.Background;
+            txtTitle.BackColor = Theme.Canvas;
             txtTitle.ForeColor = Theme.Text;
             this.Controls.Add(txtTitle);
 
@@ -142,7 +142,7 @@ namespace yApp.Forms
             Panel altPanel = new Panel();
             altPanel.Location = Olcek.P(new Point(0, 330));
             altPanel.Size = Olcek.P(new Size(420, 55));
-            altPanel.BackColor = Theme.Card;
+            altPanel.BackColor = Theme.Surface;
             this.Controls.Add(altPanel);
 
             Button btnCancel = new Button();
@@ -152,8 +152,8 @@ namespace yApp.Forms
             btnCancel.Location = Olcek.P(new Point(15, 11));
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.FlatAppearance.BorderSize = 0;
-            btnCancel.BackColor = Theme.Card;
-            btnCancel.ForeColor = Theme.SubText;
+            btnCancel.BackColor = Theme.ButonSessiz;
+            btnCancel.ForeColor = Theme.ButonSessizYazi;
             btnCancel.Cursor = Cursors.Hand;
             btnCancel.Click += (s, e) => this.Close();
             altPanel.Controls.Add(btnCancel);
@@ -163,7 +163,7 @@ namespace yApp.Forms
             btnSave.Font = Yazi.GovdeKalin;
             btnSave.Size = Olcek.P(new Size(110, 36));
             btnSave.Location = Olcek.P(new Point(295, 9));
-            btnSave.BackColor = Theme.Header;
+            btnSave.BackColor = Theme.ButonBirincil;
             btnSave.Click += BtnSave_Click;
             altPanel.Controls.Add(btnSave);
 

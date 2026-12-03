@@ -80,7 +80,7 @@ namespace yApp.Forms
         {
             Panel kart = new Panel();
             kart.Size = Olcek.P(new Size(660, 80));
-            kart.BackColor = Theme.Card;
+            kart.BackColor = Theme.Surface;
 
             kart.Paint += (s, e) =>
             {

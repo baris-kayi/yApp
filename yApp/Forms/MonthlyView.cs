@@ -185,8 +185,8 @@ namespace yApp.Forms
 
         private void ApplyTheme()
         {
-            this.BackColor = Theme.Background;
-            leftPanel.BackColor = Theme.Background;
+            this.BackColor = Theme.Canvas;
+            leftPanel.BackColor = Theme.Canvas;
             rightPanel.BackColor = Theme.NotePaper;
         }
     }

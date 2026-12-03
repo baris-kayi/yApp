@@ -280,7 +280,7 @@ namespace yApp.Forms
             Panel yuva = new Panel();
             yuva.Size = new Size(genislik, Olcek.P(6));
             yuva.Location = new Point(x, Olcek.P(21));
-            yuva.BackColor = Theme.Card;
+            yuva.BackColor = Theme.TrackBos;
             yuva.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             NavEkle(yuva);
 
@@ -310,7 +310,7 @@ namespace yApp.Forms
             btn.Location = new Point(x, Olcek.P(3));
             btn.FlatStyle = FlatStyle.Flat;
             btn.FlatAppearance.BorderSize = 0;
-            btn.BackColor = Theme.Card;
+            btn.BackColor = Theme.ButonSessiz;
             btn.ForeColor = Theme.Accent;
             btn.Cursor = Cursors.Hand;
             NavEkle(btn);

@@ -32,7 +32,7 @@ namespace yApp.Forms
             btnOncekiAy.Location = new Point(baslangicX, 0);
             btnOncekiAy.FlatStyle = FlatStyle.Flat;
             btnOncekiAy.FlatAppearance.BorderSize = 0;
-            btnOncekiAy.BackColor = Theme.Background;
+            btnOncekiAy.BackColor = Theme.Canvas;
             btnOncekiAy.ForeColor = Theme.Accent;
             btnOncekiAy.Cursor = Cursors.Hand;
             btnOncekiAy.Click += (s, e) => AyDegistir(-1);
@@ -57,7 +57,7 @@ namespace yApp.Forms
             btnSonrakiAy.Location = new Point(baslangicX + Olcek.P(210), 0);
             btnSonrakiAy.FlatStyle = FlatStyle.Flat;
             btnSonrakiAy.FlatAppearance.BorderSize = 0;
-            btnSonrakiAy.BackColor = Theme.Background;
+            btnSonrakiAy.BackColor = Theme.Canvas;
             btnSonrakiAy.ForeColor = Theme.Accent;
             btnSonrakiAy.Cursor = Cursors.Hand;
             btnSonrakiAy.Click += (s, e) => AyDegistir(1);
@@ -66,7 +66,7 @@ namespace yApp.Forms
             // Gün ızgarası
             CalendarPanel takvim = new CalendarPanel();
             takvim.Location = new Point(baslangicX, Olcek.P(28));
-            takvim.BackColor = Theme.Background;
+            takvim.BackColor = Theme.Canvas;
             takvim.Month = secilenTarih;
             takvim.CellSize = kareBoyutu;
             takvim.CellPadding = Olcek.P(3);

@@ -200,9 +200,15 @@ namespace yApp.Tests
                 + string.Join("\n", bulunanlar.ToArray()));
         }
 
-        // Altı aile ikiye indirildi: Segoe UI arayüzün tamamı, Georgia
-        // yalnızca gösterim (tarih, isim, sayı). Trebuchet MS, Calibri,
-        // Segoe Script ve Palatino Linotype kalktı.
+        // Altı aile önce ikiye indi (Segoe UI + Georgia), sonra teke.
+        // Georgia tarih, isim, sayı, başlık ve selamlamada — altı ayrı
+        // rolde — Segoe ile benzer puntolarda kullanılıyordu; iki aile
+        // hiyerarşi kurmak yerine birbiriyle çekişiyordu. Trebuchet MS,
+        // Calibri, Segoe Script ve Palatino Linotype çoktan kalkmıştı.
+        //
+        // "Segoe UI Semibold" ayrı bir aile adı ama aynı ailenin ara
+        // ağırlığı: Regular ile Bold arasındaki basamak eksikti ve her
+        // vurgu Bold'a sıçrıyordu.
         [TestMethod]
         public void YaziIkiAileyeSinirli()
         {
@@ -230,8 +236,9 @@ namespace yApp.Tests
                 "Yazi'de en az 20 rol bekleniyordu, " + fontSayisi + " var.");
 
             aileler.Sort();
-            Assert.AreEqual("Georgia, Segoe UI", string.Join(", ", aileler.ToArray()),
-                "Yalnızca Segoe UI ve Georgia kullanılmalı.");
+            Assert.AreEqual("Segoe UI, Segoe UI Semibold",
+                string.Join(", ", aileler.ToArray()),
+                "Yalnızca Segoe UI ailesi kullanılmalı.");
         }
 
         // Punto ölçeği: 8-28 arası, yarım punto yok. Ölçek dışına çıkan

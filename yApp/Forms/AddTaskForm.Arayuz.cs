@@ -26,7 +26,7 @@ namespace yApp.Forms
             this.StartPosition = FormStartPosition.CenterParent;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.BackColor = Theme.Background;
+            this.BackColor = Theme.Canvas;
 
             Baslik();
             GorevBilgileri();
@@ -44,7 +44,7 @@ namespace yApp.Forms
             Panel headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
             headerPanel.Height = Olcek.P(50);
-            headerPanel.BackColor = Theme.Header;
+            headerPanel.BackColor = Theme.HeaderBar;
             this.Controls.Add(headerPanel);
 
             lblHeader = new Label();
@@ -63,7 +63,7 @@ namespace yApp.Forms
             Panel solPanel = new Panel();
             solPanel.Location = Olcek.P(new Point(0, 55));
             solPanel.Size = Olcek.P(new Size(280, 480));
-            solPanel.BackColor = Theme.Background;
+            solPanel.BackColor = Theme.Canvas;
             this.Controls.Add(solPanel);
 
             // Görev adı
@@ -74,7 +74,7 @@ namespace yApp.Forms
             txtTitle.Location = Olcek.P(new Point(20, 33));
             txtTitle.Size = Olcek.P(new Size(240, 24));
             txtTitle.BorderStyle = BorderStyle.None;
-            txtTitle.BackColor = Theme.Background;
+            txtTitle.BackColor = Theme.Canvas;
             txtTitle.ForeColor = Theme.Text;
             solPanel.Controls.Add(txtTitle);
 
@@ -89,7 +89,7 @@ namespace yApp.Forms
             txtDescription.Size = Olcek.P(new Size(240, 60));
             txtDescription.Multiline = true;
             txtDescription.BorderStyle = BorderStyle.None;
-            txtDescription.BackColor = Theme.Background;
+            txtDescription.BackColor = Theme.Canvas;
             txtDescription.ForeColor = Theme.Text;
             solPanel.Controls.Add(txtDescription);
 
@@ -100,7 +100,7 @@ namespace yApp.Forms
             chkIsRecurring.Text = "Recurring Task";
             chkIsRecurring.Font = Yazi.KucukKalin;
             chkIsRecurring.ForeColor = Theme.Text;
-            chkIsRecurring.BackColor = Theme.Background;
+            chkIsRecurring.BackColor = Theme.Canvas;
             chkIsRecurring.Location = Olcek.P(new Point(20, 175));
             chkIsRecurring.Size = Olcek.P(new Size(150, 24));
             chkIsRecurring.CheckedChanged += ChkIsRecurring_CheckedChanged;
@@ -116,7 +116,7 @@ namespace yApp.Forms
             clbRecurringDays.Location = Olcek.P(new Point(20, 228));
             clbRecurringDays.Size = Olcek.P(new Size(240, 200));
             clbRecurringDays.BorderStyle = BorderStyle.None;
-            clbRecurringDays.BackColor = Theme.Background;
+            clbRecurringDays.BackColor = Theme.Canvas;
             clbRecurringDays.ForeColor = Theme.Text;
             clbRecurringDays.CheckOnClick = true;
             clbRecurringDays.Items.AddRange(new object[]
@@ -137,7 +137,7 @@ namespace yApp.Forms
             Panel sagPanel = new Panel();
             sagPanel.Location = Olcek.P(new Point(275, 55));
             sagPanel.Size = Olcek.P(new Size(280, 480));
-            sagPanel.BackColor = Theme.Background;
+            sagPanel.BackColor = Theme.Canvas;
             this.Controls.Add(sagPanel);
 
             // Seçilen gün göstergesi. Tekrarlama açılınca etiketi
@@ -157,7 +157,7 @@ namespace yApp.Forms
             pnlCalendar = new Panel();
             pnlCalendar.Location = Olcek.P(new Point(0, 55));
             pnlCalendar.Size = Olcek.P(new Size(275, 250));
-            pnlCalendar.BackColor = Theme.Background;
+            pnlCalendar.BackColor = Theme.Canvas;
             sagPanel.Controls.Add(pnlCalendar);
 
             BuildCalendar();
@@ -175,7 +175,7 @@ namespace yApp.Forms
             chkBitis.Text = "Ends on";
             chkBitis.Font = Yazi.KucukKalin;
             chkBitis.ForeColor = Theme.Text;
-            chkBitis.BackColor = Theme.Background;
+            chkBitis.BackColor = Theme.Canvas;
             chkBitis.Location = Olcek.P(new Point(5, 325));
             chkBitis.Size = Olcek.P(new Size(85, 24));
             chkBitis.Visible = false;
@@ -215,7 +215,7 @@ namespace yApp.Forms
             Panel altPanel = new Panel();
             altPanel.Location = Olcek.P(new Point(0, 565));
             altPanel.Size = Olcek.P(new Size(560, 55));
-            altPanel.BackColor = Theme.Card;
+            altPanel.BackColor = Theme.Surface;
             this.Controls.Add(altPanel);
 
             // Cancel butonu
@@ -226,8 +226,8 @@ namespace yApp.Forms
             btnCancel.Location = Olcek.P(new Point(15, 11));
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.FlatAppearance.BorderSize = 0;
-            btnCancel.BackColor = Theme.Card;
-            btnCancel.ForeColor = Theme.SubText;
+            btnCancel.BackColor = Theme.ButonSessiz;
+            btnCancel.ForeColor = Theme.ButonSessizYazi;
             btnCancel.Cursor = Cursors.Hand;
             btnCancel.Click += (s, e) => this.Close();
             altPanel.Controls.Add(btnCancel);
@@ -238,7 +238,7 @@ namespace yApp.Forms
             btnSave.Font = Yazi.GovdeKalin;
             btnSave.Size = Olcek.P(new Size(120, 36));
             btnSave.Location = Olcek.P(new Point(425, 9));
-            btnSave.BackColor = Theme.Header;
+            btnSave.BackColor = Theme.ButonBirincil;
             btnSave.Click += BtnSave_Click;
             altPanel.Controls.Add(btnSave);
 

@@ -30,7 +30,7 @@ namespace yApp.Forms
             this.StartPosition = FormStartPosition.CenterParent;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.BackColor = Theme.Background;
+            this.BackColor = Theme.Canvas;
 
             Baslik();
             GorevTanimi();
@@ -74,7 +74,7 @@ namespace yApp.Forms
             // buydu, kutu da ona hizalandı.
             txtTitle.Size = Olcek.P(new Size(390, 28));
             txtTitle.BorderStyle = BorderStyle.None;
-            txtTitle.BackColor = Theme.Background;
+            txtTitle.BackColor = Theme.Canvas;
             txtTitle.ForeColor = Theme.MonthlyInk;
             this.Controls.Add(txtTitle);
 
@@ -95,7 +95,7 @@ namespace yApp.Forms
             pnlColorPicker = new Panel();
             pnlColorPicker.Location = Olcek.P(new Point(25, 165));
             pnlColorPicker.Size = Olcek.P(new Size(400, 40));
-            pnlColorPicker.BackColor = Theme.Background;
+            pnlColorPicker.BackColor = Theme.Canvas;
             this.Controls.Add(pnlColorPicker);
 
             for (int i = 0; i < renkler.Length; i++)
@@ -190,7 +190,7 @@ namespace yApp.Forms
             // 15 + 7*46 = 337px yer istiyor; 380 hem ona bol bol yetiyor
             // hem de soldaki 30px boşluğu sağda da bırakıyor.
             pnlCalendar.Size = Olcek.P(new Size(380, 290));
-            pnlCalendar.BackColor = Theme.Background;
+            pnlCalendar.BackColor = Theme.Canvas;
             this.Controls.Add(pnlCalendar);
 
             BuildCalendar();
@@ -207,8 +207,8 @@ namespace yApp.Forms
             btnVazgec.Location = Olcek.P(new Point(20, 540));
             btnVazgec.FlatStyle = FlatStyle.Flat;
             btnVazgec.FlatAppearance.BorderSize = 0;
-            btnVazgec.FlatAppearance.MouseOverBackColor = Theme.CardHover;
-            btnVazgec.BackColor = Theme.Background;
+            btnVazgec.FlatAppearance.MouseOverBackColor = Theme.Sunken;
+            btnVazgec.BackColor = Theme.Canvas;
             btnVazgec.ForeColor = Theme.MonthlySubText;
             btnVazgec.Cursor = Cursors.Hand;
             btnVazgec.Click += (s, e) => this.Close();
@@ -227,7 +227,7 @@ namespace yApp.Forms
             btnSave.Size = Olcek.P(new Size(130, 42));
             btnSave.Location = Olcek.P(new Point(280, 540));
             btnSave.CornerRadius = Olcek.P(20);
-            btnSave.BackColor = Theme.MonthlyHeader;
+            btnSave.BackColor = Theme.ButonBirincil;
             btnSave.Click += BtnSave_Click;
             this.Controls.Add(btnSave);
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -19,7 +19,7 @@ namespace yApp.Forms
         {
             Color cardBg = gorev.IsCompleted
                 ? Theme.DoneCard
-                : Color.White;
+                : Theme.Surface;
             Color textColor = gorev.IsCompleted
                 ? Theme.TaskSubText
                 : Theme.Text;
@@ -81,8 +81,11 @@ namespace yApp.Forms
             // silme düğmesiyle karışıyordu — ikisi de sıcak renkti ve
             // yan yana duruyorlardı.
 
+            // Zemin Theme.Card idi; kart da beyazlayınca düğme kartın
+            // içinde kayboluyordu. Artık zemin rengi: beyaz kartın
+            // üstünde açık gri bir yonga olarak okunuyor.
             kart.Controls.Add(KartDugmesi("✎", Yazi.KucukKalin, 2,
-                Theme.Card, Theme.Text, genislik,
+                Theme.Canvas, Theme.Text, genislik,
                 (s, e) =>
                 {
                     using (AddTaskForm form = new AddTaskForm(gorev))

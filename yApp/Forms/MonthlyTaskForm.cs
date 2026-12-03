@@ -95,7 +95,7 @@ namespace yApp.Forms
 
             takvim = new CalendarPanel();
             takvim.Location = Olcek.P(new Point(15, 0));
-            takvim.BackColor = Theme.Background;
+            takvim.BackColor = Theme.Canvas;
             takvim.Month = new DateTime(yil, ay, 1);
             takvim.CellSize = kareBoyutu;
             takvim.CellPadding = Olcek.P(4);

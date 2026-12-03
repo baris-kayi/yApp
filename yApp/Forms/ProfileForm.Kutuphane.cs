@@ -23,7 +23,7 @@ namespace yApp.Forms
             Panel sekmePanel = new Panel();
             sekmePanel.Location = Olcek.P(new Point(0, 0));
             sekmePanel.Size = Olcek.P(new Size(700, 50));
-            sekmePanel.BackColor = Theme.Background;
+            sekmePanel.BackColor = Theme.Canvas;
             sagPanel.Controls.Add(sekmePanel);
 
             Button btnKitaplar = new Button();
@@ -34,7 +34,7 @@ namespace yApp.Forms
             btnKitaplar.FlatStyle = FlatStyle.Flat;
             btnKitaplar.FlatAppearance.BorderSize = 0;
             btnKitaplar.BackColor = aktifSekme == "Books"
-                ? Theme.Accent : Theme.Background;
+                ? Theme.Accent : Theme.Canvas;
             btnKitaplar.ForeColor = aktifSekme == "Books"
                 ? Color.White : Theme.Text;
             btnKitaplar.Cursor = Cursors.Hand;
@@ -54,7 +54,7 @@ namespace yApp.Forms
             btnFilmler.FlatStyle = FlatStyle.Flat;
             btnFilmler.FlatAppearance.BorderSize = 0;
             btnFilmler.BackColor = aktifSekme == "Movies"
-                ? Theme.Accent : Theme.Background;
+                ? Theme.Accent : Theme.Canvas;
             btnFilmler.ForeColor = aktifSekme == "Movies"
                 ? Color.White : Theme.Text;
             btnFilmler.Cursor = Cursors.Hand;
@@ -92,7 +92,7 @@ namespace yApp.Forms
             icerikPanel = new Panel();
             icerikPanel.Location = Olcek.P(new Point(0, 55));
             icerikPanel.Size = Olcek.P(new Size(700, 565));
-            icerikPanel.BackColor = Theme.Background;
+            icerikPanel.BackColor = Theme.Canvas;
             icerikPanel.AutoScroll = true;
             sagPanel.Controls.Add(icerikPanel);
         }
