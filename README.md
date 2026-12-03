@@ -4,6 +4,19 @@ Haftalık görev takibini, aylık plan takvimini ve kişisel bir kitap/film
 kütüphanesini tek pencerede toplayan masaüstü uygulaması. Windows Forms ile
 yazıldı, verisini yerel bir SQLite dosyasında tutar.
 
+## İndir ve çalıştır
+
+Hazır sürüm **[Releases](../../releases)** sayfasında. ZIP'i indir, bir
+klasöre çıkar, `yApp.exe`'yi çalıştır. Kurulum gerekmiyor.
+
+Windows 10 (1803 ve üstü) ya da Windows 11 yeterli: .NET Framework 4.7.2
+bu sürümlerle birlikte geliyor, ayrıca kurmak gerekmez.
+
+Klasörün tamamını çıkar — `yApp.exe` yanındaki DLL'lere ve `x86`/`x64`
+alt klasörlerindeki `SQLite.Interop.dll` dosyalarına ihtiyaç duyar.
+Veriler uygulama klasörüne değil `%AppData%\yApp` altına yazılır; klasörü
+taşısan ya da silsen de verin kalır.
+
 ## Ekranlar
 
 **Haftalık görünüm** — haftanın yedi günü yan yana, bugünün kolonu vurgulu.
@@ -38,16 +51,30 @@ durum ve yıldız puanı. Üstteki sayaçlar yalnızca bitirilenleri sayar.
 
 ## Derleme
 
-Visual Studio 2022 (veya tek başına MSBuild) ve .NET Framework 4.7.2
-yeterli.
+Kaynaktan derlemek yalnızca geliştirmek için gerekli; kullanmak için
+yukarıdaki hazır sürüm yeterli.
+
+**Visual Studio 2022 ile** (önerilen): `yApp.sln`'i aç ve derle. NuGet
+paketlerini VS kendisi indirir, başka bir adım yok.
+
+**Komut satırından:** `yApp` eski biçimli `packages.config` kullandığı
+için paketleri `nuget.exe` geri yüklemeli. `MSBuild -t:Restore` bu
+projeyi atlar (yalnızca `yApp.Tests`'i görür), `dotnet restore` de işe
+yaramaz. `nuget.exe` Windows'la gelmez;
+[nuget.org/downloads](https://www.nuget.org/downloads) adresinden tek
+dosya olarak iner.
 
 ```
 nuget restore yApp.sln
 msbuild yApp.sln -p:Configuration=Release
 ```
 
-Tek bağımlılık `System.Data.SQLite`; `packages.config` üzerinden NuGet'ten
-gelir. Çıktı: `yApp/bin/Release/yApp.exe`.
+Buradaki `msbuild` Visual Studio'nunki olmalı, .NET SDK'nınki değil
+(sebebi aşağıda, Testler bölümünde).
+
+Tek bağımlılık `System.Data.SQLite`. Çıktı:
+`yApp/bin/Release/yApp.exe` — o klasörün tamamı kendi kendine yeterlidir
+ve olduğu gibi dağıtılabilir.
 
 ## Testler
 
@@ -153,3 +180,8 @@ yApp/
 
 Formlar arayüzü Designer ile değil kodla kurar; `*.Designer.cs` dosyaları
 yalnızca iskelet içerir.
+
+## Lisans
+
+MIT — tam metni [LICENSE](LICENSE) dosyasında. Özetçe: kullanabilir,
+değiştirebilir ve dağıtabilirsin; tek şart telif notunu korumak.
