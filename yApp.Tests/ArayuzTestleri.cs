@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -1061,6 +1062,121 @@ namespace yApp.Tests
                 Assert.IsTrue(sonra <= once + 200,
                     "30 ay gezinmesinde pencere tanıtıcısı " + once + " -> "
                     + sonra + "; BuildCalendar eskileri atmıyor.");
+
+                form.Close();
+            }
+        }
+        // ── 7) ÖLÇEKLENMEMİŞ KENAR PAYLARI ───────────────────────
+
+        // Birkaç yerde kutuların kenar payı Olcek.P'den geçmiyordu:
+        // literal aygıt pikseli sayıldığı için katsayı büyürken pay
+        // SABİT kalıyor, içerik kenara dayanıp taşıyordu. Bu testler
+        // iki yeri kilitliyor; ölçüm 2026-12-03:
+        //
+        //   uzun plan adının sol panelden taşması
+        //     düzeltme öncesi  x1.25: 7px   x1.50: 21px  x1.75: 36px
+        //     sonrası          x1.25: 1px   x1.50: -5px  x1.75: 1px
+        //
+        //   gün kartının kolon içindeki sağ payı
+        //     öncesi           x1.25: 8px   x1.50: 4px   x1.75: 2px
+        //     sonrası          x1.25: 13px  x1.50: 14px  x1.75: 17px
+        //
+        // Katsayı 1,0'da ikisi de değişmiyor (Olcek.P(x) == x), yani
+        // bu testler yalnızca ölçekli halde bir şey söylüyor.
+
+        private static MonthlyTaskService.MonthlyTaskItem UzunPlan()
+        {
+            MonthlyTaskService.MonthlyTaskItem plan =
+                new MonthlyTaskService.MonthlyTaskItem();
+            // Bütçeyi her katsayıda aşacak kadar uzun: kırpma
+            // tetiklenmezse test bütçeyi hiç sınamaz.
+            plan.Title = string.Concat(Enumerable.Repeat(
+                "Her gun yurumeye cikmak defterine yazmak ve aksam tekrar etmek ", 4)).Trim();
+            plan.Color = "#E01E00";
+            plan.YearMonth = DateTime.Today.ToString("yyyy-MM", EnUs);
+            plan.Days = new List<int>(new[] { 5 });
+            return plan;
+        }
+
+        [STATestMethod]
+        public void UzunPlanAdiOlcekliDePanelinIcindeKaliyor()
+        {
+            MonthlyTaskService.AddMonthlyTask(UzunPlan());
+            Olcek.KatsayiAyarla(1.5);
+
+            using (MonthlyView form = Ac(new MonthlyView()))
+            {
+                Panel solPanel = (Panel)Alan(form, "leftPanel");
+
+                Label planAdi = null;
+                foreach (Control ctrl in Hepsi(solPanel))
+                {
+                    Label lbl = ctrl as Label;
+                    if (lbl != null && lbl.AutoSize
+                            && lbl.Text.StartsWith("Her gun"))
+                    {
+                        planAdi = lbl;
+                        break;
+                    }
+                }
+
+                Assert.IsNotNull(planAdi,
+                    "kurgu geçerliliği: plan adı etiketi kurulmalı.");
+
+                // Kurgu geçerliliği: ad bütçeyi aşıp kırpılmış olmalı,
+                // yoksa bütçenin genişliği hiç sınanmaz.
+                Assert.IsTrue(planAdi.Text.EndsWith("…"),
+                    "kurgu geçerliliği: ad kırpılmalıydı, bulunan: "
+                    + planAdi.Text);
+
+                int sagKenar = planAdi.Left + planAdi.Width;
+
+                // 3px pay: Kirpma.MetniSigdir TextRenderer.MeasureText ile
+                // ölçüyor, etiketin AutoSize genişliği ise bir iki piksel
+                // farklı çıkıyor. Düzeltme öncesi taşma 21px, yani bu pay
+                // hatayı gizlemiyor.
+                Assert.IsTrue(sagKenar <= solPanel.ClientSize.Width + 3,
+                    "Plan adı sol panelin dışına taşıyor: sağ kenar "
+                    + sagKenar + ", panel " + solPanel.ClientSize.Width);
+
+                form.Close();
+            }
+        }
+
+        [STATestMethod]
+        public void GorevKartiOlcekliDeKolonIcindeKalmaliyor()
+        {
+            Gorev("Matematik tekrar", DateTime.Today);
+            Olcek.KatsayiAyarla(1.5);
+
+            using (MainForm form = Ac(new MainForm()))
+            {
+                Panel bodyPanel = (Panel)Alan(form, "bodyPanel");
+
+                Panel gorevlerPanel = null;
+                Control kart = null;
+                foreach (Control ctrl in Hepsi(bodyPanel))
+                {
+                    Panel kap = ctrl as Panel;
+                    if (kap == null || !kap.AutoScroll) continue;
+                    if (kap.Controls.Count == 0) continue;
+                    gorevlerPanel = kap;
+                    kart = kap.Controls[0];
+                    break;
+                }
+
+                Assert.IsNotNull(kart,
+                    "kurgu geçerliliği: gün kolonunda görev kartı olmalı.");
+
+                int pay = gorevlerPanel.ClientSize.Width
+                    - (kart.Left + kart.Width);
+
+                // Pay mantıksal 10px; katsayıyla büyümeli. Düzeltme öncesi
+                // 1,5'te 4px'e düşüyordu, yani kart kolonun ayırıcı
+                // çizgisine dayanıyordu.
+                Assert.IsTrue(pay >= Olcek.P(10) - 3,
+                    "Gün kartının sağ payı ölçekle büyümüyor: bulunan "
+                    + pay + ", beklenen en az " + (Olcek.P(10) - 3));
 
                 form.Close();
             }

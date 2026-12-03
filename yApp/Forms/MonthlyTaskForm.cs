@@ -270,7 +270,7 @@ namespace yApp.Forms
             btnSave.Font = Yazi.GovdeKalin;
             btnSave.Size = Olcek.P(new Size(130, 42));
             btnSave.Location = Olcek.P(new Point(280, 540));
-            btnSave.CornerRadius = 20;
+            btnSave.CornerRadius = Olcek.P(20);
             btnSave.BackColor = Theme.MonthlyHeader;
             btnSave.Click += BtnSave_Click;
             this.Controls.Add(btnSave);

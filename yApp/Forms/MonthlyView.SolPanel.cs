@@ -136,7 +136,7 @@ namespace yApp.Forms
             takvim.HeaderFont = Yazi.Etiket;
             takvim.HeaderForeColor = Theme.MonthlySubText;
             takvim.DayFont = Yazi.Govde;
-            takvim.DayLabelHeight = 24;
+            takvim.DayLabelHeight = Olcek.P(24);
             takvim.DayBackColor = Theme.MonthlyDay;
             takvim.DayForeColor = Theme.MonthlyInk;
             takvim.TodayBackColor = Theme.MonthlyToday;
@@ -235,11 +235,11 @@ namespace yApp.Forms
             // (sağ tık menüsü) ve sabit geniş bir kutu boş alana
             // tıklayınca da menüyü açardı.
             //
-            // 33 ve 12 bilerek ölçeklenmemiş halde bırakıldı: bu bölme
-            // davranışı değiştirmemeli. Komşuları Olcek.P'den geçtiği için
-            // muhtemelen eksik, ayrıca bakılmalı.
+            // 33 etiketin sol kenarı, 12 sağdaki pay — ikisi de mantıksal
+            // piksel. Ölçekten geçmiyorlardı, yani %150'de bütçe 23px
+            // fazla çıkıyor ve ad panelin dışına taşıyordu.
             Kirpma.MetniSigdir(ipucu, lblGorevAdi, gorev.Title,
-                leftPanel.Width - 33 - 12);
+                leftPanel.Width - Olcek.P(33) - Olcek.P(12));
 
             ContextMenuStrip menu = PlanMenusu(gorev, yearMonth);
 

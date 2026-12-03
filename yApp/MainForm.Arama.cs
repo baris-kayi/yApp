@@ -47,7 +47,8 @@ namespace yApp.Forms
             int y = 0;
             foreach (yappItem gorev in sonuclar)
             {
-                Panel satir = AramaSatiri(gorev, kultur, liste.Width - 30);
+                Panel satir = AramaSatiri(gorev, kultur,
+                    liste.Width - Olcek.P(30));
                 satir.Location = new Point(0, y);
                 liste.Controls.Add(satir);
                 y += satir.Height + Olcek.P(6);

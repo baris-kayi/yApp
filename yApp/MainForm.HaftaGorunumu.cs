@@ -185,10 +185,11 @@ namespace yApp.Forms
 
             foreach (yappItem gorev in gorevler)
             {
-                // 20 bilerek ölçeklenmemiş halde bırakıldı: bu bölme
-                // davranışı değiştirmemeli. Komşuları Olcek.P'den geçtiği
-                // için muhtemelen eksik, ayrıca bakılmalı.
-                Panel gorevKart = CreateDayTaskCard(gorev, gun, kolonGenisligi - 20);
+                // 20 kartın iki yanındaki boşluk; mantıksal piksel.
+                // Ölçekten geçmiyordu, yani %150'de kart kolondan
+                // 10px geniş çıkıyordu.
+                Panel gorevKart = CreateDayTaskCard(gorev, gun,
+                    kolonGenisligi - Olcek.P(20));
                 gorevKart.Location = new Point(Olcek.P(5), gorevY);
                 gorevlerPanel.Controls.Add(gorevKart);
                 gorevY += gorevKart.Height + Olcek.P(8);

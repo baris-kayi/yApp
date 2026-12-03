@@ -42,7 +42,7 @@ namespace yApp.Forms
             // ── İÇ PANEL (satırlar buraya eklenecek) ──
             Panel icPanel = new Panel();
             icPanel.Location = Olcek.P(new Point(0, 0));
-            icPanel.Width = scrollPanel.Width - 20;
+            icPanel.Width = scrollPanel.Width - Olcek.P(20);
             icPanel.BackColor = Theme.NotePaper;
             icPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             scrollPanel.Controls.Add(icPanel);
@@ -137,7 +137,7 @@ namespace yApp.Forms
             }
 
             // İç panel yüksekliğini ayarla
-            icPanel.Height = satirSayisi * satirYuksekligi + 10;
+            icPanel.Height = satirSayisi * satirYuksekligi + Olcek.P(10);
         }
 
         // SatirEkle bilerek bölünmedi. Tek bir satırı kuran tutarlı bir
