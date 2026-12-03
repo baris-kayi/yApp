@@ -75,6 +75,18 @@
     <Compile Include="Database\BackupManager.cs" />
     <Compile Include="Database\DatabaseException.cs" />
     <Compile Include="Database\DatabaseManager.cs" />
+    <Compile Include="Database\DatabaseManager.Sema.cs">
+      <DependentUpon>DatabaseManager.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Database\DatabaseManager.Goc.cs">
+      <DependentUpon>DatabaseManager.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Database\DatabaseManager.GocTekrarlayan.cs">
+      <DependentUpon>DatabaseManager.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Database\DatabaseManager.GocHedefler.cs">
+      <DependentUpon>DatabaseManager.cs</DependentUpon>
+    </Compile>
     <Compile Include="Helpers\AppIcon.cs" />
     <Compile Include="Helpers\AppPaths.cs" />
     <Compile Include="Helpers\FormOlcusu.cs" />
