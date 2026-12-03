@@ -128,6 +128,62 @@ namespace yApp.Tests
                 + string.Join("\n", bulunanlar.ToArray()));
         }
 
+        // Veritabanına yazılan tarih KÜLTÜRSÜZ biçimlenmemeli. Üstteki
+        // kararın (yazılan tarihler gösterimden bağımsız kalmalı) kod
+        // tarafındaki bekçisi.
+        //
+        // Ölçüldü (2026-12-03): özel biçim dizgisinde ":" kültürün SAAT
+        // AYIRICISI sayılıyor ve kültürün varsayılan takvimi Gregoryen
+        // değilse yıl bambaşka çıkıyor. 2026-06-03 14:05:09 için
+        // kültürsüz ToString:
+        //   tr-TR / en-US / de-DE : 2026-06-03 14:05:09
+        //   th-TH (Budist)        : 2569-06-03 14:05:09
+        //   ar-SA (Ümmülkura)     : 1447-12-17 14:05:09
+        //   fa-IR (Fars)          : 1405-03-13 14:05:09
+        //
+        // TaskService.AddTasks tam bunu yapıyordu: DueDate ve CreatedDate
+        // kültürsüz yazılıyor, StartDate/EndDate ise GunMetni ile
+        // invariant yazılıyordu — aynı satırda iki farklı takvim.
+        //
+        // Yalnızca Services ve Database taranıyor: arayüzdeki ToString
+        // gösterim işi ve kültürü Kultur.Arayuz belirliyor.
+        [TestMethod]
+        public void VeritabaniTarihleriKultursuzBicimlenmiyor()
+        {
+            List<string> bulunanlar = new List<string>();
+
+            foreach (string yol in KaynakDosyalari())
+            {
+                if (yol.IndexOf(@"\Services\", StringComparison.OrdinalIgnoreCase) < 0
+                        && yol.IndexOf(@"\Database\", StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+
+                string ad = Path.GetFileName(yol);
+                string[] satirlar = File.ReadAllLines(yol);
+
+                for (int i = 0; i < satirlar.Length; i++)
+                {
+                    // Biçim dizgisi olmayan ToString() zararsız
+                    // (reader["Title"].ToString() gibi).
+                    if (!Regex.IsMatch(satirlar[i], @"\.ToString\(\"""))
+                        continue;
+
+                    // Kültür argümanı bir sonraki satıra sarkmış olabilir.
+                    string kapsam = satirlar[i];
+                    if (i + 1 < satirlar.Length) kapsam += satirlar[i + 1];
+
+                    if (kapsam.IndexOf("Culture", StringComparison.Ordinal) < 0)
+                        bulunanlar.Add(ad + ":" + (i + 1) + "  "
+                            + satirlar[i].Trim());
+                }
+            }
+
+            Assert.AreEqual(0, bulunanlar.Count,
+                "Veritabanına yazılan tarih CultureInfo.InvariantCulture "
+                + "ile biçimlenmeli:\n"
+                + string.Join("\n", bulunanlar.ToArray()));
+        }
+
         // ── YAZI TİPLERİ ─────────────────────────────────────────
 
         // Ham new Font yalnızca Yazi'de olur. Tek istisna CalendarPanel:

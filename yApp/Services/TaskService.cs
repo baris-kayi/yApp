@@ -43,8 +43,8 @@ namespace yApp.Services
                         {
                             cmd.Parameters.AddWithValue("@Title", task.Title);
                             cmd.Parameters.AddWithValue("@Description", task.Description ?? "");
-                            cmd.Parameters.AddWithValue("@CreatedDate", task.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss"));
-                            cmd.Parameters.AddWithValue("@DueDate", task.DueDate.HasValue ? task.DueDate.Value.ToString("yyyy-MM-dd") : "");
+                            cmd.Parameters.AddWithValue("@CreatedDate", ZamanMetni(task.CreatedDate));
+                            cmd.Parameters.AddWithValue("@DueDate", GunMetni(task.DueDate));
                             cmd.Parameters.AddWithValue("@TaskType", TurMetni(task.IsRecurring));
                             cmd.Parameters.AddWithValue("@IsRecurring", task.IsRecurring ? 1 : 0);
                             cmd.Parameters.AddWithValue("@RecurringPattern", task.RecurringPattern ?? "");
@@ -305,6 +305,20 @@ namespace yApp.Services
         private static string GunAnahtari(DateTime gun)
         {
             return gun.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        // CreatedDate saat de taşıyor. InvariantCulture şart: özel biçim
+        // dizgisinde ":" kültürün SAAT AYIRICISI sayılıyor, üstelik
+        // kültürün varsayılan takvimi Gregoryen değilse yıl bambaşka
+        // çıkıyor. Ölçüldü (2026-12-03), 2026-06-03 14:05:09 için:
+        //   tr-TR / en-US / de-DE : 2026-06-03 14:05:09
+        //   th-TH (Budist)        : 2569-06-03 14:05:09
+        //   ar-SA (Ümmülkura)     : 1447-12-17 14:05:09
+        //   fa-IR (Fars)          : 1405-03-13 14:05:09
+        private static string ZamanMetni(DateTime zaman)
+        {
+            return zaman.ToString("yyyy-MM-dd HH:mm:ss",
+                CultureInfo.InvariantCulture);
         }
 
         private static string GunAdi(DateTime gun)

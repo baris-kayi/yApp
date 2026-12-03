@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Threading;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using yApp.Database;
@@ -289,11 +291,43 @@ namespace yApp.Tests
         [TestMethod]
         public void TarihlerDegismezBicimdeYazilir()
         {
-            yappItem gorev = Gorev("gorev");
-            gorev.DueDate = new DateTime(2026, 6, 3);
-            TaskService.AddTask(gorev);
+            // Testin adı "değişmez biçim" diyor ama kültürü sabitlemeden
+            // bunu sınamıyordu: makine tr-TR (Gregoryen) olduğu için
+            // kültürsüz ToString de aynı sonucu veriyordu. Kültür burada
+            // bilerek Budist takvimine çekiliyor.
+            //
+            // Ölçüldü (2026-12-03), 2026-06-03 için kültürsüz ToString:
+            //   th-TH 2569-06-03, ar-SA 1447-12-17, fa-IR 1405-03-13.
+            // Böyle bir makinede eklenen görev hiçbir güne düşmezdi:
+            // sorgu @Gun parametresini GunAnahtari ile (invariant)
+            // üretiyor, karşılaştırma hiç eşleşmezdi.
+            KulturIle("th-TH", () =>
+            {
+                yappItem gorev = Gorev("gorev");
+                gorev.CreatedDate = new DateTime(2026, 6, 3, 14, 5, 9);
+                gorev.DueDate = new DateTime(2026, 6, 3);
+                TaskService.AddTask(gorev);
 
-            Assert.AreEqual("2026-06-03", Metin("SELECT DueDate FROM Tasks"));
+                Assert.AreEqual("2026-06-03",
+                    Metin("SELECT DueDate FROM Tasks"),
+                    "DueDate Gregoryen ve değişmez biçimde yazılmalı.");
+                Assert.AreEqual("2026-06-03 14:05:09",
+                    Metin("SELECT CreatedDate FROM Tasks"),
+                    "CreatedDate de öyle; özel biçimde \":\" kültürün saat "
+                    + "ayırıcısı sayılıyor.");
+            });
+        }
+
+        // Kültürü geçici olarak değiştirir. [assembly: DoNotParallelize]
+        // olduğu için süreç genelinde olması sorun değil, ama her halde
+        // geri alınmalı.
+        private static void KulturIle(string ad, Action islem)
+        {
+            CultureInfo eski = Thread.CurrentThread.CurrentCulture;
+            Thread.CurrentThread.CurrentCulture =
+                CultureInfo.GetCultureInfo(ad);
+            try { islem(); }
+            finally { Thread.CurrentThread.CurrentCulture = eski; }
         }
 
         [TestMethod]
