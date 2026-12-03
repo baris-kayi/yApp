@@ -15,28 +15,52 @@ namespace yApp.Tests
     public abstract class TestTemeli
     {
         private string klasor;
+        private string mirasKlasor;
 
         protected string VeriKlasoru { get { return klasor; } }
         protected string VeritabaniYolu { get { return Path.Combine(klasor, "taskflow.db"); } }
         protected string YedekKlasoru { get { return Path.Combine(klasor, "backups"); } }
 
+        // Eski sürümün klasörü: taşımalar buradan okuyor. Gerçek
+        // Application.StartupPath (yani bin\Debug) yerine geçici bir
+        // klasöre yönlendiriliyor — testler asla uygulamanın kendi
+        // klasörüne yazmamalı.
+        //
+        // Klasör BİLEREK oluşturulmuyor: taşımaların "klasör yoksa
+        // sessizce geç" dalı da sınanabilsin. İhtiyaç duyan test
+        // MirasKlasoruKur() çağırıyor.
+        protected string MirasKlasoru { get { return mirasKlasor; } }
+
+        protected void MirasKlasoruKur()
+        {
+            Directory.CreateDirectory(mirasKlasor);
+        }
+
         [TestInitialize]
         public void Hazirla()
         {
-            klasor = Path.Combine(Path.GetTempPath(),
+            string temel = Path.Combine(Path.GetTempPath(),
                 "yApp-test-" + Guid.NewGuid().ToString("N"));
+
+            klasor = Path.Combine(temel, "veri");
+            mirasKlasor = Path.Combine(temel, "miras");
+
             Directory.CreateDirectory(klasor);
             Environment.SetEnvironmentVariable("YAPP_DATA_DIR", klasor);
+            Environment.SetEnvironmentVariable("YAPP_LEGACY_DIR", mirasKlasor);
         }
 
         [TestCleanup]
         public void Temizle()
         {
             Environment.SetEnvironmentVariable("YAPP_DATA_DIR", null);
+            Environment.SetEnvironmentVariable("YAPP_LEGACY_DIR", null);
 
             try
             {
-                if (Directory.Exists(klasor)) Directory.Delete(klasor, true);
+                // İkisinin de üstündeki ortak klasör silinir.
+                string temel = Path.GetDirectoryName(klasor);
+                if (Directory.Exists(temel)) Directory.Delete(temel, true);
             }
             catch (IOException)
             {

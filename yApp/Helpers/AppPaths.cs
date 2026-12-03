@@ -38,10 +38,29 @@ namespace yApp.Helpers
             get { return Path.Combine(DataFolder, "taskflow.db"); }
         }
 
+        // Miras klasörü YAPP_LEGACY_DIR ile değiştirilebilir —
+        // DataFolder'daki desenin aynısı. Buna ihtiyaç duyulmasının
+        // sebebi: eski klasörden okuyan iki taşıma (veritabanı dosyası
+        // ve hedefler_*.json aktarımı) Application.StartupPath'e baktığı
+        // için testten yönlendirilemiyor, dolayısıyla hiç test
+        // edilemiyordu.
+        //
+        // DataFolder gibi klasörü OLUŞTURMUYOR: taşımalar klasörün
+        // varlığını kendileri sınıyor ve yoksa sessizce geçiyor.
+        private const string mirasOrtamDegiskeni = "YAPP_LEGACY_DIR";
+
         // Eski sürümlerde veri uygulama klasöründeydi; taşıma için gerekli.
         public static string LegacyFolder
         {
-            get { return Application.StartupPath; }
+            get
+            {
+                string klasor = Environment.GetEnvironmentVariable(
+                    mirasOrtamDegiskeni);
+
+                if (!string.IsNullOrWhiteSpace(klasor)) return klasor;
+
+                return Application.StartupPath;
+            }
         }
     }
 }
