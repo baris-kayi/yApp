@@ -174,6 +174,40 @@ namespace yApp.Tests
                 + "yeniden denenmesin.");
         }
 
+        // Üç dosyadan ortadaki okunamıyor. Eskiden bütün döngü tek bir
+        // try/catch içindeydi ve HedefDosyasiniAktar'ın kendi koruması
+        // yoktu: ilk hata kalan dosyaları iptal ediyor, GoalsMigrated ise
+        // yine '1' yazılıyordu. Yani o ayların hedefleri sessizce ve
+        // KALICI olarak kayboluyordu.
+        //
+        // İddia sıralamadan bağımsız: Directory.GetFiles'ın hangi sırayla
+        // döndüğü garanti değil, ama okunabilir iki dosyanın ikisi de
+        // aktarılmış olmalı.
+        [TestMethod]
+        public void OkunamayanDosyaDigerlerininAktariminiIptalEtmez()
+        {
+            HedefDosyasi("hedefler_2026_04.json", "nisan|0");
+            HedefDosyasi("hedefler_2026_05.json", "mayis|0");
+            HedefDosyasi("hedefler_2026_06.json", "haziran|0");
+
+            string kilitli = Path.Combine(MirasKlasoru, "hedefler_2026_05.json");
+
+            // FileShare.None: File.ReadAllLines bu dosyada IOException atar.
+            using (FileStream tut = new FileStream(kilitli, FileMode.Open,
+                    FileAccess.Read, FileShare.None))
+            {
+                DatabaseManager.InitializeDatabase();
+            }
+
+            Assert.AreEqual(1, HedefSayisi("2026-04"),
+                "Nisan aktarılmalı.");
+            Assert.AreEqual(1, HedefSayisi("2026-06"),
+                "Haziran da aktarılmalı — okunamayan dosya kalanları "
+                + "iptal etmemeli.");
+            Assert.AreEqual(0, HedefSayisi("2026-05"),
+                "Okunamayan dosyanın ayı boş kalmalı.");
+        }
+
         // ── VERİTABANI DOSYASININ TAŞINMASI ──────────────────────
 
         [TestMethod]

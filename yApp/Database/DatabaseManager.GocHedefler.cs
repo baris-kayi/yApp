@@ -17,19 +17,38 @@ namespace yApp.Database
         {
             if (AyarOku(conn, "GoalsMigrated") == "1") return;
 
+            string klasor;
+            string[] dosyalar;
             try
             {
-                string klasor = AppPaths.LegacyFolder;
-                if (Directory.Exists(klasor))
-                {
-                    foreach (string dosya in Directory.GetFiles(klasor, "hedefler_*.json"))
-                        HedefDosyasiniAktar(conn, dosya);
-                }
+                klasor = AppPaths.LegacyFolder;
+                if (!Directory.Exists(klasor)) dosyalar = new string[0];
+                else dosyalar = Directory.GetFiles(klasor, "hedefler_*.json");
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(
-                    "Hedefler taşınamadı: " + ex.Message);
+                    "Hedef dosyaları listelenemedi: " + ex.Message);
+                dosyalar = new string[0];
+            }
+
+            // Her dosya kendi try/catch'inde. Eskiden bütün döngü tek bir
+            // try içindeydi: ortadaki dosya okunamazsa sonrakiler hiç
+            // aktarılmıyor, GoalsMigrated ise yine yazılıyordu — o ayların
+            // hedefleri sessizce ve kalıcı olarak kayboluyordu.
+            foreach (string dosya in dosyalar)
+            {
+                try
+                {
+                    HedefDosyasiniAktar(conn, dosya);
+                }
+                catch (Exception ex)
+                {
+                    // Hangi dosyanın atlandığı yazılıyor; kalanlara devam.
+                    System.Diagnostics.Debug.WriteLine("Hedef dosyası "
+                        + "atlandı (" + Path.GetFileName(dosya) + "): "
+                        + ex.Message);
+                }
             }
 
             AyarYaz(conn, "GoalsMigrated", "1");
