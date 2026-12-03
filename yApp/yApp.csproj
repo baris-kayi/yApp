@@ -83,6 +83,7 @@
     <Compile Include="Helpers\Kirpma.cs" />
     <Compile Include="Helpers\Olcek.cs" />
     <Compile Include="Helpers\Metin.cs" />
+    <Compile Include="Helpers\GorevZamani.cs" />
     <Compile Include="Helpers\CalendarPanel.cs">
       <SubType>Component</SubType>
     </Compile>
