@@ -131,6 +131,18 @@
     <Compile Include="Forms\ProfileForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\ProfileForm.SolPanel.cs">
+      <DependentUpon>ProfileForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ProfileForm.Yedek.cs">
+      <DependentUpon>ProfileForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ProfileForm.Kutuphane.cs">
+      <DependentUpon>ProfileForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ProfileForm.Kart.cs">
+      <DependentUpon>ProfileForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\ProfileForm.Designer.cs">
       <DependentUpon>ProfileForm.cs</DependentUpon>
     </Compile>
