@@ -122,6 +122,9 @@
     <Compile Include="Forms\MonthlyTaskForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\MonthlyTaskForm.Arayuz.cs">
+      <DependentUpon>MonthlyTaskForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\MonthlyTaskForm.Designer.cs">
       <DependentUpon>MonthlyTaskForm.cs</DependentUpon>
     </Compile>
