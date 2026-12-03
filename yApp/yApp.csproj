@@ -119,6 +119,12 @@
     <Compile Include="Forms\MonthlyView.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\MonthlyView.SolPanel.cs">
+      <DependentUpon>MonthlyView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\MonthlyView.Hedefler.cs">
+      <DependentUpon>MonthlyView.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\MonthlyView.Designer.cs">
       <DependentUpon>MonthlyView.cs</DependentUpon>
     </Compile>
