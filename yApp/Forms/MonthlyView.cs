@@ -130,9 +130,17 @@ namespace yApp.Forms
             AppIcon.Uygula(this);
             this.Text = "yApp — Monthly View";
             FormOlcusu.Uygula(this, 1100, 720);
+            // Ana pencereler simge durumuna küçültülebilir. İletişim
+            // kutuları (görev/kitap/film ekleme, profil düzenleme)
+            // değil: onlar başka bir pencerenin üstünde açılan kısa
+            // ömürlü kutular ve Windows'ta da küçültülmezler.
+            //
+            // FormOlcusu'ndan SONRA yazılıyor: o, pencere ekrana
+            // sığmazsa kenarlık biçimini değiştiriyor.
+            this.MinimizeBox = true;
+
             this.StartPosition = FormStartPosition.CenterScreen;
             this.MaximizeBox = false;
-            this.MinimizeBox = false;
 
             // ── SOL PANEL ────────────────────────────
             leftPanel = new Panel();
