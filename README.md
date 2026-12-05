@@ -1,4 +1,4 @@
-# yApp
+﻿# yApp
 
 Haftalık görev takibini, aylık plan takvimini ve kişisel bir kitap/film
 kütüphanesini tek pencerede toplayan masaüstü uygulaması. Windows Forms ile
@@ -54,8 +54,18 @@ götürür. Esc aramayı kapatır.
 noktaları; sağ tarafta o aya ait hedef defteri. Hedefler satırdan
 çıkıldığında kendiliğinden kaydedilir.
 
-**Profil** — ad/soyad, yıl bazlı kitap ve film kütüphanesi; her kayıt için
-durum ve yıldız puanı. Üstteki sayaçlar yalnızca bitirilenleri sayar.
+**Profil** — ad/soyad, profil fotoğrafı, yıl bazlı kitap ve film
+kütüphanesi; her kayıt için durum ve yıldız puanı. Üstteki sayaçlar
+yalnızca bitirilenleri sayar.
+
+Fotoğraf "Edit Profile" penceresinden seçilir; ortadan kareye kırpılıp
+256×256'ya indirilir ve veritabanının içinde saklanır — yan dosya olsaydı
+yedeğe girmez ve geri yüklemeden sonra kaybolurdu. Ana ekranın sol
+üstündeki düğmede de görünür.
+
+**Gezinme** — hafta, ay, yıl ve tarih seçici: dördü de aynı hap biçimli
+öğeyi kullanır (‹ metin ›). Oklar çizimdir, yazı karakteri değil; her
+ekran ölçeğinde keskin çıkar.
 
 ## Derleme
 
