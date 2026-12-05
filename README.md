@@ -6,9 +6,13 @@ yazıldı, verisini yerel bir SQLite dosyasında tutar.
 
 ## İndir ve çalıştır
 
-**[Releases](../../releases)** sayfasından `yApp.exe`'yi indir ve
-çalıştır. Hepsi bu — kurulum yok, çıkarma yok, yan dosya yok. Tek dosya,
-istediğin klasörde durur; taşıyabilir, USB belleğe koyabilirsin.
+**[Releases](../../releases)** sayfasından ZIP'i indir, içindeki
+`yApp.exe`'ye çift tıkla. Hepsi bu — kurulum yok, ek program yok.
+
+ZIP'i çıkarmana bile gerek yok: içindeki exe'ye doğrudan çift
+tıklayabilirsin, çalışır. Uygulama **tek dosya**; yanında başka hiçbir
+dosyaya ihtiyaç duymaz. Sürekli kullanacaksan exe'yi ZIP'ten istediğin
+bir klasöre kopyala; taşıyabilir, USB belleğe koyabilirsin.
 
 Windows 10 (1803 ve üstü) ya da Windows 11 yeterli: .NET Framework 4.7.2
 bu sürümlerle birlikte geliyor, ayrıca kurmak gerekmez.
