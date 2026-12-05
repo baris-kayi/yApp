@@ -56,7 +56,7 @@ namespace yApp.Forms
         // Avatar, isim ve "Edit Profile" düğmesi.
         private void ProfilBasligi()
         {
-            Panel profilIkon = new Panel();
+            profilIkon = new Panel();
             profilIkon.Size = Olcek.P(new Size(80, 80));
             profilIkon.Location = Olcek.P(new Point(85, 25));
             profilIkon.BackColor = Theme.Header;
@@ -73,6 +73,17 @@ namespace yApp.Forms
                 using (SolidBrush brush = new SolidBrush(Theme.Header))
                     e.Graphics.FillEllipse(brush, 0, 0,
                         Olcek.P(79), Olcek.P(79));
+
+                // Fotoğraf varsa simgenin yerine o. Daire
+                // dolgusu yine de çiziliyor: saydam PNG'nin
+                // arkası boş kalmasın.
+                if (profilResmi != null)
+                {
+                    ProfilResmi.DaireCiz(e.Graphics, profilResmi,
+                        new Rectangle(0, 0, Olcek.P(80), Olcek.P(80)));
+                    return;
+                }
+
                 // TextRenderer, DrawString değil. GDI+ eksik glif için
                 // yedek fonta geçmiyor: "Segoe UI"de emoji olmadığı için
                 // 👤 boş kutu (tofu) çiziliyordu. Ölçüldü: aynı yolla iki
@@ -117,7 +128,7 @@ namespace yApp.Forms
 
         // Yuvarlak kutu içinde ‹ yıl › üçlüsü.
         //
-        // Hap çizimi ve oklaı eskiden burada elle yazılmıştı; aynışının
+        // Hap çizimi ve okları eskiden burada elle yazılmıştı; aynısının
         // dördüncü kopyasıydı. Artık ortak Gezinme bileşeni. Ölçüler
         // birebir korundu: hap 220x36, etiket 148x36, oklar 36 geniş.
         private void YilSecici()

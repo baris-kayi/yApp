@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -314,7 +315,7 @@ namespace yApp.Forms
             headerPanel.Controls.Add(btnAdd);
 
             // ── PROFİL BUTONU ────────────────────────
-            Button btnProfil = new Button();
+            btnProfil = new Button();
             btnProfil.Name = "btnProfil";
             btnProfil.Text = "👤";
             btnProfil.Font = Yazi.ProfilSimge;
@@ -329,6 +330,27 @@ namespace yApp.Forms
             btnProfil.ForeColor = Theme.Header;
             btnProfil.Cursor = Cursors.Hand;
             btnProfil.Click += BtnProfil_Click;
+            // Fotoğraf varsa düğmenin tamamını daire olarak kaplıyor;
+            // yoksa metindeki simge ve kare kenarlık görünür.
+            btnProfil.Paint += (s, e) =>
+            {
+                if (profilResmi == null) return;
+
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+                Rectangle daire = new Rectangle(0, 0,
+                    btnProfil.Width, btnProfil.Height);
+                ProfilResmi.DaireCiz(e.Graphics, profilResmi, daire);
+
+                // Kare kenarlığın yerine halka: düğme artık daire,
+                // FlatAppearance'ın dörtgeni köşelerde asılı kalırdı.
+                int kalinlik = Olcek.P(3);
+                using (Pen kalem = new Pen(Theme.Header, kalinlik))
+                    e.Graphics.DrawEllipse(kalem,
+                        kalinlik / 2f, kalinlik / 2f,
+                        btnProfil.Width - kalinlik,
+                        btnProfil.Height - kalinlik);
+            };
             headerContainer.Controls.Add(btnProfil);
 
             // Hoşgeldin yazısı
@@ -347,6 +369,7 @@ namespace yApp.Forms
             {
                 HeaderYerlestir();
                 HosgeldinGuncelle();
+                ProfilResminiTazele();
             };
 
             // Pencere yeniden boyutlandırılabildiğinde şerit de takip etsin.
@@ -397,12 +420,71 @@ namespace yApp.Forms
             }
         }
 
+        // Ana ekranın köşesindeki küçük profil düğmesi ve içinde
+        // gösterilen fotoğraf. Profil penceresi kapanınca tazeleniyor.
+        private Button btnProfil;
+        private Image profilResmi;
+
+        private void ProfilResminiTazele()
+        {
+            byte[] ham = null;
+            DatabaseUi.Try(this, "Your profile photo could not be loaded.",
+                () => ham = LibraryService.GetProfilePhoto());
+
+            if (profilResmi != null)
+            {
+                profilResmi.Dispose();
+                profilResmi = null;
+            }
+            profilResmi = ProfilResmi.Yukle(ham);
+
+            if (btnProfil == null) return;
+
+            // Fotoğraf varken simge altında kalır ve kenarlarından
+            // sızar; metin kaldırılıyor, fotoğraf gidince geri geliyor.
+            btnProfil.Text = profilResmi == null ? "👤" : "";
+
+            // Fotoğraf varken düğme daire; köşeler kesiliyor ve
+            // kare kenarlık kapatılıyor. Fotoğraf kaldırılırsa
+            // eski haline dönüyor.
+            Region eski = btnProfil.Region;
+            if (profilResmi == null)
+            {
+                btnProfil.Region = null;
+                btnProfil.FlatAppearance.BorderSize = 3;
+            }
+            else
+            {
+                using (GraphicsPath yol = new GraphicsPath())
+                {
+                    yol.AddEllipse(0, 0,
+                        btnProfil.Width, btnProfil.Height);
+                    btnProfil.Region = new Region(yol);
+                }
+                btnProfil.FlatAppearance.BorderSize = 0;
+            }
+            if (eski != null) eski.Dispose();
+
+            btnProfil.Invalidate();
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            base.OnFormClosed(e);
+            if (profilResmi != null)
+            {
+                profilResmi.Dispose();
+                profilResmi = null;
+            }
+        }
+
         private void BtnProfil_Click(object sender, EventArgs e)
         {
             using (ProfileForm form = new ProfileForm())
             {
                 form.ShowDialog();
                 HosgeldinGuncelle();
+                ProfilResminiTazele();
             }
         }
 

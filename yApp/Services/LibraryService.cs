@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SQLite;
 using yApp.Database;
 using yApp.Models;
@@ -220,6 +221,59 @@ namespace yApp.Services
                     cmd.Parameters.AddWithValue("@LastName", lastName);
                     cmd.ExecuteNonQuery();
                 }
+            });
+        }
+
+        // Profil fotoğrafını yazar. null vermek fotoğrafı kaldırır.
+        //
+        // SaveProfile'dan ayrı duruyor: ad değiştiğinde fotoğrafı
+        // yeniden yazmak (birkaç yüz KB) gereksiz, ve adı kaydeden
+        // yolun fotoğrafı sessizce silmesi de istenmez.
+        public static void SaveProfilePhoto(byte[] resim)
+        {
+            DatabaseManager.Execute(conn =>
+            {
+                // Profil satırı henüz yoksa önce kurulmalı; aksi halde
+                // UPDATE sessizce hiçbir satıra dokunmaz ve fotoğraf
+                // kaybolur.
+                int count;
+                using (SQLiteCommand checkCmd = new SQLiteCommand(
+                    "SELECT COUNT(*) FROM Profile", conn))
+                {
+                    count = Convert.ToInt32(checkCmd.ExecuteScalar());
+                }
+
+                if (count == 0)
+                {
+                    using (SQLiteCommand ekle = new SQLiteCommand(
+                        "INSERT INTO Profile (FirstName, LastName) "
+                        + "VALUES ('', '')", conn))
+                        ekle.ExecuteNonQuery();
+                }
+
+                using (SQLiteCommand cmd = new SQLiteCommand(
+                    "UPDATE Profile SET Photo = @Photo", conn))
+                {
+                    cmd.Parameters.Add("@Photo", DbType.Binary).Value =
+                        resim == null ? (object)DBNull.Value : resim;
+                    cmd.ExecuteNonQuery();
+                }
+            });
+        }
+
+        // Fotoğraf seçilmemişse null döner.
+        public static byte[] GetProfilePhoto()
+        {
+            return DatabaseManager.Query(conn =>
+            {
+                using (SQLiteCommand cmd = new SQLiteCommand(
+                    "SELECT Photo FROM Profile LIMIT 1", conn))
+                using (SQLiteDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read() && !(reader["Photo"] is DBNull))
+                        return (byte[])reader["Photo"];
+                }
+                return null;
             });
         }
 

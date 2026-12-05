@@ -26,6 +26,11 @@ namespace yApp.Forms
         private Panel sagPanel;
         private Panel icerikPanel;
 
+        // Profil fotoğrafı. Yoksa null kalır ve avatar
+        // varsayılan simgeyi çizer.
+        private Image profilResmi;
+        private Panel profilIkon;
+
         private Label lblIsim;
         private Label lblKitapSayisi;
         private Label lblFilmSayisi;
@@ -116,6 +121,22 @@ namespace yApp.Forms
             DatabaseUi.Try(this, "Your profile could not be loaded.",
                 () => profil = LibraryService.GetProfile());
 
+            // Fotoğraf ayrı okunuyor: adın okunması başarısız olsa
+            // bile fotoğraf gösterilebilir, tersi de geçerli.
+            byte[] ham = null;
+            DatabaseUi.Try(this, "Your profile photo could not be loaded.",
+                () => ham = LibraryService.GetProfilePhoto());
+
+            // Eski resim önce atılıyor; düzenleme penceresi her
+            // kapandığında buradan geçiliyor ve birikirlerdi.
+            if (profilResmi != null)
+            {
+                profilResmi.Dispose();
+                profilResmi = null;
+            }
+            profilResmi = ProfilResmi.Yukle(ham);
+            if (profilIkon != null) profilIkon.Invalidate();
+
             if (lblIsim != null)
             {
                 string isim = profil == null ? "" : profil[0] + " " + profil[1];
@@ -124,6 +145,17 @@ namespace yApp.Forms
                 // Kutu 230px; uzun ad buraya sığmıyor ve sessizce
                 // kesiliyordu (ölçüldü: 23+22 harflik bir ad 472px).
                 Kirpma.Isaretle(ipucu, lblIsim, lblIsim.Text);
+            }
+        }
+
+        // Resim yerel kaynak tutuyor; pencere kapanınca bırakılmalı.
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            base.OnFormClosed(e);
+            if (profilResmi != null)
+            {
+                profilResmi.Dispose();
+                profilResmi = null;
             }
         }
 

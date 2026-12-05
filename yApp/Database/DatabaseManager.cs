@@ -110,6 +110,7 @@ namespace yApp.Database
                 TekrarAraligiSutunlariniEkle(conn);
                 TekrarlayanGorevleriBirlestir(conn);
                 EskiHedefDosyalariniTasi(conn);
+                ProfilFotografiSutunuEkle(conn);
             });
         }
 

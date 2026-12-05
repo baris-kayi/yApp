@@ -105,7 +105,12 @@ namespace yApp.Database
                 CREATE TABLE IF NOT EXISTS Profile (
                     Id        INTEGER PRIMARY KEY AUTOINCREMENT,
                     FirstName TEXT,
-                    LastName  TEXT
+                    LastName  TEXT,
+                    -- Profil fotoğrafı, 256x256 PNG. Dosya olarak
+                    -- değil burada: BackupManager yalnızca
+                    -- taskflow.db'yi kopyalıyor, yan dosya yedekte
+                    -- yer almaz ve geri yükledikten sonra kaybolurdu.
+                    Photo     BLOB
                 );");
         }
     }

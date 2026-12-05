@@ -88,8 +88,25 @@ namespace yApp.Database
 
         private static void SutunEkle(SQLiteConnection conn, string tablo, string sutun)
         {
+            SutunEkle(conn, tablo, sutun, "TEXT");
+        }
+
+        // Türü verilen biçim. Eskiden her sütun TEXT'ti; profil
+        // fotoğrafı BLOB olmak zorunda.
+        private static void SutunEkle(SQLiteConnection conn, string tablo,
+            string sutun, string tur)
+        {
             if (SutunVarMi(conn, tablo, sutun)) return;
-            Calistir(conn, "ALTER TABLE " + tablo + " ADD COLUMN " + sutun + " TEXT;");
+            Calistir(conn, "ALTER TABLE " + tablo + " ADD COLUMN "
+                + sutun + " " + tur + ";");
+        }
+
+        // Eski kurulumlarda Profile tablosunda fotoğraf sütunu yok.
+        // ALTER TABLE ... ADD COLUMN veri kaybetmiyor; mevcut
+        // satırlarda değer NULL kalıyor, yani "fotoğraf seçilmemiş".
+        private static void ProfilFotografiSutunuEkle(SQLiteConnection conn)
+        {
+            SutunEkle(conn, "Profile", "Photo", "BLOB");
         }
 
         private static bool SutunVarMi(SQLiteConnection conn, string tablo, string sutun)
