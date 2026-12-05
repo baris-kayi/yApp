@@ -6,15 +6,18 @@ yazıldı, verisini yerel bir SQLite dosyasında tutar.
 
 ## İndir ve çalıştır
 
-Hazır sürüm **[Releases](../../releases)** sayfasında. ZIP'i indir, bir
-klasöre çıkar, `yApp.exe`'yi çalıştır. Kurulum gerekmiyor.
+**[Releases](../../releases)** sayfasından `yApp.exe`'yi indir ve
+çalıştır. Hepsi bu — kurulum yok, çıkarma yok, yan dosya yok. Tek dosya,
+istediğin klasörde durur; taşıyabilir, USB belleğe koyabilirsin.
 
 Windows 10 (1803 ve üstü) ya da Windows 11 yeterli: .NET Framework 4.7.2
 bu sürümlerle birlikte geliyor, ayrıca kurmak gerekmez.
 
-Klasörün tamamını çıkar — `yApp.exe` yanındaki DLL'lere ve `x86`/`x64`
-alt klasörlerindeki `SQLite.Interop.dll` dosyalarına ihtiyaç duyar.
-Veriler uygulama klasörüne değil `%AppData%\yApp` altına yazılır; klasörü
+Windows **"bilgisayarınızı korudu"** uyarısı gösterebilir. Uygulama kod
+imzalama sertifikasıyla imzalanmadığı için normaldir; **Ek bilgi → Yine de
+çalıştır** ile geçilir.
+
+Veriler exe'nin yanına değil `%AppData%\yApp` altına yazılır; exe'yi
 taşısan ya da silsen de verin kalır.
 
 ## Ekranlar
@@ -73,8 +76,34 @@ Buradaki `msbuild` Visual Studio'nunki olmalı, .NET SDK'nınki değil
 (sebebi aşağıda, Testler bölümünde).
 
 Tek bağımlılık `System.Data.SQLite`. Çıktı:
-`yApp/bin/Release/yApp.exe` — o klasörün tamamı kendi kendine yeterlidir
-ve olduğu gibi dağıtılabilir.
+`yApp/bin/Release/yApp.exe` — **tek başına çalışır**, dağıtılan şey odur.
+
+### Tek dosya nasıl oluyor
+
+Dağıtılan paket önce on üç dosyaydı ve hepsi gerekliydi: yalnızca
+`yApp.exe` açılmıyor, yönetilen DLL'ler yanında olsa bile `x86`/`x64`
+klasörleri olmadan açılmıyordu. Kullanıcı ZIP'in içindeki exe'ye çift
+tıklayınca uygulama sessizce kapanıyordu.
+
+Yan dosyalar artık `EmbeddedResource` olarak exe'nin içinde
+(`yApp.csproj`), çıkarma ve yükleme işi `Helpers/GomuluDosyalar.cs`'te.
+İki ayrı yol var, çünkü iki ayrı tür dosya var:
+
+- **Yönetilen DLL'ler** diske hiç çıkmıyor; `AssemblyResolve` olayında
+  bellekten yükleniyorlar. Çözme sürüme bakılmadan ada göre yapılıyor —
+  bu, `app.config` bağlama yönlendirmelerinin yerine geçiyor.
+- **Yerli `SQLite.Interop.dll`** bellekten yüklenemiyor; Windows
+  yükleyicisi dosya yolu istiyor. `%LOCALAPPDATA%\yApp
+ative\<sürüm>\`
+  altına, mimariye göre (`x86` / `x64`) çıkarılıyor. Dosya yerindeyse ve
+  boyu tutuyorsa tekrar yazılmıyor.
+
+`GomuluDosyalar.Hazirla()` `Main`'in **ilk satırı**: .NET bir yöntemi ilk
+kez derlerken içindeki tiplerin derlemelerini çözüyor, yani kanca geç
+kurulursa çözme denemesi daha önce başarısız olur.
+
+Kaynaktan derleyende `bin/Release` klasöründe DLL'ler yine duruyor
+(testler onları kullanıyor); dağıtımda yalnızca exe gönderiliyor.
 
 ## Testler
 
@@ -180,7 +209,8 @@ yApp/
   Database/        bağlantı, şema, taşımalar ve hata çevirisi
   Models/          veri sınıfları
   Helpers/         tema, tipografi, takvim ızgarası, yuvarlak buton,
-                   pencere ölçüsü, arama eşleştirmesi, yollar, simge
+                   pencere ölçüsü, arama eşleştirmesi, yollar, simge,
+                   gömülü dosyalar
 ```
 
 Formlar arayüzü Designer ile değil kodla kurar; `*.Designer.cs` dosyaları

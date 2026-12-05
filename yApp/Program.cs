@@ -22,6 +22,10 @@ namespace yApp
         [STAThread]
         static void Main()
         {
+            // En başta: yan dosyalar exe'nin içinde gömülü duruyor ve
+            // SQLite'a dokunan hiçbir şeyden önce açılmaları gerekiyor.
+            GomuluDosyalar.Hazirla();
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 

@@ -134,8 +134,7 @@ namespace yApp.Forms
                 pbLogo.Location = Olcek.P(new Point(2, 0));
                 pbLogo.SizeMode = PictureBoxSizeMode.Zoom;
                 pbLogo.BackColor = Color.Transparent;
-                pbLogo.Image = Image.FromFile(
-                    System.IO.Path.Combine(Application.StartupPath, "yapp.png"));
+                pbLogo.Image = GomuluDosyalar.Logo();
                 headerContainer.Controls.Add(pbLogo);
             }
             catch { }

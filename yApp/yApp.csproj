@@ -88,6 +88,7 @@
       <DependentUpon>DatabaseManager.cs</DependentUpon>
     </Compile>
     <Compile Include="Helpers\AppIcon.cs" />
+    <Compile Include="Helpers\GomuluDosyalar.cs" />
     <Compile Include="Helpers\AppPaths.cs" />
     <Compile Include="Helpers\FormOlcusu.cs" />
     <Compile Include="Helpers\DatabaseUi.cs" />
@@ -239,9 +240,40 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="yapp.ico" />
-    <Content Include="yapp.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Tek dosya dağıtım: yan dosyalar exe'nin içine gömülüyor.
+         Çıkarma ve yükleme işi Helpers/GomuluDosyalar.cs'te. -->
+    <EmbeddedResource Include="..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\lib\net46\System.Data.SQLite.dll">
+      <LogicalName>yApp.Gomulu.System.Data.SQLite.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll">
+      <LogicalName>yApp.Gomulu.System.Buffers.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll">
+      <LogicalName>yApp.Gomulu.System.Memory.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll">
+      <LogicalName>yApp.Gomulu.System.Numerics.Vectors.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll">
+      <LogicalName>yApp.Gomulu.System.Runtime.CompilerServices.Unsafe.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll">
+      <LogicalName>yApp.Gomulu.System.Threading.Tasks.Extensions.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll">
+      <LogicalName>yApp.Gomulu.System.ValueTuple.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\x86\SQLite.Interop.dll">
+      <LogicalName>yApp.Gomulu.x86.SQLite.Interop.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\x64\SQLite.Interop.dll">
+      <LogicalName>yApp.Gomulu.x64.SQLite.Interop.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="yapp.png">
+      <LogicalName>yApp.Gomulu.yapp.png</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets" Condition="Exists('..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets')" />
