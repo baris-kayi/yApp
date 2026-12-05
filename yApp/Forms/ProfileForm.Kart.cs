@@ -97,8 +97,10 @@ namespace yApp.Forms
             kart.Controls.Add(solSerit);
 
             // İkon varsa metinler sağa kayıyor, başlık da o kadar daralıyor.
+            // Metnin sağ kenarı sabit: durum kutusu Olcek.P(390)'da
+            // başlıyor, araya boşluk kalıyor.
             int metinX = Olcek.P(15);
-            int baslikGenisligi = Olcek.P(350);
+            const int metinSagKenari = 365;
 
             if (tanim.Ikon != null)
             {
@@ -109,9 +111,18 @@ namespace yApp.Forms
                 lblIkon.AutoSize = true;
                 kart.Controls.Add(lblIkon);
 
-                metinX = Olcek.P(50);
-                baslikGenisligi = Olcek.P(320);
+                // Metin, ikonun ÖLÇÜLEN sağ kenarından sonra başlıyor.
+                // Eskiden sabit Olcek.P(50) yazılıydı, yani ikona 40
+                // piksel ayrılmıştı. 18 puntoluk emoji AutoSize ile 47
+                // piksel geliyor ve 57'de bitiyor; ikon karta ilk
+                // eklendiği için üstte çiziliyor ve kendi zeminiyle
+                // başlığın ilk 7 pikselini siliyordu. "Inception"ın I'si
+                // tamamen kayboluyor, "Movie"nin M'si yarım görünüyordu.
+                // Türetilmiş değer font ya da ölçek değişse de tutar.
+                metinX = lblIkon.Left + lblIkon.PreferredWidth + Olcek.P(8);
             }
+
+            int baslikGenisligi = Olcek.P(metinSagKenari) - metinX;
 
             // Başlık
             Label lblBaslik = new Label();

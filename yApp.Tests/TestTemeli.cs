@@ -1,6 +1,7 @@
 using System;
 using System.Data.SQLite;
 using System.IO;
+using System.Windows.Forms;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 // Testler YAPP_DATA_DIR ortam değişkenini kullanıyor; o süreç genelinde
@@ -9,6 +10,29 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace yApp.Tests
 {
+    // Arayüz testleri uygulamayla AYNI metin motorunu kullanmalı.
+    // Program.cs açılışta SetCompatibleTextRenderingDefault(false)
+    // çağırıyor; test ana makinesi çağırmıyordu ve varsayılan GDI+
+    // yolunda kalıyordu. Fark sessiz ama büyük: AutoSize bir etiketin
+    // genişliğini GDI+ ile emojiyi kutu sayarak 24 piksel, uygulamanın
+    // kullandığı TextRenderer ile gerçek glifi ölçerek 47 piksel
+    // buluyor. Yani testler, kullanıcının gördüğünden başka bir
+    // yerleşimi ölçüyordu — ikonun başlığın ilk harfini sildiği hata
+    // tam bu yüzden hiçbir teste yakalanmadı.
+    //
+    // Çağrının süreçte ilk pencere açılmadan ÖNCE yapılması şart;
+    // [AssemblyInitialize] bunu garanti eden tek yer.
+    [TestClass]
+    public static class TestOrtami
+    {
+        [AssemblyInitialize]
+        public static void Kur(TestContext baglam)
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+        }
+    }
+
     // Her test kendi geçici veri klasöründe çalışır. AppPaths.DataFolder
     // YAPP_DATA_DIR'i her erişimde okuduğu için klasörü değiştirmek
     // veritabanını da değiştiriyor.

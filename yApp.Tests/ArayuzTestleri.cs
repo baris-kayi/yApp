@@ -231,6 +231,165 @@ namespace yApp.Tests
                 + string.Join("\n", kesilenler.ToArray()));
         }
 
+        // ── 3) METİN KUTULARI BİRBİRİNİ ÖRTMİYOR ──────────────
+
+        // Kontrolün pencere içinde olması yetmiyor: başka bir kontrolün
+        // altında kalırsa yine okunmuyor. WinForms'ta önce eklenen kontrol
+        // üstte çizilir, yani geç eklenen metni erken eklenen bir kutu
+        // kendi zeminiyle boyayabilir.
+        //
+        // Bu test yazıldığında film kartlarında tam bu oluyordu: ikona
+        // 40 piksel ayrılmış (metin sabit x=50'de başlıyor) ama 18
+        // puntoluk emoji AutoSize ile 47 piksel geliyor ve 57'de bitiyor.
+        // İkon karta ilk eklendiği için üstte kalıyor ve metnin ilk 7
+        // pikselini siliyordu: "Inception" → "nception", "Movie"nin M'si
+        // yarım. Adın ilk harfi kaybolmasına rağmen hiçbir test düşmüyordu,
+        // çünkü kontrol pencerenin içindeydi ve metin kırpılmamıştı.
+        //
+        // Ölçüt neden "yarıdan fazla": alt alta duran etiketlerin
+        // kutuları normalde birkaç piksel bindiriyor, çünkü Label kutusu
+        // harflerin altında boşluk bırakıyor. Ölçüldü: MainForm'un gün
+        // başlıklarında 5, ProfileForm istatistiklerinde 5, AddTaskForm
+        // tarih seçicisinde 4 piksel — hiçbiri gözle görünmüyor. Bunları
+        // gerçek hatadan ayıran şey piksel sayısı değil oran: ikon,
+        // başlığın yüksekliğinin TAMAMINI örtüyordu (22/22), kenar
+        // değmeleri ise dörtte birini bile geçmiyor (5/19). Ölçüt bu
+        // yüzden "kısa olanın yüksekliğinin yarısından fazlası":
+        // bir kutu ötekinin ÜSTÜNDE oturuyorsa yakalanır, yalnızca
+        // kenarına değiyorsa yakalanmaz.
+        [STATestMethod]
+        public void MetinKutulariBirbiriniOrtmuyor()
+        {
+            // Kartların oluşması için kütüphanede kayıt gerekiyor;
+            // boş listede örtüşecek kutu da olmaz.
+            BookItem kitap = new BookItem();
+            kitap.Title = "Sefiller";
+            kitap.Author = "Victor Hugo";
+            kitap.Status = LibraryStatus.Books[0];
+            kitap.Rating = 5;
+            kitap.Year = DateTime.Today.Year;
+            LibraryService.AddBook(kitap);
+
+            MovieItem film = new MovieItem();
+            film.Title = "Inception";
+            film.Type = "Movie";
+            film.Status = LibraryStatus.Movies[0];
+            film.Rating = 5;
+            film.Year = DateTime.Today.Year;
+            LibraryService.AddMovie(film);
+
+            Gorev("yerlesim denemesi", DateTime.Today);
+
+            List<Func<Form>> fabrikalar = new List<Func<Form>>
+            {
+                () => new MainForm(),
+                () => new MonthlyView(),
+                () => new ProfileForm(),
+                () => new ProfileEditForm(),
+                () => new AddTaskForm(new DateTime(2026, 6, 1)),
+                () => new AddBookForm(2026),
+                () => new AddMovieForm(2026),
+                () => new MonthlyTaskForm("2026-06")
+            };
+
+            List<string> ortusenler = new List<string>();
+
+            foreach (Func<Form> fabrika in fabrikalar)
+            {
+                using (Form form = Ac(fabrika()))
+                {
+                    Karsilastir(form, form, ortusenler);
+
+                    // ProfileForm Kitaplar sekmesinde açılıyor ve orada
+                    // kartlarda ikon yok. Hatanın yaşadığı yer Filmler
+                    // sekmesi; sekme çevrilmezse test hiçbir ikon
+                    // görmez ve boşuna geçer (yaşandı).
+                    ProfileForm profil = form as ProfileForm;
+                    if (profil != null)
+                    {
+                        FilmSekmesineGec(profil);
+                        Karsilastir(form, form, ortusenler);
+                    }
+
+                    form.Close();
+                }
+                Application.DoEvents();
+            }
+
+            Assert.AreEqual(0, ortusenler.Count,
+                "Birbirinin üzerine binen metin kutusu/kutuları:\n"
+                + string.Join("\n", ortusenler.ToArray()));
+        }
+
+        // Sekme düğmesine tıklamak yerine formun kendi yenileme
+        // yolunu çağırıyoruz: düğme tıklaması ekran dışı pencerede
+        // güvenilir değil, bu yol ise kullanıcının tıklayınca
+        // çalıştırdığı kodun aynısı.
+        private static void FilmSekmesineGec(ProfileForm form)
+        {
+            FieldInfo sekme = typeof(ProfileForm).GetField("aktifSekme",
+                BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.IsNotNull(sekme, "'aktifSekme' alanı bulunamadı.");
+            sekme.SetValue(form, "Movies");
+
+            foreach (string ad in new string[] { "BuildSagPanel", "IcerikYukle" })
+            {
+                MethodInfo yontem = typeof(ProfileForm).GetMethod(ad,
+                    BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.IsNotNull(yontem, "'" + ad + "' bulunamadı.");
+                yontem.Invoke(form, null);
+            }
+            Application.DoEvents();
+        }
+
+        // Yalnızca kardeş kontroller karşılaştırılıyor: çocuk zaten
+        // ebeveyninin kutusunun içinde durur, o örtüşme sayılmaz.
+        private static void Karsilastir(Form form, Control kap,
+            List<string> ortusenler)
+        {
+            List<Control> kardesler = new List<Control>();
+            foreach (Control c in kap.Controls)
+                if (c.Visible) kardesler.Add(c);
+
+            for (int i = 0; i < kardesler.Count; i++)
+            {
+                for (int j = i + 1; j < kardesler.Count; j++)
+                {
+                    Label a = kardesler[i] as Label;
+                    Label b = kardesler[j] as Label;
+                    if (a == null || b == null) continue;
+                    if (a.Text.Length == 0 || b.Text.Length == 0) continue;
+
+                    Rectangle kesisim =
+                        Rectangle.Intersect(a.Bounds, b.Bounds);
+                    // Rectangle.IsEmpty yetmiyor: yalnızca dört değer
+                    // de sıfırken doğru dönüyor. Yan yana duran etiketler
+                    // kenar paylaşıyor ve kesişim {X=70,W=0} gibi geliyor;
+                    // o bir örtüşme değil, temas.
+                    if (kesisim.Width <= 0 || kesisim.Height <= 0)
+                        continue;
+
+                    // Yalnızca yükseklik oranına bakılıyor. Genişlik
+                    // oranı eklenemez: gerçek hatada örtüşme 7 piksel
+                    // genişlikteydi, ikon ise 47 — oran tutmaz ve hata
+                    // kaçardı. Metnin başını yiyen bir kutu dar olabilir;
+                    // önemli olan satırın tam yüksekliğini kaplaması.
+                    int kisaYukseklik = Math.Min(a.Height, b.Height);
+
+                    if (kesisim.Height * 2 > kisaYukseklik)
+                    {
+                        ortusenler.Add(form.GetType().Name + "  '"
+                            + a.Text + "' " + a.Bounds + "  ile  '"
+                            + b.Text + "' " + b.Bounds + "  "
+                            + kesisim.Width + "x" + kesisim.Height
+                            + " piksel örtüşüyor");
+                    }
+                }
+
+                Karsilastir(form, kardesler[i], ortusenler);
+            }
+        }
+
         // FormOlcusu'nun sözleşmesi: verilen ölçü iç alandır. Bu bozulursa
         // yukarıdaki test de bozulur ama sebebi burada daha açık görünür.
         [STATestMethod]
