@@ -206,32 +206,29 @@ namespace yApp.Forms
         {
             // Metin en uzun halinde 215px ("29 Dec - 04 Jan 2027",
             // Georgia 13 Bold); kutu 210px'ti ve her hafta satir atliyordu.
-            int etiketGenisligi = Olcek.P(250);
-            int grupGenisligi = Olcek.P(32 + 6) + etiketGenisligi
-                + Olcek.P(6 + 32);
+            //
+            // Oklar ve etiket artık tek bir hapta. Eskiden sağ okun
+            // yeri "grupX + 38 + etiketGenisligi + 6" diye elle
+            // toplanıyordu; 38 ve 6 ölçekten geçmiyor, etiket
+            // geçiyordu. Ölçüldü: %150'de sağ okun 13, %175'te 23
+            // pikseli etiketin altında kalıyordu.
+            Gezinme hap = new Gezinme(new Size(250, 30), 36, 36);
+            int grupGenisligi = hap.Width;
             int grupX = (navPanel.Width - grupGenisligi) / 2;
+            hap.Location = new Point(grupX, 0);
+            hap.Geri += (s, e) => HaftaDegistir(-1);
+            hap.Ileri += (s, e) => HaftaDegistir(1);
 
-            Button btnOnceki = HaftaOkButonu("‹", grupX);
-            btnOnceki.Click += (s, e) => HaftaDegistir(-1);
-
-            Label lblHafta = new Label();
+            Label lblHafta = hap.Etiket;
             lblHafta.Name = "lblHafta";
             lblHafta.Text = haftaBaslangic.ToString("dd MMM", kultur) + "  –  "
                 + haftaBaslangic.AddDays(6).ToString("dd MMM yyyy", kultur);
             lblHafta.Font = Yazi.Tarih;
-            lblHafta.ForeColor = Theme.Text;
-            lblHafta.Size = new Size(etiketGenisligi, Olcek.P(30));
-            lblHafta.Location = new Point(grupX + Olcek.P(38), Olcek.P(3));
-            lblHafta.TextAlign = ContentAlignment.MiddleCenter;
             // Kutu 250px. Bu etiket bir kez zaten kırpılmıştı (metin
             // 215px'ti, kutu 210px) ve Windows ölçeği %150 olsa metin
             // 321px'e çıkıp 71px taşıyor. Taşarsa "…" göstersin.
             Kirpma.Isaretle(ipucu, lblHafta, lblHafta.Text);
-            NavEkle(lblHafta);
-
-            Button btnSonraki = HaftaOkButonu("›",
-                grupX + 38 + etiketGenisligi + 6);
-            btnSonraki.Click += (s, e) => HaftaDegistir(1);
+            NavEkle(hap);
 
             IlerlemeGoster(biten, toplam);
 
@@ -299,22 +296,6 @@ namespace yApp.Forms
                     : Theme.TaskAccent;
                 yuva.Controls.Add(doluParca);
             }
-        }
-
-        private Button HaftaOkButonu(string yazi, int x)
-        {
-            Button btn = new Button();
-            btn.Text = yazi;
-            btn.Font = Yazi.Simge;
-            btn.Size = Olcek.P(new Size(32, 30));
-            btn.Location = new Point(x, Olcek.P(3));
-            btn.FlatStyle = FlatStyle.Flat;
-            btn.FlatAppearance.BorderSize = 0;
-            btn.BackColor = Theme.ButonSessiz;
-            btn.ForeColor = Theme.Accent;
-            btn.Cursor = Cursors.Hand;
-            NavEkle(btn);
-            return btn;
         }
 
         // Verilen günün içinde bulunduğu haftanın pazartesisi.

@@ -167,22 +167,6 @@ namespace yApp.Forms
         // Yalnızca metin, yer, zemin rengi ve yön değişiyor.
         //
         // x ve y mantıksal piksel; çağıranlar literal veriyor.
-        private Button AyOku(string yazi, int x, int y, Color zemin, int fark)
-        {
-            Button btn = new Button();
-            btn.Text = yazi;
-            btn.Font = Yazi.Simge;
-            btn.Size = Olcek.P(new Size(32, 32));
-            btn.Location = Olcek.P(new Point(x, y));
-            btn.FlatStyle = FlatStyle.Flat;
-            btn.FlatAppearance.BorderSize = 0;
-            btn.BackColor = zemin;
-            btn.ForeColor = Theme.MonthlyInk;
-            btn.Cursor = Cursors.Hand;
-            btn.Click += (s, e) => AyDegistir(fark);
-            return btn;
-        }
-
         private void ApplyTheme()
         {
             this.BackColor = Theme.Canvas;

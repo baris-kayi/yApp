@@ -276,8 +276,10 @@ namespace yApp.Tests
         // yeniden çizimde GDI tanıtıcı sayısı sabit kaldı), ama kodun
         // geri kalanı tutarlı biçimde using kullanıyor.
         //
-        // Tek muaf RoundedButton: KoseliYol bir fabrika, yolu döndürüyor
-        // ve çağıranlar using ile sarıyor.
+        // İki muaf dosya: RoundedButton ve Gezinme. İkisinde de
+        // KoseliYol bir fabrika — yolu kurup döndürüyor, çağıranlar
+        // using ile sarıyor. Yolu fabrikanın içinde atmak mümkün
+        // değil; döndürülen nesne o.
         [TestMethod]
         public void GdiNesneleriUsingIcinde()
         {
@@ -287,6 +289,8 @@ namespace yApp.Tests
             {
                 string ad = Path.GetFileName(yol);
                 if (string.Equals(ad, "RoundedButton.cs",
+                        StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(ad, "Gezinme.cs",
                         StringComparison.OrdinalIgnoreCase))
                     continue;
 

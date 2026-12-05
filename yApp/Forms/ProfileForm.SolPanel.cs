@@ -116,72 +116,26 @@ namespace yApp.Forms
         }
 
         // Yuvarlak kutu içinde ‹ yıl › üçlüsü.
+        //
+        // Hap çizimi ve oklaı eskiden burada elle yazılmıştı; aynışının
+        // dördüncü kopyasıydı. Artık ortak Gezinme bileşeni. Ölçüler
+        // birebir korundu: hap 220x36, etiket 148x36, oklar 36 geniş.
         private void YilSecici()
         {
-            Panel pillYil = new Panel();
-            pillYil.Size = Olcek.P(new Size(220, 36));
-            pillYil.Location = Olcek.P(new Point(15, 218));
-            pillYil.BackColor = Theme.Canvas;
-            solPanel.Controls.Add(pillYil);
+            Gezinme hap = new Gezinme(new Size(148, 36), 36, 36);
+            hap.Location = Olcek.P(new Point(15, 218));
+            // Sol panel beyaz; hapın beyaz varsayılanı orada
+            // kaybolurdu.
+            hap.BackColor = Theme.Canvas;
+            hap.Geri += (s, e) => { secilenYil--; YilGuncelle(); };
+            hap.Ileri += (s, e) => { secilenYil++; YilGuncelle(); };
 
-            pillYil.Paint += (s, e) =>
-            {
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                int r = Olcek.P(18);
-
-                // Yol her çizimde yeniden kuruluyor; atılması gerek.
-                // Region kontrole ait, onu atmıyoruz.
-                using (GraphicsPath path = new GraphicsPath())
-                {
-                    path.AddArc(0, 0, r, r, 180, 90);
-                    path.AddArc(pillYil.Width - r, 0, r, r, 270, 90);
-                    path.AddArc(pillYil.Width - r,
-                        pillYil.Height - r, r, r, 0, 90);
-                    path.AddArc(0, pillYil.Height - r, r, r, 90, 90);
-                    path.CloseAllFigures();
-                    pillYil.Region = new Region(path);
-
-                    using (SolidBrush brush = new SolidBrush(Theme.Canvas))
-                        e.Graphics.FillPath(brush, path);
-                    using (Pen pen = new Pen(Theme.Border, 1))
-                        e.Graphics.DrawPath(pen, path);
-                }
-            };
-
-            pillYil.Controls.Add(YilOku("‹", 0, -1));
-
-            Label lblYil = new Label();
+            Label lblYil = hap.Etiket;
             lblYil.Name = "lblYil";
             lblYil.Text = secilenYil.ToString();
             lblYil.Font = Yazi.TarihKucuk;
-            lblYil.ForeColor = Theme.Text;
-            lblYil.Size = Olcek.P(new Size(148, 36));
-            lblYil.Location = Olcek.P(new Point(36, 0));
-            lblYil.TextAlign = ContentAlignment.MiddleCenter;
-            pillYil.Controls.Add(lblYil);
 
-            pillYil.Controls.Add(YilOku("›", 184, 1));
-        }
-
-        // Yıl kutusunun iki oku. x mantıksal piksel.
-        private Button YilOku(string yazi, int x, int fark)
-        {
-            Button btn = new Button();
-            btn.Text = yazi;
-            btn.Font = Yazi.SimgeKucuk;
-            btn.Size = Olcek.P(new Size(36, 36));
-            btn.Location = Olcek.P(new Point(x, 0));
-            btn.FlatStyle = FlatStyle.Flat;
-            btn.FlatAppearance.BorderSize = 0;
-            btn.BackColor = Color.Transparent;
-            btn.ForeColor = Theme.Accent;
-            btn.Cursor = Cursors.Hand;
-            btn.Click += (s, e) =>
-            {
-                secilenYil += fark;
-                YilGuncelle();
-            };
-            return btn;
+            solPanel.Controls.Add(hap);
         }
 
         // Panel genişliğinde ince yatay çizgi. Üç yerde aynıydı.

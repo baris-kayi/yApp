@@ -24,44 +24,21 @@ namespace yApp.Forms
             int kareBoyutu = Olcek.P(34);
             int baslangicX = Olcek.P(5);
 
-            // Önceki ay butonu
-            Button btnOncekiAy = new Button();
-            btnOncekiAy.Text = "‹";
-            btnOncekiAy.Font = Yazi.SimgeKucuk;
-            btnOncekiAy.Size = Olcek.P(new Size(26, 24));
-            btnOncekiAy.Location = new Point(baslangicX, 0);
-            btnOncekiAy.FlatStyle = FlatStyle.Flat;
-            btnOncekiAy.FlatAppearance.BorderSize = 0;
-            btnOncekiAy.BackColor = Theme.Canvas;
-            btnOncekiAy.ForeColor = Theme.Accent;
-            btnOncekiAy.Cursor = Cursors.Hand;
-            btnOncekiAy.Click += (s, e) => AyDegistir(-1);
-            pnlCalendar.Controls.Add(btnOncekiAy);
+            // İki ok ve ay adı tek hapta; uygulamadaki diğer üç
+            // gezinmenin aynısı. Eskiden ayrı 26x24 düğmelerdi ve
+            // sonrakinin yeri "baslangicX + Olcek.P(210)" diye elle
+            // hesaplanıyordu.
+            Gezinme hap = new Gezinme(new Size(180, 24), 28, 28);
+            hap.Location = new Point(baslangicX, 0);
+            hap.BackColor = Theme.Canvas;
+            hap.Geri += (s, e) => AyDegistir(-1);
+            hap.Ileri += (s, e) => AyDegistir(1);
 
-            // Ay başlığı
-            Label lblAy = new Label();
+            Label lblAy = hap.Etiket;
             lblAy.Text = secilenTarih.ToString("MMM yyyy",
                 Kultur.Arayuz).ToUpper();
             lblAy.Font = Yazi.Etiket;
-            lblAy.ForeColor = Theme.Text;
-            lblAy.Size = Olcek.P(new Size(180, 24));
-            lblAy.Location = new Point(baslangicX + Olcek.P(28), Olcek.P(2));
-            lblAy.TextAlign = ContentAlignment.MiddleCenter;
-            pnlCalendar.Controls.Add(lblAy);
-
-            // Sonraki ay butonu
-            Button btnSonrakiAy = new Button();
-            btnSonrakiAy.Text = "›";
-            btnSonrakiAy.Font = Yazi.SimgeKucuk;
-            btnSonrakiAy.Size = Olcek.P(new Size(26, 24));
-            btnSonrakiAy.Location = new Point(baslangicX + Olcek.P(210), 0);
-            btnSonrakiAy.FlatStyle = FlatStyle.Flat;
-            btnSonrakiAy.FlatAppearance.BorderSize = 0;
-            btnSonrakiAy.BackColor = Theme.Canvas;
-            btnSonrakiAy.ForeColor = Theme.Accent;
-            btnSonrakiAy.Cursor = Cursors.Hand;
-            btnSonrakiAy.Click += (s, e) => AyDegistir(1);
-            pnlCalendar.Controls.Add(btnSonrakiAy);
+            pnlCalendar.Controls.Add(hap);
 
             // Gün ızgarası
             CalendarPanel takvim = new CalendarPanel();

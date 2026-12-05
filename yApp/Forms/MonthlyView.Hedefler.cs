@@ -25,15 +25,10 @@ namespace yApp.Forms
             SagKenarGolgesi();
             HedefBasligi();
 
-            rightPanel.Controls.Add(
-                AyOku("‹", 20, 30, Theme.MonthlyNavButton, -1));
-            rightPanel.Controls.Add(
-                AyOku("›", 510, 30, Theme.MonthlyNavButton, 1));
-
             // ── KAYDIRILAN ALAN ──────────────────────
             Panel scrollPanel = new Panel();
-            scrollPanel.Location = Olcek.P(new Point(10, 82));
-            scrollPanel.Size = new Size(rightPanel.Width - Olcek.P(20), rightPanel.Height - Olcek.P(92));
+            scrollPanel.Location = Olcek.P(new Point(10, 96));
+            scrollPanel.Size = new Size(rightPanel.Width - Olcek.P(20), rightPanel.Height - Olcek.P(106));
             scrollPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             scrollPanel.BackColor = Theme.NotePaper;
             scrollPanel.AutoScroll = true;
@@ -85,17 +80,27 @@ namespace yApp.Forms
             lblBaslik.AutoSize = true;
             rightPanel.Controls.Add(lblBaslik);
 
-            Label lblAltBaslik = new Label();
+            // Ay adı ve iki ok tek hapta. Eskiden oklar panelin iki
+            // ucuna dağılmıştı (x=20 ve x=510), ay adı ortadaydı.
+            Gezinme hap = new Gezinme(new Size(200, 26), 34, 34);
+            hap.Location = new Point(
+                (rightPanel.Width - hap.Width) / 2, Olcek.P(42));
+            hap.Anchor = AnchorStyles.Top;
+            hap.BackColor = Theme.MonthlyDay;
+            hap.Geri += (s, e) => AyDegistir(-1);
+            hap.Ileri += (s, e) => AyDegistir(1);
+
+            Label lblAltBaslik = hap.Etiket;
             lblAltBaslik.Text = gosterilenAy.ToString("MMMM yyyy",
                 Kultur.Arayuz).ToUpper();
             lblAltBaslik.Font = Yazi.GosterimAlt;
             lblAltBaslik.ForeColor = Theme.NoteSubInk; // Mürekkep rengi tonu
-            lblAltBaslik.Location = Olcek.P(new Point(260, 48));
-            lblAltBaslik.AutoSize = true;
-            rightPanel.Controls.Add(lblAltBaslik);
+            rightPanel.Controls.Add(hap);
 
             Panel ustCizgi = new Panel();
-            ustCizgi.Location = Olcek.P(new Point(15, 72));
+            // Hap 42..76 aralığını kaplıyor; çizgi 72'deyken tam
+            // içinden geçiyordu.
+            ustCizgi.Location = Olcek.P(new Point(15, 86));
             ustCizgi.Size = new Size(rightPanel.Width - Olcek.P(30), Olcek.P(1));
             ustCizgi.BackColor = Theme.MonthlyBorder;
             rightPanel.Controls.Add(ustCizgi);

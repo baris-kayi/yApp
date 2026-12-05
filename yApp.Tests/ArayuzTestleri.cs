@@ -390,6 +390,79 @@ namespace yApp.Tests
             }
         }
 
+        // Gezinme hapında etiket, ok bölmelerinin içine giremez.
+        //
+        // Bu testin yazılma sebebi gerçek bir hata: MainForm'da sağ
+        // okun yeri "grupX + 38 + etiketGenisligi + 6" diye elle
+        // toplanıyordu. 38 ve 6 ölçekten geçmiyor, etiketGenisligi
+        // geçiyordu; ölçüldü: %125'te sağ okun 4, %150'de 13,
+        // %175'te 23 pikseli etiketin altında kalıyordu. Etiket
+        // düğmeden önce eklendiği için üstte çiziliyor ve oku
+        // yiyordu — kullanıcının gördüğü "ok yok" buydu.
+        //
+        // Katsayı 1,0'da hata GÖRÜNMÜYOR; o yüzden test ölçekli
+        // koşuyor. Oklar çizim, kontrol değil: kutuları karşılaştıran
+        // MetinKutulariBirbiriniOrtmuyor bunu yakalayamaz.
+        [STATestMethod]
+        public void GezinmeHapindaEtiketOklaraGirmiyor()
+        {
+            Olcek.KatsayiAyarla(1.75);
+
+            Gorev("yerlesim denemesi", DateTime.Today);
+
+            List<Func<Form>> fabrikalar = new List<Func<Form>>
+            {
+                () => new MainForm(),
+                () => new MonthlyView(),
+                () => new ProfileForm(),
+                () => new AddTaskForm(new DateTime(2026, 6, 1))
+            };
+
+            List<string> kusurlar = new List<string>();
+            int bulunanHap = 0;
+
+            foreach (Func<Form> fabrika in fabrikalar)
+            {
+                using (Form form = Ac(fabrika()))
+                {
+                    foreach (Control c in Hepsi(form))
+                    {
+                        Gezinme hap = c as Gezinme;
+                        if (hap == null) continue;
+
+                        bulunanHap++;
+                        int ok = hap.OkGenisligi;
+                        Label etiket = hap.Etiket;
+
+                        if (etiket.Left < ok)
+                            kusurlar.Add(form.GetType().Name
+                                + " '" + etiket.Text + "': etiket sol oka "
+                                + (ok - etiket.Left) + "px giriyor");
+
+                        if (etiket.Right > hap.Width - ok)
+                            kusurlar.Add(form.GetType().Name
+                                + " '" + etiket.Text + "': etiket sağ oka "
+                                + (etiket.Right - (hap.Width - ok))
+                                + "px giriyor");
+                    }
+
+                    form.Close();
+                }
+                Application.DoEvents();
+            }
+
+            // Kurgu geçerliliği: hap bulunamazsa test hiçbir şey
+            // sınamamış olur. Dört yerde kullanılıyor; MonthlyView'da
+            // ikisi var.
+            Assert.IsTrue(bulunanHap >= 4,
+                "kurgu geçerliliği: en az dört gezinme hapı bulunmalı, "
+                + "bulunan " + bulunanHap);
+
+            Assert.AreEqual(0, kusurlar.Count,
+                "Etiket ok bölmesine giriyor:\n"
+                + string.Join("\n", kusurlar.ToArray()));
+        }
+
         // FormOlcusu'nun sözleşmesi: verilen ölçü iç alandır. Bu bozulursa
         // yukarıdaki test de bozulur ama sebebi burada daha açık görünür.
         [STATestMethod]
@@ -1213,10 +1286,22 @@ namespace yApp.Tests
                 uint sonra = PencereTanitiçisi();
 
                 // Kurgu geçerliliği: gezinme gerçekten takvim kurmalı.
+                // Eskiden "en az 3 kontrol" diye sayılıyordu (iki ok
+                // düğmesi + etiket + takvim); oklar ve etiket tek bir
+                // Gezinme hapına indi, yani sayı 2. Sayı yerine iki
+                // parçanın TÜRÜNE bakılıyor — yerleşim değişse de
+                // sözleşme aynı kalır.
                 Panel pnlCalendar = (Panel)Alan(form, "pnlCalendar");
-                Assert.IsTrue(pnlCalendar.Controls.Count >= 3,
-                    "kurgu geçerliliği: takvim ve ay düğmeleri kurulmalı, "
-                    + "bulunan " + pnlCalendar.Controls.Count);
+                bool hapVar = false;
+                bool takvimVar = false;
+                foreach (Control c in pnlCalendar.Controls)
+                {
+                    if (c is Gezinme) hapVar = true;
+                    if (c is CalendarPanel) takvimVar = true;
+                }
+                Assert.IsTrue(hapVar && takvimVar,
+                    "kurgu geçerliliği: gezinme hapı ve takvim kurulmalı; "
+                    + "hap=" + hapVar + " takvim=" + takvimVar);
 
                 Assert.IsTrue(sonra <= once + 200,
                     "30 ay gezinmesinde pencere tanıtıcısı " + once + " -> "

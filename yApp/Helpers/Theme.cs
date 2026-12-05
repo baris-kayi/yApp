@@ -127,7 +127,6 @@ namespace yApp.Helpers
         public static readonly Color MonthlyCard      = Surface;
         public static readonly Color MonthlyDay       = Sunken;
         public static readonly Color MonthlyToday     = HeaderBar;
-        public static readonly Color MonthlyNavButton = Canvas;
 
         // ── HEDEF DEFTERİ (MonthlyView sağ panel) ────────────
         public static readonly Color NotePaper  = Surface;

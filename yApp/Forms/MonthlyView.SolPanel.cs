@@ -102,16 +102,21 @@ namespace yApp.Forms
             };
 
             // ── AY BAŞLIĞI ───────────────────────────
-            Label lblAy = new Label();
+            // Eskiden başlık solda, iki ok sağ üst köşedeydi (x=420
+            // ve x=460); aynı işi yapan üç öğenin birbiriyle bağı
+            // görünmüyordu. Artık uygulamadaki diğer üç gezinme ile
+            // aynı hap.
+            Gezinme hap = new Gezinme(new Size(260, 30), 36, 36);
+            hap.Location = Olcek.P(new Point(20, 10));
+            hap.BackColor = Theme.MonthlyDay;
+            hap.Geri += (s, e) => AyDegistir(-1);
+            hap.Ileri += (s, e) => AyDegistir(1);
+
+            Label lblAy = hap.Etiket;
             lblAy.Text = gosterilen.ToString("MMMM yyyy", Kultur.Arayuz).ToUpper();
             lblAy.Font = Yazi.AltBaslik;
             lblAy.ForeColor = Theme.MonthlyInk;
-            lblAy.Location = Olcek.P(new Point(20, 10));
-            lblAy.AutoSize = true;
-            takvimCard.Controls.Add(lblAy);
-
-            takvimCard.Controls.Add(AyOku("‹", 420, 12, Theme.Border, -1));
-            takvimCard.Controls.Add(AyOku("›", 460, 12, Theme.Border, 1));
+            takvimCard.Controls.Add(hap);
 
             return takvimCard;
         }

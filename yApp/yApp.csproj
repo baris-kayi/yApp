@@ -87,6 +87,7 @@
     <Compile Include="Database\DatabaseManager.GocHedefler.cs">
       <DependentUpon>DatabaseManager.cs</DependentUpon>
     </Compile>
+    <Compile Include="Helpers\Gezinme.cs" />
     <Compile Include="Helpers\AppIcon.cs" />
     <Compile Include="Helpers\GomuluDosyalar.cs" />
     <Compile Include="Helpers\AppPaths.cs" />
