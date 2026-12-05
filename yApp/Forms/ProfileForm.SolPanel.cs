@@ -73,15 +73,22 @@ namespace yApp.Forms
                 using (SolidBrush brush = new SolidBrush(Theme.Header))
                     e.Graphics.FillEllipse(brush, 0, 0,
                         Olcek.P(79), Olcek.P(79));
-                using (SolidBrush tb = new SolidBrush(Color.White))
-                using (StringFormat sf = new StringFormat())
-                {
-                    sf.Alignment = StringAlignment.Center;
-                    sf.LineAlignment = StringAlignment.Center;
-                    e.Graphics.DrawString("👤",
-                        Yazi.Avatar, tb,
-                        new Rectangle(0, 0, Olcek.P(80), Olcek.P(80)), sf);
-                }
+                // TextRenderer, DrawString değil. GDI+ eksik glif için
+                // yedek fonta geçmiyor: "Segoe UI"de emoji olmadığı için
+                // 👤 boş kutu (tofu) çiziliyordu. Ölçüldü: aynı yolla iki
+                // ayrı emoji aynı 254 pikseli veriyor, yani ikisi de aynı
+                // kutu. TextRenderer (GDI/Uniscribe) font bağlama yapar ve
+                // glifi bulur — 720 piksel. Kontrollerin kendi metni zaten
+                // bu yoldan çiziliyor (Program.cs:
+                // SetCompatibleTextRenderingDefault(false)); elle çizim de
+                // aynı yolu kullanmalı ki iki yerde aynı görünsün.
+                TextRenderer.DrawText(e.Graphics, "👤",
+                    Yazi.Avatar,
+                    new Rectangle(0, 0, Olcek.P(80), Olcek.P(80)),
+                    Color.White,
+                    TextFormatFlags.HorizontalCenter
+                        | TextFormatFlags.VerticalCenter
+                        | TextFormatFlags.NoPrefix);
             };
 
             lblIsim = new Label();
@@ -219,6 +226,10 @@ namespace yApp.Forms
             kart.Controls.Add(lblIkon);
 
             Label lblSayi = new Label();
+            // "Movies & Shows" metni geçiyor: UseMnemonic açıkken "&"
+            // klavye kısayolu işareti sayılıp yutuluyor ve ekranda
+            // "Movies  Shows" kalıyordu. Bu bir menü öğesi değil.
+            lblSayi.UseMnemonic = false;
             lblSayi.Text = sayiMetni;
             lblSayi.Font = Yazi.TarihKucuk;
             lblSayi.ForeColor = Theme.Text;

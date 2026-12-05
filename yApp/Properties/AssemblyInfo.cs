@@ -10,11 +10,11 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("yApp.Tests")]
 
 [assembly: AssemblyTitle("yApp")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyDescription("Weekly task tracker, monthly planner and personal library.")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("yApp")]
-[assembly: AssemblyCopyright("Copyright ©  2026")]
+[assembly: AssemblyCopyright("Copyright © 2026 Baris Kayi — MIT License")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

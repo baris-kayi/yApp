@@ -154,18 +154,18 @@ namespace yApp.Tests
         [TestMethod]
         public void ProfilKaydedilipOkunur()
         {
-            LibraryService.SaveProfile("Baris", "Kayi");
+            LibraryService.SaveProfile("Ada", "Lovelace");
 
             string[] profil = LibraryService.GetProfile();
 
-            Assert.AreEqual("Baris", profil[0]);
-            Assert.AreEqual("Kayi", profil[1]);
+            Assert.AreEqual("Ada", profil[0]);
+            Assert.AreEqual("Lovelace", profil[1]);
         }
 
         [TestMethod]
         public void ProfilGuncellenirIkinciSatirAcilmaz()
         {
-            LibraryService.SaveProfile("Baris", "Kayi");
+            LibraryService.SaveProfile("Ada", "Lovelace");
             LibraryService.SaveProfile("Yeni", "Ad");
 
             Assert.AreEqual(1, Sayi("SELECT COUNT(*) FROM Profile"),

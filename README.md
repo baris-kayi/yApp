@@ -160,9 +160,14 @@ yeniden boyutlandırılabilir hale gelir ve içerik kaydırmayla erişilebilir
 kalır (`Helpers/FormOlcusu.cs`). Haftalık görünümde başlık şeridi sağa
 yaslı durur, gün kolonları pencere genişliğinden hesaplanır.
 
-Uygulama DPI farkındalığı bildirmiyor: %100 üstü ölçeklerde Windows
-görüntüyü esnetir, yani yazılar bir miktar bulanıklaşır ama yerleşim
-bozulmaz.
+Uygulama `app.manifest` ile **sistem DPI farkındalığı** bildirir
+(`dpiAware` = `true`): %100 üstü ölçeklerde yazılar net çizilir ve
+ekranın tamamı kullanılır. Bilerek `PerMonitorV2` değil — `Olcek`
+katsayıyı süreç başında bir kez okuduğu için, çalışırken başka ölçekli
+bir monitöre taşındığında yerleşimin yeniden hesaplanması gerekirdi.
+Sistem farkındalığında Windows o durumda eskisi gibi gerip
+bulanıklaştırır — bozulmaz. Gerekçenin tamamı `yApp/app.manifest`
+içinde yazılı.
 
 ## Kaynak düzeni
 

@@ -47,6 +47,8 @@ namespace yApp.Forms
             sekmePanel.Controls.Add(btnKitaplar);
 
             Button btnFilmler = new Button();
+            // "&" kısayol işareti sayılıp yutulmasın; sekme adı bu.
+            btnFilmler.UseMnemonic = false;
             btnFilmler.Text = "🎬  Movies & Shows";
             btnFilmler.Font = Yazi.GovdeKalin;
             btnFilmler.Size = Olcek.P(new Size(180, 40));
